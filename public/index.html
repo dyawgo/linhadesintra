@@ -251,11 +251,16 @@ const dia=$('dia');
 let XR=220;
 const nx=k=>NODE[k][1]?XR:XL, ny=k=>TOP+NODE[k][0]*H;
 const curved=(a,b)=>NODE[a][1]!==NODE[b][1];
+function polyPts(a,b){const k0=NODE[a][1]?b:a,k1=NODE[a][1]?a:b,y0=ny(k0),y1=ny(k1);let p;
+ if(y1<y0)p=[[XR,y1],[XL+5,y1],[XL+5,y0]];else{const ym=y0+H/2;p=[[XL,y0],[XL,ym],[XR,ym],[XR,y1]]}
+ if(NODE[a][1])return p;return p.slice().reverse().reverse()}
+function orderPts(a,b){const p=polyPts(a,b);const s0=p[0];const ax=nx(a),ay=ny(a);return(Math.abs(s0[0]-ax)<6&&Math.abs(s0[1]-ay)<1)?p:p.slice().reverse()}
 function segPt(a,b,f){const x1=nx(a),y1=ny(a),x2=nx(b),y2=ny(b);
  if(!curved(a,b))return[x1+(x2-x1)*f,y1+(y2-y1)*f];
- const ym=(y1+y2)/2,u=1-f;return[u*u*u*x1+3*u*u*f*x1+3*u*f*f*x2+f*f*f*x2,u*u*u*y1+3*u*u*f*ym+3*u*f*f*ym+f*f*f*y2]}
+ const p=orderPts(a,b);let L=0;const ls=[];for(let i=0;i<p.length-1;i++){const l=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);ls.push(l);L+=l}
+ let d=f*L;for(let i=0;i<ls.length;i++){if(d<=ls[i]||i===ls.length-1){const g=ls[i]?Math.min(1,d/ls[i]):0;return[p[i][0]+(p[i+1][0]-p[i][0])*g,p[i][1]+(p[i+1][1]-p[i][1])*g]}d-=ls[i]}}
 function segPath(a,b,dx){const x1=nx(a)+dx,y1=ny(a),x2=nx(b)+dx,y2=ny(b);
- if(!curved(a,b))return`M${x1} ${y1}L${x2} ${y2}`;const ym=(y1+y2)/2;return`M${x1} ${y1}C${x1} ${ym} ${x2} ${ym} ${x2} ${y2}`}
+ if(!curved(a,b))return`M${x1} ${y1}L${x2} ${y2}`;return'M'+orderPts(a,b).map(q=>q.join(' ')).join('L')}
 function drawBase(){
  const W=dia.clientWidth||400,h=TOP*2+(ROWS-1)*H;XR=Math.max(180,Math.min(Math.round(W*0.52),W-150));
  dia.setAttribute('viewBox',`0 0 ${W} ${h}`);dia.style.height=h+'px';
@@ -267,7 +272,7 @@ function drawBase(){
   const x0=c?XR-30:0,w=c?W-x0:(occ.has(r+':1')?XR-34:W);
   s+=`<g class="rowhit" data-k="${k}" tabindex="0" role="button" aria-label="${esc(name)}"><rect x="${x0}" y="${y-H/2}" width="${w}" height="${H}" fill="${on?'var(--soft)':'transparent'}"/>
    <text x="${nx(k)+LANE+26}" y="${y+5}" font-size="15" font-weight="${on?700:400}">${esc(name)}</text></g>`});
- for(const g of Object.values(segs)){const n=g.c.length;g.c.forEach((col,i)=>{s+=`<path d="${segPath(g.a,g.b,(i-(n-1)/2)*5)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`})}
+ for(const g of Object.values(segs)){const n=g.c.length;g.c.forEach((col,i)=>{s+=`<path d="${segPath(g.a,g.b,(i-(n-1)/2)*5)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`})}
  Object.keys(NODE).forEach(k=>{s+=`<circle cx="${nx(k)}" cy="${ny(k)}" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5" pointer-events="none"/>`});
  $('base').innerHTML=s;
 }
