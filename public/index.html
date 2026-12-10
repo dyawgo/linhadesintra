@@ -68,7 +68,7 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
 .stpanel .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .stpanel h2.nm{margin:0;font-size:22px;font-weight:700;color:var(--ink)}
 .stpanel .go{font-size:14px;color:var(--ink)}
-.stgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px}
+.stgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:18px 28px}
 @media(max-width:860px){.stgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:520px){.stgrid{grid-template-columns:minmax(0,1fr)}}
 .stgrid h3{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--mute)}
@@ -135,6 +135,8 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 <script>
 {
 const ST={sin:['Sintra','LS15'],pos:['Portela de Sintra','LS14'],alg:['Algueirão-Mem Martins','LS13'],mer:['Mercês','LS12'],rio:['Rio de Mouro','LS11'],cac:['Agualva-Cacém','LS10'],mas:['Massamá-Barcarena','LS09'],mab:['Monte Abraão','LS08'],que:['Queluz-Belas','LS07'],ama:['Amadora','LS06'],reb:['Reboleira','LS05'],dam:['Santa Cruz-Damaia','LS04'],ben:['Benfica','LS03'],cmp:['Campolide','LS02'],ros:['Rossio','LS01'],str:['Sete Rios','LO04'],ent:['Entrecampos','LO03'],roa:['Roma-Areeiro','LO02'],ori:['Oriente','LO01'],mel:['Mira Sintra-Meleças','LM01']};
+/*metro*/const METRO={ros:[['Restauradores','Azul'],['Rossio','Verde']],str:[['Jardim Zoológico','Azul']],ent:[['Entre Campos','Amarela']],roa:[['Areeiro','Verde'],['Roma','Verde']],ori:[['Oriente','Vermelha']],reb:[['Reboleira','Azul']]};
+const MC={Azul:'#3f7fc4',Amarela:'#f2b705',Verde:'#00a99d',Vermelha:'#e4004b'};
 const CC={LS:'#00a650',LO:'#0079c2',LM:'#f39700'},LN={LS:'Rossio – Sintra',LO:'Oriente – Sintra',LM:'Rossio – Meleças'};
 const trunk=['sin','pos','alg','mer','rio','cac','mas','mab','que','ama','reb','dam','ben'];
 const L=[
@@ -148,9 +150,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ease=f=>f*f*(3-2*f);
 const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 
-let sel='mas',svc=0,dst='';
-try{sel=localStorage.getItem('lds-st')||sel;svc=+(localStorage.getItem('lds-svc')||0);dst=localStorage.getItem('lds-dst')||''}catch(e){}
-if(!ST[sel])sel='mas';if(!L[svc])svc=0;if(dst&&!ST[dst])dst='';
+let sel='',svc=0,dst='';
+
+
 
 /* ---------- relógio ---------- */
 const nowLocal=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60+d.getMilliseconds()/60000};
@@ -248,7 +250,7 @@ const liveStatus=t=>L.map(l=>{let mx=0,sup=0;for(const tr of LIVE.trains){if(tr.
 const dia=$('dia');
 const LANE={LO:-5.5,LS:0,LM:5.5};
 const LBL={pos:['Portela de','Sintra'],alg:['Algueirão-','Mem Martins'],rio:['Rio de','Mouro'],cac:['Agualva-','Cacém'],mas:['Massamá-','Barcarena'],mab:['Monte','Abraão'],que:['Queluz-','Belas'],dam:['Santa Cruz-','Damaia'],roa:['Roma-','Areeiro'],mel:['Meleças']};
-const SIDE={sin:0,pos:1,alg:0,mer:1,rio:0,cac:0,mel:1,mas:1,mab:0,que:1,ama:0,reb:1,dam:0,ben:1,cmp:0,ros:1,str:0,ent:1,roa:0,ori:1};
+const SIDE={sin:0,pos:1,alg:0,mer:1,rio:0,cac:0,mel:1,mas:1,mab:0,que:1,ama:0,reb:1,dam:0,ben:1,cmp:0,ros:0,str:0,ent:1,roa:0,ori:1};
 const TRUNK=['sin','pos','alg','mer','rio','cac','mas','mab','que','ama','reb','dam','ben','cmp','ros'];
 const UP=['str','ent','roa','ori'],BELOW=['mel','cmp','ros'];
 let G={};
@@ -274,6 +276,7 @@ function drawBase(){geo();const{W,h,P}=G;
   s+=`<g class="rowhit" data-k="${k}" tabindex="0" role="button" aria-label="${esc(ST[k][0])}">
    <rect x="${x-30}" y="${below?y-8:y-48}" width="60" height="56" fill="transparent"/>
    <rect x="${x-3.5}" y="${y+lo}" width="7" height="${hi-lo}" rx="3.5" fill="${on?'var(--ink)':'var(--bg)'}" stroke="var(--ink)" stroke-width="2"/>
+   ${(METRO[k]||[]).filter((m,i,arr)=>arr.findIndex(z=>z[1]===m[1])===i).map((m,i,arr)=>{const cx=x+(i-(arr.length-1)/2)*17,cy=below?y+lo-13:y+hi+13;return`<circle cx="${cx}" cy="${cy}" r="7.5" fill="var(--bg)" stroke="${MC[m[1]]}" stroke-width="2"/><text x="${cx}" y="${cy+3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${MC[m[1]]}">M</text>`}).join('')}
    ${lines.map((t,i)=>`<text x="${x}" y="${ys[i]}" text-anchor="middle" font-size="12.5" font-weight="${on?800:400}" fill="${on?'var(--ink)':'var(--mute2)'}">${esc(t)}</text>`).join('')}</g>`}
  $('stn').innerHTML=s;
 }
@@ -293,7 +296,7 @@ let centered=false;const ro=new ResizeObserver(()=>{drawBase();drawTrains(curT()
 
 /* ---------- separadores e estações ---------- */
 const optsHtml=Object.entries(ST).sort((a,b)=>a[1][0].localeCompare(b[1][0],'pt')).map(([k,[n]])=>`<option value="${k}">${esc(n)}</option>`).join('');
-$('sel').innerHTML=optsHtml;
+$('sel').innerHTML='<option value="">Escolhe a estação</option>'+optsHtml;
 $('dst').innerHTML='<option value="">Qualquer destino</option>'+optsHtml;
 $('dst').value=dst;
 function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>m.clientWidth)m.scrollLeft=Math.max(0,p[0]*(m.scrollWidth/G.W)-m.clientWidth/2)}
@@ -320,7 +323,7 @@ function drawLed(txt){if(txt===ledLast)return;ledLast=txt;$('clocktxt').textCont
 let HOR=null;
 const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function buildSched(h){const now=new Date(),today=isoD(now),y=new Date(now);y.setDate(y.getDate()-1);
- const trains=[];const add=(i,off)=>{const[n,code,d,seq]=h.trips[i];if(Math.max(...seq.map(x=>x[1]))+off<-5)return;const at={};for(const[k,m]of seq)at[k]={t:m+off,dep:true};
+ const trains=[];const add=(i,off)=>{const[n,code,d,seq]=h.trips[i];if(Math.max(...seq.map(x=>x[1]))+off<-5)return;const at={};seq.forEach(([k,m],i)=>at[k]={t:m+off,dep:i<seq.length-1});
   trains.push({n,code,d:ST[d]?ST[d][0]:d,dk:ST[d]?d:null,at,delay:0,sup:false})};
  (h.days[today]||[]).forEach(i=>add(i,0));(h.days[isoD(y)]||[]).forEach(i=>add(i,-1440));
  return trains.length?{trains,updated:Date.now(),day:today}:null}
@@ -330,21 +333,17 @@ setInterval(()=>{if(HOR&&(!SCHED||SCHED.day!==isoD(new Date()))){SCHED=buildSche
 loadSched();
 
 /* ---------- painel da estação ---------- */
-const METRO={ros:[['Restauradores','Azul'],['Rossio','Verde']],str:[['Jardim Zoológico','Azul']],ent:[['Entre Campos','Amarela']],roa:[['Areeiro','Verde'],['Roma','Verde']],ori:[['Oriente','Vermelha']],reb:[['Reboleira','Azul']]};
-const MC={Azul:'#3f7fc4',Amarela:'#f2b705',Verde:'#00a99d',Vermelha:'#e4004b'};
 let EST=null,arrTimer=null,arrFor='';
 fetch('/estacoes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){EST=j.st;renderPanel()}}).catch(()=>{});
-function renderPanel(){const k=sel,e=EST&&EST[k],el=$('stpanel');if(!el)return;
+function renderPanel(){const k=sel,e=EST&&EST[k],el=$('stpanel');if(!el)return;el.hidden=!k;if(!k){clearTimeout(arrTimer);arrFor='';return}
  const trains=L.filter(l=>l.st.includes(k)).map(l=>`<li><span class="dot" style="background:${l.color}"></span>${esc(l.name)}</li>`).join('');
  const metro=(METRO[k]||[]).map(([n,c])=>`<li><span class="dot" style="background:${MC[c]}"></span>Linha ${c} · ${esc(n)}</li>`).join('')||'<li class="muted">Sem ligação ao metro</li>';
  const lines=e?e.bus.lines:[];
- const bus=lines.length?`<div class="buses">${lines.map(([n,ln,c,tc])=>`<span class="bus" style="background:${c};color:${tc}" title="${esc(ln)}">${esc(n)}</span>`).join('')}</div><p class="muted" style="margin:8px 0 0">Carris Metropolitana, paragens até 350 m</p>`:`<p class="muted">${e?'Carris (Lisboa): em breve':'A carregar…'}</p>`;
  const go=e?`<a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lon}&travelmode=walking" target="_blank" rel="noopener">Como chegar ↗</a>`:'';
  el.innerHTML=`<div class="hd"><h2 class="nm">${esc(ST[k][0])}</h2>${go}</div><div class="stgrid">
   <div><h3>Comboios</h3><ul>${trains}</ul></div>
   <div><h3>Metro</h3><ul>${metro}</ul></div>
-  <div><h3>Autocarros</h3>${bus}</div>
-  <div><h3>Próximos autocarros</h3><ul class="arrv" id="arrv">${lines.length?'<li class="muted">A carregar…</li>':'<li class="muted">—</li>'}</ul></div></div>`;
+  <div><h3>Próximos autocarros <span class="muted" style="font-size:12px">· Carris Metropolitana</span></h3><ul class="arrv" id="arrv">${lines.length?'<li class="muted">A carregar…</li>':'<li class="muted">—</li>'}</ul></div></div>`;
  if(lines.length)loadArr(k);}
 async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=EST&&EST[k];if(!e)return;
  const ids=e.bus.stops.slice(0,3).map(x=>x[0]),LN={};e.bus.lines.forEach(l=>LN[l[0]]=l);
@@ -353,7 +352,7 @@ async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=EST&&EST[k];if
   res.flat().forEach(a=>{const t=a.estimated_arrival_unix||a.scheduled_arrival_unix;if(!t||t<now-30)return;const id=String(a.line_id||'').replace(/^\[.*?\]/,'');const key=id+'|'+(a.trip_id||a.scheduled_arrival_unix);if(seen.has(key))return;seen.add(key);out.push({id,hs:a.headsign||'',t,rt:!!a.estimated_arrival_unix})});
   out.sort((a,b)=>a.t-b.t);
   const ul=$('arrv');if(ul)ul.innerHTML=out.slice(0,6).map(a=>{const l=LN[a.id]||[a.id,'','#666','#fff'];const m=Math.max(0,Math.round((a.t-now)/60));
-   return`<li><span class="bus" style="background:${l[2]};color:${l[3]}">${esc(a.id)}</span><span class="hs">${esc(a.hs)}</span><span class="w">${m<1?'agora':m+' min'}${a.rt?' ·':''}</span></li>`}).join('')||'<li class="muted">Sem autocarros na próxima hora</li>';
+   return`<li><span class="bus" style="background:${l[2]};color:${l[3]}">${esc(a.id)}</span><span class="hs">${esc(a.hs)}</span><span class="w">${m<1?'agora':m+' min'}</span></li>`}).join('')||'<li class="muted">Sem autocarros nos próximos tempos</li>';
  }catch(_){}
  arrTimer=setTimeout(()=>{if(arrFor===k)loadArr(k)},30000);}
 /* ---------- painéis ---------- */
@@ -368,7 +367,7 @@ function renderList(){
   const arr=r.sup||r.arr===null?'':`<span class="arr">Chega a ${esc(r.arrName)} às ${hm(r.arr)} · ${Math.round(r.arr-(r.sched+r.delay))} min</span>`;
   const w=r.sup?'não se realiza':r.wait<1?'a chegar':'parte em '+Math.round(r.wait)+' min';
   return `<div class="dep${r.sup?' sup':''}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${arr}<small>${DATA()?'Comboio '+esc(r.n)+' · ':'Previsto · '}${w}</small></span><span class="s">${st}</span></div>`}).join('')
-  ||`<p class="empty">${dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`;
+  ||`<p class="empty">${!sel?'Escolhe uma estação no mapa ou na lista acima.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`;
 }
 function setSub(){
  if(!LIVE||!$('sub'))return;
