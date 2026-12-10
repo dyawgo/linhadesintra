@@ -138,7 +138,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 const ST={sin:['Sintra','LS15'],pos:['Portela de Sintra','LS14'],alg:['Algueirão-Mem Martins','LS13'],mer:['Mercês','LS12'],rio:['Rio de Mouro','LS11'],cac:['Agualva-Cacém','LS10'],mas:['Massamá-Barcarena','LS09'],mab:['Monte Abraão','LS08'],que:['Queluz-Belas','LS07'],ama:['Amadora','LS06'],reb:['Reboleira','LS05'],dam:['Santa Cruz-Damaia','LS04'],ben:['Benfica','LS03'],cmp:['Campolide','LS02'],ros:['Rossio','LS01'],str:['Sete Rios','LO04'],ent:['Entrecampos','LO03'],roa:['Roma-Areeiro','LO02'],ori:['Oriente','LO01'],mel:['Mira Sintra-Meleças','LM01']};
 /*metro*/const METRO={ros:[['Restauradores','Azul'],['Rossio','Verde']],str:[['Jardim Zoológico','Azul']],ent:[['Entre Campos','Amarela']],roa:[['Areeiro','Verde'],['Roma','Verde']],ori:[['Oriente','Vermelha']],reb:[['Reboleira','Azul']]};
 const MC={Azul:'#3f7fc4',Amarela:'#f2b705',Verde:'#00a99d',Vermelha:'#e4004b'};
-const CC={LS:'#00a650',LO:'#0079c2',LM:'#f39700'},LN={LS:'Rossio – Sintra',LO:'Oriente – Sintra',LM:'Rossio – Meleças'};
+const CC={LS:'#00a650',LO:'#0079c2',LM:'#f39700',RG:'#8c8c8c'},LN={LS:'Rossio – Sintra',LO:'Oriente – Sintra',LM:'Rossio – Meleças',RG:'Regional'};
 const trunk=['sin','pos','alg','mer','rio','cac','mas','mab','que','ama','reb','dam','ben'];
 const L=[
  {id:'RS',code:'LS',name:'Rossio – Sintra',color:'#00a650',st:[...trunk,'cmp','ros'],t:[0,3,6,9,12,16,19,21,23,26,28,30,32,36,41],hw:[20,10],ph:0,num:18000},
@@ -196,7 +196,8 @@ const simStatus=t=>L.map(l=>{let mx=0;for(const tr of sim)if(tr.l===l&&simPos(tr
 
 /* ---------- modo real (dados da IP via /api/snapshot) ---------- */
 const TERM={'SINTRA':'sin','LISBOA-ROSSIO':'ros','LISBOA-ORIENTE':'ori','MELEÇAS':'mel','MELECAS':'mel'};
-const pretty=s=>{const k=TERM[s];if(k)return ST[k][0];return String(s||'').toLowerCase().replace(/(^|[\s\-(])(\S)/g,(m,a,b)=>a+b.toUpperCase())};
+const FIX={'Lisboa Santa Apolonia':'Santa Apolónia','Lisboa - Santa Apolonia':'Santa Apolónia','Caldas da Rainha':'Caldas da Rainha'};
+const pretty=s=>{const k=TERM[s];if(k)return ST[k][0];if(FIX[s])return FIX[s];return String(s||'').toLowerCase().replace(/(^|[\s\-(])(\S)/g,(m,a,b)=>a+b.toUpperCase())};
 function buildLive(snap){
  const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  const day=d=>{const[dd,mm,yy]=String(d).split('-').map(Number);return Math.round((new Date(yy,mm-1,dd)-t0)/864e5)||0};
@@ -365,7 +366,7 @@ function renderList(){
   const st=!LIVE?'':r.sup?`<span class="st-late">Suprimido</span>`:r.delay?`<span class="st-late">+${r.delay} min</span>`:`<span class="st-ok">Sem atraso indicado</span>`;
   const arr=r.sup||r.arr===null?'':`<span class="arr">Chega a ${esc(r.arrName)} às ${hm(r.arr)} · ${Math.round(r.arr-(r.sched+r.delay))} min</span>`;
   const w=r.sup?'não se realiza':r.wait<1?'a chegar':'parte em '+Math.round(r.wait)+' min';
-  return `<div class="dep${r.sup?' sup':''}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${arr}<small>${DATA()?'Comboio '+esc(r.n)+' · ':'Previsto · '}${w}</small></span><span class="s">${st}</span></div>`}).join('')
+  return `<div class="dep${r.sup?' sup':''}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${arr}<small>${r.code==='RG'?'Regional · ':''}${DATA()?'Comboio '+esc(r.n)+' · ':'Previsto · '}${w}</small></span><span class="s">${st}</span></div>`}).join('')
   ||`<p class="empty">${!sel?'Escolhe uma estação no mapa ou na lista acima.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`;
 }
 function setSub(){

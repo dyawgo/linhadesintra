@@ -62,7 +62,9 @@ def main(src, out):
         t = trips.get(tid)
         if not t: continue
         ks = set(keys)
-        code = 'LO' if ks & {'str','ent','roa','ori'} else 'LM' if 'mel' in ks else 'LS'
+        num = t.get('trip_short_name') or ''
+        urb = num.isdigit() and 16000 <= int(num) < 20000
+        code = 'RG' if not urb else 'LO' if ks & {'str','ent','roa','ori'} else 'LM' if 'mel' in ks else 'LS'
         lastk = sid.get(last[tid][1])
         dest = lastk or (t.get('trip_headsign') or stopname.get(last[tid][1], ''))
         seen = []; so = []
