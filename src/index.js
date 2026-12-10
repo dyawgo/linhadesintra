@@ -51,6 +51,9 @@ export default {
         },
       });
     }
+    if (url.pathname === '/api/status') {
+      return new Response((await env.KV.get('status')) || '{}', { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+    }
     // Para testar à mão: /api/refresh?key=O_TEU_SEGREDO (definido com `wrangler secret put REFRESH_KEY`)
     if (url.pathname === '/api/refresh' && env.REFRESH_KEY && url.searchParams.get('key') === env.REFRESH_KEY) {
       ctx.waitUntil(refresh(env));
@@ -61,7 +64,10 @@ export default {
 };
 
 async function refresh(env) {
-  const ids = await getIds(env);
+  const status = { startedAt: Date.now(), errors: {} };
+  await env.KV.put('status', JSON.stringify(status));
+  let ids = {};
+  try { ids = await getIds(env, status); } catch (e) { status.errors.ids = String(e); }
   const prev = (await env.KV.get('snapshot', 'json')) || { stations: {} };
   const now = new Date();
   const from = lisbon(new Date(now.getTime() - WINDOW_BEFORE * 60000));
@@ -74,10 +80,15 @@ async function refresh(env) {
   results.forEach((r, i) => {
     const k = keys[i];
     if (r.status === 'fulfilled') stations[k] = { id: ids[k], ...r.value, at: now.getTime() };
-    else if (prev.stations && prev.stations[k]) stations[k] = { ...prev.stations[k], stale: true };
+    else {
+      status.errors[k] = String(r.reason);
+      if (prev.stations && prev.stations[k]) stations[k] = { ...prev.stations[k], stale: true };
+    }
   });
 
-  await env.KV.put('snapshot', JSON.stringify({ updated: now.getTime(), stations }));
+  if (Object.keys(stations).length) await env.KV.put('snapshot', JSON.stringify({ updated: now.getTime(), stations }));
+  status.finishedAt = Date.now(); status.ok = Object.keys(stations).length; status.ids = ids;
+  await env.KV.put('status', JSON.stringify(status));
 }
 
 async function fetchStation(id, from, to) {
@@ -114,20 +125,24 @@ export function parse(list) {
   });
 }
 
-async function getIds(env) {
+async function getIds(env, status) {
   const ids = (await env.KV.get('ids', 'json')) || {};
   let changed = false;
+  const todo = [];
   for (const [k, s] of Object.entries(STATIONS)) {
     if (s.id) { if (ids[k] !== s.id) { ids[k] = s.id; changed = true; } continue; }
     if (ids[k]) continue;
-    for (const q of [].concat(s.q)) {   // pode haver várias formas de escrever o nome
-      try {
-        const json = await getJson(`${BASE}/estacao-nome/${encodeURIComponent(q)}`);
-        const hit = (json.response || []).find(r => s.re.test(r.Nome || ''));
-        if (hit) { ids[k] = hit.NodeID; changed = true; break; }
-      } catch (e) { /* tenta outra vez na próxima corrida */ }
-    }
+    todo.push((async () => {
+      for (const q of [].concat(s.q)) {   // pode haver várias formas de escrever o nome
+        try {
+          const json = await getJson(`${BASE}/estacao-nome/${encodeURIComponent(q)}`);
+          const hit = (json.response || []).find(r => s.re.test(r.Nome || ''));
+          if (hit) { ids[k] = hit.NodeID; changed = true; return; }
+        } catch (e) { if (status) status.errors['id_' + k] = String(e); }
+      }
+    })());
   }
+  await Promise.all(todo);
   if (changed) await env.KV.put('ids', JSON.stringify(ids));
   return ids;
 }
