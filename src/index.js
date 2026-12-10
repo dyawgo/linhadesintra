@@ -1,0 +1,152 @@
+// linhadesintra.pt — worker
+// - De 2 em 2 minutos (cron) vai buscar partidas e chegadas à Infraestruturas de Portugal (IP)
+//   para todas as estações da Linha de Sintra e guarda um "snapshot" em KV.
+// - Serve esse snapshot em /api/snapshot (rápido, em cache) e o site estático (pasta public/).
+// Created by odiogo
+
+const BASE = 'https://servicos.infraestruturasdeportugal.pt/negocios-e-servicos';
+
+// Estações. Onde já sabemos o NodeID da IP, fica fixo; as outras são procuradas uma vez e guardadas.
+const STATIONS = {
+  sin: { id: 9461101 },
+  pos: { q: 'PORTELA', re: /PORTELA.*SINTRA|PORTELA SINT/ },
+  alg: { q: 'ALGUEIR', re: /ALGUEIR/ },
+  mer: { q: 'MERC', re: /MERC[EÊ]S/ },
+  rio: { q: 'RIO DE MOURO', re: /RIO DE MOURO/ },
+  cac: { q: 'AGUALVA', re: /AGUALVA|CAC[EÉ]M/ },
+  mas: { id: 9460137 },
+  mab: { q: ['MONTE ABRAAO', 'MONTE ABRAÃO', 'ABRAAO', 'MONTE'], re: /MONTE.?ABRA/ },
+  que: { q: 'QUELUZ', re: /QUELUZ/ },
+  ama: { q: 'AMADORA', re: /^AMADORA/ },
+  reb: { q: 'REBOLEIRA', re: /REBOLEIRA/ },
+  dam: { q: 'DAMAIA', re: /DAMAIA/ },
+  ben: { q: 'BENFICA', re: /^BENFICA/ },
+  cmp: { q: 'CAMPOLIDE', re: /CAMPOLIDE/ },
+  ros: { id: 9459006 },
+  str: { q: 'SETE RIOS', re: /SETE RIOS/ },
+  ent: { q: 'ENTRECAMPOS', re: /^ENTRECAMPOS/ },
+  roa: { q: 'AREEIRO', re: /AREEIRO/ },
+  ori: { id: 9431039 },
+  mel: { id: 9462042 },
+};
+
+const WINDOW_BEFORE = 20;   // minutos para trás
+const WINDOW_AFTER = 100;   // minutos para a frente
+const TIMEOUT = 45000;      // a IP é lenta: até 45 s por pedido
+
+export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(refresh(env));
+  },
+
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/snapshot') {
+      const snap = await env.KV.get('snapshot');
+      return new Response(snap || '{"stations":{},"updated":0}', {
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'cache-control': 'public, max-age=30',
+          'access-control-allow-origin': '*',
+        },
+      });
+    }
+    // Para testar à mão: /api/refresh?key=O_TEU_SEGREDO (definido com `wrangler secret put REFRESH_KEY`)
+    if (url.pathname === '/api/refresh' && env.REFRESH_KEY && url.searchParams.get('key') === env.REFRESH_KEY) {
+      ctx.waitUntil(refresh(env));
+      return new Response('ok, a atualizar');
+    }
+    return env.ASSETS.fetch(request);
+  },
+};
+
+async function refresh(env) {
+  const ids = await getIds(env);
+  const prev = (await env.KV.get('snapshot', 'json')) || { stations: {} };
+  const now = new Date();
+  const from = lisbon(new Date(now.getTime() - WINDOW_BEFORE * 60000));
+  const to = lisbon(new Date(now.getTime() + WINDOW_AFTER * 60000));
+
+  const keys = Object.keys(STATIONS).filter(k => ids[k]);
+  const results = await Promise.allSettled(keys.map(k => fetchStation(ids[k], from, to)));
+
+  const stations = {};
+  results.forEach((r, i) => {
+    const k = keys[i];
+    if (r.status === 'fulfilled') stations[k] = { id: ids[k], ...r.value, at: now.getTime() };
+    else if (prev.stations && prev.stations[k]) stations[k] = { ...prev.stations[k], stale: true };
+  });
+
+  await env.KV.put('snapshot', JSON.stringify({ updated: now.getTime(), stations }));
+}
+
+async function fetchStation(id, from, to) {
+  const types = encodeURIComponent('URB|SUBUR');
+  const url = `${BASE}/partidas-chegadas/${id}/${encodeURIComponent(from)}/${encodeURIComponent(to)}/${types}`;
+  const json = await getJson(url);
+  const out = { dep: [], arr: [] };
+  for (const block of json.response || []) {
+    const list = parse(block.NodesComboioTabelsPartidasChegadas || []);
+    if (block.TipoPedido === 1) out.dep = list;
+    else if (block.TipoPedido === 2) out.arr = list;
+  }
+  return out;
+}
+
+// Converte uma entrada da IP no formato compacto do site
+export function parse(list) {
+  return list.map(x => {
+    const [date, time] = String(x.DataHoraPartidaChegada_ToOrderBy || '').split(' ');
+    const [h, m, s] = (time || '0:0:0').split(':').map(Number);
+    const obs = x.Observacoes || '';
+    const md = obs.match(/atraso de (\d+)\s*min/i);
+    return {
+      n: x.NComboio1,
+      date,                       // dd-mm-aaaa (hora de Lisboa)
+      t: h * 60 + m + (s || 0) / 60, // minutos desde a meia-noite
+      o: x.NomeEstacaoOrigem,
+      d: x.NomeEstacaoDestino,
+      delay: md ? Number(md[1]) : 0,
+      sup: /suprimid/i.test(obs),
+      passed: !!x.ComboioPassou,
+      obs,
+    };
+  });
+}
+
+async function getIds(env) {
+  const ids = (await env.KV.get('ids', 'json')) || {};
+  let changed = false;
+  for (const [k, s] of Object.entries(STATIONS)) {
+    if (s.id) { if (ids[k] !== s.id) { ids[k] = s.id; changed = true; } continue; }
+    if (ids[k]) continue;
+    for (const q of [].concat(s.q)) {   // pode haver várias formas de escrever o nome
+      try {
+        const json = await getJson(`${BASE}/estacao-nome/${encodeURIComponent(q)}`);
+        const hit = (json.response || []).find(r => s.re.test(r.Nome || ''));
+        if (hit) { ids[k] = hit.NodeID; changed = true; break; }
+      } catch (e) { /* tenta outra vez na próxima corrida */ }
+    }
+  }
+  if (changed) await env.KV.put('ids', JSON.stringify(ids));
+  return ids;
+}
+
+async function getJson(url) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), TIMEOUT);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, headers: { accept: 'application/json', 'user-agent': 'linhadesintra.pt (contacto: odiogo.pt)' } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+// "aaaa-mm-dd HH:MM" na hora de Lisboa, que é o formato que a IP aceita
+export function lisbon(d) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(d).map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+}

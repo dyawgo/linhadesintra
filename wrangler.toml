@@ -1,0 +1,23 @@
+name = "linhadesintra"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Para já fica em linhadesintra.<conta>.workers.dev; o domínio liga-se quando os nameservers estiverem ativos.
+workers_dev = true
+
+# O site (HTML) vive na pasta public/
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Onde fica guardado o último snapshot dos comboios.
+# Cria-o com:  npx wrangler kv namespace create KV
+# e cola aqui o id que aparecer.
+[[kv_namespaces]]
+binding = "KV"
+id = "COLA_AQUI_O_ID_DO_KV"
+
+# De 2 em 2 minutos (fica dentro do limite gratuito de escritas do KV)
+[triggers]
+crons = ["*/2 * * * *"]
+
