@@ -68,7 +68,7 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
 .stpanel .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .stpanel h2.nm{margin:0;font-size:22px;font-weight:700;color:var(--ink)}
 .stpanel .go{font-size:14px;color:var(--ink)}
-.stgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:18px 28px}
+.stgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px 28px}
 @media(max-width:860px){.stgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:520px){.stgrid{grid-template-columns:minmax(0,1fr)}}
 .stgrid h3{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--mute)}
@@ -337,11 +337,9 @@ loadSched();
 let EST=null,arrTimer=null,arrFor='',panelOpen=true;
 fetch('/estacoes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){EST=j.st;renderPanel()}}).catch(()=>{});
 function renderPanel(){const k=sel,e=EST&&EST[k],el=$('stpanel');if(!el)return;el.hidden=!k||!panelOpen;if(!k||!panelOpen){clearTimeout(arrTimer);arrFor='';return}
- const trains=L.filter(l=>l.st.includes(k)).map(l=>`<li><span class="dot" style="background:${l.color}"></span>${esc(l.name)}</li>`).join('');
  const metro=(METRO[k]||[]).map(([n,c])=>`<li><span class="dot" style="background:${MC[c]}"></span>Linha ${c} · ${esc(n)}</li>`).join('')||'<li class="muted">Sem ligação ao metro</li>';
  const lines=e?e.bus.lines:[];
  el.innerHTML=`<div class="hd"><h2 class="nm">${esc(ST[k][0])}</h2></div><div class="stgrid">
-  <div><h3>Comboios</h3><ul>${trains}</ul></div>
   <div><h3>Metro</h3><ul>${metro}</ul></div>
   <div><h3>Próximos autocarros <span class="muted" style="font-size:12px">· Carris Metropolitana</span></h3><ul class="arrv" id="arrv">${lines.length?'<li class="muted">A carregar…</li>':'<li class="muted">—</li>'}</ul></div></div><button class="close" id="stclose" aria-label="Esconder informação da estação">▲</button>`;
  $('stclose').onclick=()=>{panelOpen=false;renderPanel()};
