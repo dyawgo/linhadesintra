@@ -316,13 +316,13 @@ setInterval(()=>{if(HOR&&(!SCHED||SCHED.day!==isoD(new Date()))){SCHED=buildSche
 loadSched();
 /* ---------- painéis ---------- */
 function renderStatus(t){
- if(!LIVE){$('status').innerHTML=L.map(l=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span><a class="st-cp" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Ver na CP ↗</a></li>`).join('');return}
+ if(!LIVE){$('status').innerHTML=L.map(l=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span></li>`).join('');return}
  $('status').innerHTML=liveStatus(t).map(({l,mx,sup})=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span>${sup?`<span class="st-late">${sup} ${sup>1?'supressões':'supressão'}</span>`:mx>=4?`<span class="st-late">Atrasos até ${mx} min</span>`:`<span class="st-ok">Circulação normal</span>`}</li>`).join('');
 }
 function renderList(){
  const t=curT(),rows=(DATA()?liveDeps(t):simDeps(t)).sort((a,b)=>a.wait-b.wait);
  $('list').innerHTML=rows.slice(0,matchMedia('(min-width:861px)').matches?10:7).map(r=>{
-  const st=!LIVE?`<a class="st-cp" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Estado na CP ↗</a>`:r.sup?`<span class="st-late">Suprimido</span>`:r.delay?`<span class="st-late">+${r.delay} min</span>`:`<span class="st-ok">Sem atraso indicado</span>`;
+  const st=!LIVE?'':r.sup?`<span class="st-late">Suprimido</span>`:r.delay?`<span class="st-late">+${r.delay} min</span>`:`<span class="st-ok">Sem atraso indicado</span>`;
   const arr=r.sup||r.arr===null?'':`<span class="arr">Chega a ${esc(r.arrName)} às ${hm(r.arr)} · ${Math.round(r.arr-(r.sched+r.delay))} min</span>`;
   const w=r.sup?'não se realiza':r.wait<1?'a chegar':'parte em '+Math.round(r.wait)+' min';
   return `<div class="dep${r.sup?' sup':''}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${arr}<small>${DATA()?'Comboio '+esc(r.n)+' · ':'Previsto · '}${w}</small></span><span class="s">${st}</span></div>`}).join('')
