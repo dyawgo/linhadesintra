@@ -2,8 +2,11 @@ name = "linhadesintra"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
-# Para já fica em linhadesintra.<conta>.workers.dev; o domínio liga-se quando os nameservers estiverem ativos.
 workers_dev = true
+routes = [
+  { pattern = "linhadesintra.pt/*", zone_name = "linhadesintra.pt" },
+  { pattern = "www.linhadesintra.pt/*", zone_name = "linhadesintra.pt" }
+]
 
 # O site (HTML) vive na pasta public/
 [assets]
