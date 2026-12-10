@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha de Sintra ao vivo</title>
-<meta name="claude:search" content="Protótipo minimalista, ao estilo da sinalética ferroviária japonesa, para a Linha de Sintra: diagrama vertical do percurso com estações numeradas e comboios em movimento (dados reais da Infraestruturas de Portugal quando disponíveis, simulados na demonstração), estado da circulação por serviço e painel de próximas partidas por estação, com escolha de destino e hora prevista de chegada. Parecido com os ecrãs de percurso dos comboios JR e do metro de Tóquio.">
+<meta name="claude:search" content="Protótipo minimalista, ao estilo da sinalética ferroviária japonesa, para a Linha de Sintra: diagrama vertical do percurso com estações e comboios em movimento (dados reais da Infraestruturas de Portugal quando disponíveis, simulados na demonstração), estado da circulação por serviço e painel de próximas partidas por estação, com escolha de destino e hora prevista de chegada. Parecido com os ecrãs de percurso dos comboios JR e do metro de Tóquio.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-40%20-54%20332%20332%22%3E%3Crect%20x%3D%22-40%22%20y%3D%22-54%22%20width%3D%22332%22%20height%3D%22332%22%20rx%3D%2270%22%20fill%3D%22%23111111%22/%3E%3Cpath%20d%3D%22M25%2011V144A36%2036%200%200%200%2061%20180H95%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2250%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M25%2011V144A36%2036%200%200%200%2061%20180H95%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%2230%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M25%2011V144A36%2036%200%200%200%2061%20180H95%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2210%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M227%2036H151A36%2036%200%200%200%20151%20108H171A36%2036%200%200%201%20171%20180H115%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2250%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M227%2036H151A36%2036%200%200%200%20151%20108H171A36%2036%200%200%201%20171%20180H115%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%2230%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M227%2036H151A36%2036%200%200%200%20151%20108H171A36%2036%200%200%201%20171%20180H115%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2210%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&family=Inter:wght@600;700;800&display=swap">
 <style>
 /* VOICE: sereno, exato, sem ruído — sinalética ferroviária japonesa
    IDEA: o ecrã de percurso por cima da porta de um comboio JR, e o painel de partidas da estação
-   PICTURE: diagrama vertical da linha, estações numeradas, comboios a descer e a subir
+   PICTURE: diagrama vertical da linha, estações, comboios a descer e a subir
    COLOUR and TYPE: branco, tinta quase preta, cor de cada serviço só na linha e nos códigos, vermelho só para atrasos; Zen Kaku Gothic New
    LAYOUT: cabeçalho fino; partidas e estado à esquerda, diagrama à direita; no telemóvel, partidas primeiro */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f2f2f0);--mute:light-dark(#8a8a8a,#8c8c8c);--hair:light-dark(#e6e6e6,#262628);--soft:light-dark(#f5f5f4,#18181a);--late:#d7192d}
@@ -243,7 +243,7 @@ function liveDeps(t){
 const liveStatus=t=>L.map(l=>{let mx=0,sup=0;for(const tr of LIVE.trains){if(tr.code!==l.code)continue;const ts=Object.values(tr.at).map(x=>x.t);const lo=Math.min(...ts),hi=Math.max(...ts);if(hi<t-5||lo>t+60)continue;if(tr.sup)sup++;else if(lo-1<=t)mx=Math.max(mx,tr.delay)}return{l,mx,sup}});
 
 /* ---------- diagrama ---------- */
-const H=46,TOP=28,X={badge:8,lane0:72,line:96,lane1:120,name:144};
+const H=46,TOP=28,X={lane0:14,line:38,lane1:62,name:86};
 const dia=$('dia');
 function drawBase(){
  const l=L[svc],n=l.st.length,W=dia.clientWidth||400,h=TOP*2+(n-1)*H;
@@ -252,11 +252,8 @@ function drawBase(){
  l.st.forEach((k,i)=>{const y=TOP+i*H,[name,code]=ST[k],on=k===sel,cc=CC[code.slice(0,2)];
   s+=`<g class="rowhit" data-k="${k}" tabindex="0" role="button" aria-label="${esc(name)}">
    <rect x="0" y="${y-H/2}" width="${W}" height="${H}" fill="${on?'var(--soft)':'transparent'}"/>
-   <rect x="${X.badge}" y="${y-16}" width="34" height="32" rx="7" fill="var(--bg)" stroke="${cc}" stroke-width="3"/>
-   <text x="${X.badge+17}" y="${y-3}" text-anchor="middle" font-size="9" font-weight="800">${code.slice(0,2)}</text>
-   <text x="${X.badge+17}" y="${y+11}" text-anchor="middle" font-size="14" font-weight="800">${code.slice(2)}</text>
    <circle cx="${X.line}" cy="${y}" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>
-   <text x="${X.name}" y="${y+5}" font-size="14" font-weight="${on?800:500}">${esc(name)}</text></g>`});
+   <text x="${X.name}" y="${y+5}" font-size="15" font-weight="${on?700:400}">${esc(name)}</text></g>`});
  $('base').innerHTML=s;
 }
 function drawTrains(t){
@@ -272,7 +269,7 @@ const ro=new ResizeObserver(()=>{drawBase();drawTrains(curT())});ro.observe(dia)
 /* ---------- separadores e estações ---------- */
 function drawTabs(){$('tabs').innerHTML=L.map((l,i)=>`<button role="tab" aria-selected="${i===svc}" data-i="${i}" style="border-bottom-color:${i===svc?l.color:'transparent'}">${l.name}</button>`).join('')}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;svc=+b.dataset.i;try{localStorage.setItem('lds-svc',svc)}catch(_){}drawTabs();drawBase();drawTrains(curT())});
-const optsHtml=Object.entries(ST).sort((a,b)=>a[1][1].localeCompare(b[1][1])).map(([k,[n,c]])=>`<option value="${k}">${c} · ${esc(n)}</option>`).join('');
+const optsHtml=Object.entries(ST).sort((a,b)=>a[1][0].localeCompare(b[1][0],'pt')).map(([k,[n]])=>`<option value="${k}">${esc(n)}</option>`).join('');
 $('sel').innerHTML=optsHtml;
 $('dst').innerHTML='<option value="">Qualquer destino</option>'+optsHtml;
 $('dst').value=dst;
