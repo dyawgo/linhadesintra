@@ -64,6 +64,19 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
 .wrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0;max-width:1240px}
 @media(min-width:861px){.wrap>.col:first-child{border-right:1px solid var(--hair)}}
 #dia text{font-family:"Source Sans 3",sans-serif}.rowhit{cursor:pointer}.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--mute);margin-top:2px}
+.stpanel{border-bottom:1px solid var(--hair);padding:18px max(4vw,16px) 22px;max-width:1240px}
+.stpanel .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.stpanel h2.nm{margin:0;font-size:22px;font-weight:700;color:var(--ink)}
+.stpanel .go{font-size:14px;color:var(--ink)}
+.stgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px}
+@media(max-width:860px){.stgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:520px){.stgrid{grid-template-columns:minmax(0,1fr)}}
+.stgrid h3{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--mute)}
+.stgrid ul{list-style:none;margin:0;padding:0}.stgrid li{display:flex;gap:8px;align-items:center;font-size:15px;padding:3px 0}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+.buses{display:flex;flex-wrap:wrap;gap:5px}.bus{font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px;line-height:1.3}
+.arrv li{justify-content:space-between}.arrv .w{white-space:nowrap;font-variant-numeric:tabular-nums}.arrv .hs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muted{color:var(--mute);font-size:14px}
 .mapsec{border-bottom:1px solid var(--hair);padding:18px 0 16px}.mapscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:1240px;scrollbar-width:none}.mapscroll::-webkit-scrollbar{display:none}.mapscroll svg{display:block}.mapsec .legend{padding:0 max(4vw,16px);max-width:1240px}.legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:2px}
 .col{padding:24px max(4vw,16px)}
 
@@ -95,6 +108,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 <section class="mapsec" aria-label="Mapa da linha">
   <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="trs"></g><g id="stn"></g></svg></div>
 </section>
+<section class="stpanel" id="stpanel" aria-live="polite"></section>
 <main class="wrap">
   <section class="col">
     <h2>Estado da circulação</h2>
@@ -283,7 +297,7 @@ $('sel').innerHTML=optsHtml;
 $('dst').innerHTML='<option value="">Qualquer destino</option>'+optsHtml;
 $('dst').value=dst;
 function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>m.clientWidth)m.scrollLeft=Math.max(0,p[0]*(m.scrollWidth/G.W)-m.clientWidth/2)}
-function pick(k){sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}drawBase();centerSel();renderList()}
+function pick(k){sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}drawBase();centerSel();renderList();renderPanel()}
 function pickDst(k){dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}renderList()}
 $('sel').addEventListener('change',e=>pick(e.target.value));
 $('dst').addEventListener('change',e=>pickDst(e.target.value));
@@ -314,6 +328,34 @@ async function loadSched(){try{const r=await fetch('/horario.json',{cache:'no-ca
  if(SCHED){$('betatxt').textContent='Horário oficial da CP. Ainda não mostramos atrasos nem supressões.';drawTrains(curT());renderList()}}catch(e){}}
 setInterval(()=>{if(HOR&&(!SCHED||SCHED.day!==isoD(new Date()))){SCHED=buildSched(HOR)}},60000);
 loadSched();
+
+/* ---------- painel da estação ---------- */
+const METRO={ros:[['Restauradores','Azul'],['Rossio','Verde']],str:[['Jardim Zoológico','Azul']],ent:[['Entre Campos','Amarela']],roa:[['Areeiro','Verde'],['Roma','Verde']],ori:[['Oriente','Vermelha']],reb:[['Reboleira','Azul']]};
+const MC={Azul:'#3f7fc4',Amarela:'#f2b705',Verde:'#00a99d',Vermelha:'#e4004b'};
+let EST=null,arrTimer=null,arrFor='';
+fetch('/estacoes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){EST=j.st;renderPanel()}}).catch(()=>{});
+function renderPanel(){const k=sel,e=EST&&EST[k],el=$('stpanel');if(!el)return;
+ const trains=L.filter(l=>l.st.includes(k)).map(l=>`<li><span class="dot" style="background:${l.color}"></span>${esc(l.name)}</li>`).join('');
+ const metro=(METRO[k]||[]).map(([n,c])=>`<li><span class="dot" style="background:${MC[c]}"></span>Linha ${c} · ${esc(n)}</li>`).join('')||'<li class="muted">Sem ligação ao metro</li>';
+ const lines=e?e.bus.lines:[];
+ const bus=lines.length?`<div class="buses">${lines.map(([n,ln,c,tc])=>`<span class="bus" style="background:${c};color:${tc}" title="${esc(ln)}">${esc(n)}</span>`).join('')}</div><p class="muted" style="margin:8px 0 0">Carris Metropolitana, paragens até 350 m</p>`:`<p class="muted">${e?'Carris (Lisboa): em breve':'A carregar…'}</p>`;
+ const go=e?`<a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lon}&travelmode=walking" target="_blank" rel="noopener">Como chegar ↗</a>`:'';
+ el.innerHTML=`<div class="hd"><h2 class="nm">${esc(ST[k][0])}</h2>${go}</div><div class="stgrid">
+  <div><h3>Comboios</h3><ul>${trains}</ul></div>
+  <div><h3>Metro</h3><ul>${metro}</ul></div>
+  <div><h3>Autocarros</h3>${bus}</div>
+  <div><h3>Próximos autocarros</h3><ul class="arrv" id="arrv">${lines.length?'<li class="muted">A carregar…</li>':'<li class="muted">—</li>'}</ul></div></div>`;
+ if(lines.length)loadArr(k);}
+async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=EST&&EST[k];if(!e)return;
+ const ids=e.bus.stops.slice(0,3).map(x=>x[0]),LN={};e.bus.lines.forEach(l=>LN[l[0]]=l);
+ try{const res=await Promise.all(ids.map(id=>fetch('https://api.carrismetropolitana.pt/v2/arrivals/by_stop/'+id).then(r=>r.ok?r.json():[]).catch(()=>[])));
+  if(arrFor!==k)return;const now=Date.now()/1000,seen=new Set(),out=[];
+  res.flat().forEach(a=>{const t=a.estimated_arrival_unix||a.scheduled_arrival_unix;if(!t||t<now-30)return;const id=String(a.line_id||'').replace(/^\[.*?\]/,'');const key=id+'|'+(a.trip_id||a.scheduled_arrival_unix);if(seen.has(key))return;seen.add(key);out.push({id,hs:a.headsign||'',t,rt:!!a.estimated_arrival_unix})});
+  out.sort((a,b)=>a.t-b.t);
+  const ul=$('arrv');if(ul)ul.innerHTML=out.slice(0,6).map(a=>{const l=LN[a.id]||[a.id,'','#666','#fff'];const m=Math.max(0,Math.round((a.t-now)/60));
+   return`<li><span class="bus" style="background:${l[2]};color:${l[3]}">${esc(a.id)}</span><span class="hs">${esc(a.hs)}</span><span class="w">${m<1?'agora':m+' min'}${a.rt?' ·':''}</span></li>`}).join('')||'<li class="muted">Sem autocarros na próxima hora</li>';
+ }catch(_){}
+ arrTimer=setTimeout(()=>{if(arrFor===k)loadArr(k)},30000);}
 /* ---------- painéis ---------- */
 function renderStatus(t){
  if(!LIVE){$('status').innerHTML=L.map(l=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span></li>`).join('');return}
