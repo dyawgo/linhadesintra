@@ -1,6 +1,6 @@
 """Gera public/horario.json a partir do GTFS oficial da CP (só Linha de Sintra).
 Uso: python scripts/build_horario.py cp.zip public/horario.json"""
-import csv, io, json, sys, unicodedata, zipfile, datetime as dt
+import csv, io, json, math, sys, unicodedata, urllib.request, zipfile, datetime as dt
 
 KEYS = {  # chave -> nome normalizado exato (preferido) e alternativas "contém"
  'sin':(['sintra'],[]),'pos':(['portela de sintra','portela sintra'],['portela']),
@@ -79,4 +79,40 @@ def main(src, out):
     print('estações:', json.dumps(found, ensure_ascii=False))
     print('comboios:', len(out_trips), {d: len(v) for d,v in list(days.items())[:3]})
 
-if __name__ == '__main__': main(sys.argv[1], sys.argv[2])
+def get_json(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'linhadesintra.pt (horario e estacoes)'})
+    with urllib.request.urlopen(req, timeout=60) as r: return json.load(r)
+
+def dist(a, b):
+    R = 6371000; la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2-la1)/2)**2 + math.cos(la1)*math.cos(la2)*math.sin((lo2-lo1)/2)**2
+    return 2*R*math.asin(math.sqrt(h))
+
+def estacoes(src, out):
+    z = zipfile.ZipFile(src); stops = list(rows(z, 'stops.txt'))
+    print('colunas stops.txt:', list(stops[0].keys()))
+    pos = {}
+    for k,(exact,contains) in KEYS.items():
+        m = [s for s in stops if norm(s['stop_name']) in exact] or [s for s in stops if any(c in norm(s['stop_name']) for c in contains)]
+        m = [s for s in m if s.get('stop_lat')]
+        if m: pos[k] = {'lat': round(sum(float(s['stop_lat']) for s in m)/len(m), 6), 'lon': round(sum(float(s['stop_lon']) for s in m)/len(m), 6),
+                        'wc': sorted({s.get('wheelchair_boarding','') for s in m})}
+    try:
+        cms = get_json('https://api.carrismetropolitana.pt/v2/stops'); cml = {l['id']: l for l in get_json('https://api.carrismetropolitana.pt/v2/lines')}
+    except Exception as e:
+        print('Carris Metropolitana indisponível:', e); cms, cml = [], {}
+    for k, p in pos.items():
+        near = sorted(((round(dist((p['lat'], p['lon']), (s['lat'], s['lon']))), s) for s in cms if s.get('lat')), key=lambda x: x[0])
+        near = [(d, s) for d, s in near if d <= 350][:8]
+        lines = {}
+        for d, s in near:
+            for lid in s.get('line_ids', []):
+                l = cml.get(lid)
+                if l and lid not in lines: lines[lid] = [l.get('short_name') or lid, l.get('long_name', ''), l.get('color', '#666'), l.get('text_color', '#fff')]
+        p['bus'] = {'stops': [[s['id'], s.get('long_name', ''), d] for d, s in near], 'lines': sorted(lines.values(), key=lambda x: x[0])}
+    with open(out, 'w') as f: json.dump({'gen': dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), 'st': pos}, f, ensure_ascii=False, separators=(',', ':'))
+    print('estações com autocarros:', {k: len(p['bus']['lines']) for k, p in pos.items()})
+
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2])
+    if len(sys.argv) > 3: estacoes(sys.argv[1], sys.argv[3])
