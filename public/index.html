@@ -52,15 +52,15 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
 <header class="top">
   <div class="brand">
     <svg class="logo" viewBox="-4 -16 260 224" aria-hidden="true"><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--gold)" stroke-width="50" stroke-linejoin="round"></path><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--band)" stroke-width="30" stroke-linejoin="round"></path><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--gold)" stroke-width="50" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--band)" stroke-width="30" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linejoin="round"></path></svg>
-    <div><h1 class="word"><span class="w1">Linha de</span> <span class="w2">SINTRA</span></h1><div class="sub" id="sub">Modo de demonstração · comboios simulados</div></div>
+    <div><h1 class="word"><span class="w1">Linha de</span> <span class="w2">SINTRA</span></h1><div class="sub" id="sub">Horários aproximados · atrasos ao vivo no site da CP</div></div>
   </div>
   
-  <nav class="nav" aria-label="Secções"><a href="#" data-r="">Comboios</a><a href="#loja" data-r="loja">Loja</a><a href="#imnotfrom" data-r="imnotfrom" lang="en">Visiting?</a></nav>
+  <nav class="nav" aria-label="Secções"><a href="#" data-r="">Comboios</a><a href="#imnotfrom" data-r="imnotfrom" lang="en">Visiting?</a></nav>
   <div class="ctrl" role="group" aria-label="Hora">
     <span class="clock" id="clock">--:--</span>
   </div>
 </header>
-<div class="beta" role="note"><b>Versão de teste.</b> Estamos a afinar o site: horários e atrasos podem ter erros. Confirma sempre na estação.</div>
+<div class="beta" role="note"><b>Versão de teste.</b> Os horários são aproximados e ainda não mostramos atrasos. Confirma no <a href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">site da CP</a> ou na estação.</div>
 
 <style>
 .wrap{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:0;max-width:1240px}
@@ -88,6 +88,7 @@ select{width:100%;font:500 17px "Martian Mono",sans-serif;min-height:48px;margin
 .code{display:inline-block;font-size:11px;font-weight:700;padding:1px 5px;border-radius:3px;color:#fff;margin-right:6px;vertical-align:2px}
 .empty{color:var(--mute);padding:16px 0}
 @media(max-width:600px){.dep{grid-template-columns:auto minmax(0,1fr)}.dep .s{grid-column:2;text-align:left}.status li{font-size:13px}.dep .d{font-size:15px}}
+.st-cp{color:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.beta a{color:inherit}body:not(.live) .live-only{display:none}
 .dep.sup .h{text-decoration:line-through;color:var(--mute)}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.col+.col{border-top:1px solid var(--hair)}}
 </style>
@@ -118,10 +119,9 @@ select{width:100%;font:500 17px "Martian Mono",sans-serif;min-height:48px;margin
     <h2>Percurso</h2>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="fig"><svg id="dia" role="img" aria-label="Diagrama do percurso com comboios em movimento"><g id="base"></g><g id="trs"></g></svg></div>
-    <div class="legend"><span>◀ esquerda: sentido Lisboa</span><span>direita: sentido Sintra ▶</span><span style="color:var(--late)">contorno vermelho: atraso ≥ 4 min</span></div>
+    <div class="legend"><span>◀ esquerda: sentido Lisboa</span><span>direita: sentido Sintra ▶</span><span class="live-only" style="color:var(--late)">contorno vermelho: atraso ≥ 4 min</span></div>
   </section>
 </main>
-<section id="loja" class="soon"><h2>Loja da Linha</h2><p>Em breve.</p></section>
 <section id="imnotfrom" class="soon" lang="en"><h2>Visiting Sintra?</h2><p>Coming soon.</p></section>
 <style>.soon{padding:clamp(56px,10vw,120px) max(4vw,16px);max-width:1240px}.soon h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:800;color:var(--ink)}.soon p{margin:12px 0 0;color:var(--mute);font-size:16px}</style>
 
@@ -163,7 +163,7 @@ document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>
 /* ---------- modo simulado ---------- */
 const peak=t=>(t>=420&&t<600)||(t>=1020&&t<1200);
 const sim=[];
-L.forEach((l,li)=>[0,1].forEach(dir=>{let k=0;for(let t=340+l.ph;t<=1470;t+=peak(t)?l.hw[1]:l.hw[0]){const h=(Math.imul(t*131+li*977+dir*53+7,2654435761)>>>0)%100;const delay=h<68?0:h<87?1+h%3:h<96?4+h%4:9+h%5;sim.push({l,dir,dep:t,delay,n:l.num+k*2+dir});k++}}));
+L.forEach((l,li)=>[0,1].forEach(dir=>{let k=0;for(let t=340+l.ph;t<=1470;t+=peak(t)?l.hw[1]:l.hw[0]){const h=(Math.imul(t*131+li*977+dir*53+7,2654435761)>>>0)%100;const delay=0;sim.push({l,dir,dep:t,delay,n:l.num+k*2+dir});k++}}));
 const eff=(tr,t)=>tr.dep>t+600?t+1440:t;
 const stT=tr=>tr.dir?tr.l.t.map(x=>tr.l.tot-x):tr.l.t;
 function simPos(tr,t){
@@ -286,15 +286,16 @@ $('base').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if
 
 /* ---------- painéis ---------- */
 function renderStatus(t){
- $('status').innerHTML=(LIVE?liveStatus(t):simStatus(t)).map(({l,mx,sup})=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span>${sup?`<span class="st-late">${sup} ${sup>1?'supressões':'supressão'}</span>`:mx>=4?`<span class="st-late">Atrasos até ${mx} min</span>`:`<span class="st-ok">Circulação normal</span>`}</li>`).join('');
+ if(!LIVE){$('status').innerHTML=L.map(l=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span><a class="st-cp" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Ver na CP ↗</a></li>`).join('');return}
+ $('status').innerHTML=liveStatus(t).map(({l,mx,sup})=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span>${sup?`<span class="st-late">${sup} ${sup>1?'supressões':'supressão'}</span>`:mx>=4?`<span class="st-late">Atrasos até ${mx} min</span>`:`<span class="st-ok">Circulação normal</span>`}</li>`).join('');
 }
 function renderList(){
  const t=curT(),rows=(LIVE?liveDeps(t):simDeps(t)).sort((a,b)=>a.wait-b.wait);
  $('list').innerHTML=rows.slice(0,matchMedia('(min-width:861px)').matches?10:7).map(r=>{
-  const st=r.sup?`<span class="st-late">Suprimido</span>`:r.delay?`<span class="st-late">+${r.delay} min</span>`:`<span class="st-ok">Sem atraso indicado</span>`;
+  const st=!LIVE?`<a class="st-cp" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Estado na CP ↗</a>`:r.sup?`<span class="st-late">Suprimido</span>`:r.delay?`<span class="st-late">+${r.delay} min</span>`:`<span class="st-ok">Sem atraso indicado</span>`;
   const arr=r.sup||r.arr===null?'':`<span class="arr">Chega a ${esc(r.arrName)} às ${hm(r.arr)} · ${Math.round(r.arr-(r.sched+r.delay))} min</span>`;
   const w=r.sup?'não se realiza':r.wait<1?'a chegar':'parte em '+Math.round(r.wait)+' min';
-  return `<div class="dep${r.sup?' sup':''}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}">${r.code}</span>${esc(r.dest)}${arr}<small>Comboio ${esc(r.n)} · ${w}</small></span><span class="s">${st}</span></div>`}).join('')
+  return `<div class="dep${r.sup?' sup':''}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}">${r.code}</span>${esc(r.dest)}${arr}<small>${LIVE?'Comboio '+esc(r.n)+' · ':'Previsto · '}${w}</small></span><span class="s">${st}</span></div>`}).join('')
   ||`<p class="empty">${dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`;
 }
 function setSub(){
@@ -325,7 +326,7 @@ loadLive();setInterval(loadLive,30000);
 </script>
 <script>
 {
-function route(){const h=location.hash.slice(1),r=['loja','imnotfrom'].includes(h)?h:'';
+function route(){const h=location.hash.slice(1),r=['imnotfrom'].includes(h)?h:'';
  document.body.classList.toggle('shop',r==='loja');document.body.classList.toggle('visit',r==='imnotfrom');
  document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.r===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 window.addEventListener('hashchange',route);route();
