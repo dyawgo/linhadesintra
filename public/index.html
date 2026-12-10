@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Protótipo minimalista, ao estilo da sinalética ferroviária japonesa, para a Linha de Sintra: diagrama vertical do percurso com estações numeradas e comboios em movimento (dados reais da Infraestruturas de Portugal quando disponíveis, simulados na demonstração), estado da circulação por serviço e painel de próximas partidas por estação, com escolha de destino e hora prevista de chegada. Parecido com os ecrãs de percurso dos comboios JR e do metro de Tóquio.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-40%20-54%20332%20332%22%3E%3Crect%20x%3D%22-40%22%20y%3D%22-54%22%20width%3D%22332%22%20height%3D%22332%22%20rx%3D%2270%22%20fill%3D%22%23111111%22/%3E%3Cpath%20d%3D%22M25%2011V144A36%2036%200%200%200%2061%20180H95%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2250%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M25%2011V144A36%2036%200%200%200%2061%20180H95%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%2230%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M25%2011V144A36%2036%200%200%200%2061%20180H95%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2210%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M227%2036H151A36%2036%200%200%200%20151%20108H171A36%2036%200%200%201%20171%20180H115%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2250%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M227%2036H151A36%2036%200%200%200%20151%20108H171A36%2036%200%200%201%20171%20180H115%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%2230%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M227%2036H151A36%2036%200%200%200%20151%20108H171A36%2036%200%200%201%20171%20180H115%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2210%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@100,400;100,500;100,700;100,800&family=Inter:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&family=Inter:wght@600;700;800&display=swap">
 <style>
 /* VOICE: sereno, exato, sem ruído — sinalética ferroviária japonesa
    IDEA: o ecrã de percurso por cima da porta de um comboio JR, e o painel de partidas da estação
@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f2f2f0);--mute:light-dark(#8a8a8a,#8c8c8c);--hair:light-dark(#e6e6e6,#262628);--soft:light-dark(#f5f5f4,#18181a);--late:#d7192d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Martian Mono",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 .clock,.dep .h,.nrow .t{font-family:Inter,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .beta{background:#ecebe6;color:#111;border-bottom:1px solid #d6d4cd;padding:9px max(4vw,16px);font-size:13px;line-height:1.45}.beta b{font-weight:800}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -45,14 +45,14 @@ body.visit .ctrl,body.visit main.wrap{display:none}
 body:not(.visit) #imnotfrom{display:none}
 @media(max-width:600px){.nav{gap:14px;margin-left:0}.nav a{font-size:14px}}
 .clock{font-size:clamp(30px,4.4vw,42px);font-weight:700;line-height:1;margin-right:12px;color:#f4efe2}
-.ctrl button{font:700 14px "Martian Mono",sans-serif;min-height:44px;min-width:46px;padding:0 10px;border:0;border-bottom:2px solid transparent;background:none;color:#8f8a80;cursor:pointer}
+.ctrl button{font:700 14px "Source Sans 3",sans-serif;min-height:44px;min-width:46px;padding:0 10px;border:0;border-bottom:2px solid transparent;background:none;color:#8f8a80;cursor:pointer}
 .ctrl button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold)}
 button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #0079c2;outline-offset:2px}
 </style>
 <header class="top">
   <div class="brand">
     <svg class="logo" viewBox="-4 -16 260 224" aria-hidden="true"><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--gold)" stroke-width="50" stroke-linejoin="round"></path><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--band)" stroke-width="30" stroke-linejoin="round"></path><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--gold)" stroke-width="50" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--band)" stroke-width="30" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linejoin="round"></path></svg>
-    <div><h1 class="word"><span class="w1">Linha de</span> <span class="w2">SINTRA</span></h1><div class="sub" id="sub">Horários aproximados · atrasos ao vivo no site da CP</div></div>
+    <div><h1 class="word"><span class="w1">Linha de</span> <span class="w2">SINTRA</span></h1></div>
   </div>
   
   <nav class="nav" aria-label="Secções"><a href="#" data-r="">Comboios</a><a href="#imnotfrom" data-r="imnotfrom" lang="en">Visiting?</a></nav>
@@ -73,7 +73,7 @@ h2{margin:0 0 12px;font-size:13px;font-weight:500;color:var(--mute)}
 .bar{width:4px;height:22px;border-radius:2px}
 .st-late{color:var(--late);font-weight:500;white-space:nowrap}
 .st-ok{color:var(--mute);white-space:nowrap}
-select{width:100%;font:500 17px "Martian Mono",sans-serif;min-height:48px;margin:0 0 6px;padding:0 12px;border:1px solid var(--hair);border-radius:6px;background:var(--bg);color:var(--ink)}
+select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margin:0 0 6px;padding:0 12px;border:1px solid var(--hair);border-radius:6px;background:var(--bg);color:var(--ink)}
 .pair{display:grid;grid-template-columns:44px minmax(0,1fr) 48px;grid-template-rows:auto auto;gap:6px 8px;align-items:center;margin-bottom:10px}
 .pair label{font-size:14px;color:var(--mute)}
 .pair select{margin:0}
@@ -107,11 +107,11 @@ select{width:100%;font:500 17px "Martian Mono",sans-serif;min-height:48px;margin
 
 <style>
 .tabs{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 18px}
-.tabs button{font:500 15px "Martian Mono",sans-serif;min-height:44px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);cursor:pointer}
+.tabs button{font:500 15px "Source Sans 3",sans-serif;min-height:44px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);cursor:pointer}
 .tabs button[aria-selected=true]{color:var(--ink)}
 .fig{position:relative}
 .fig svg{display:block;width:100%}
-.fig text{font-family:"Martian Mono",sans-serif;fill:var(--ink)}
+.fig text{font-family:"Source Sans 3",sans-serif;fill:var(--ink)}
 .rowhit{cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--mute);margin-top:12px}
 </style>
@@ -299,7 +299,7 @@ function renderList(){
   ||`<p class="empty">${dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`;
 }
 function setSub(){
- if(!LIVE)return;
+ if(!LIVE||!$('sub'))return;
  const ago=Math.max(0,Math.round((Date.now()-LIVE.updated)/60000));
  $('sub').textContent=ago>15?`Sem dados recentes da IP · última atualização há ${ago} min`:`Dados da Infraestruturas de Portugal · atualizado ${ago<1?'agora':'há '+ago+' min'}`;
 }
