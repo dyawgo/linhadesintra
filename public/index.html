@@ -44,7 +44,8 @@ body:not(.shop) #loja{display:none}
 body.visit .ctrl,body.visit main.wrap{display:none}
 body:not(.visit) #imnotfrom{display:none}
 @media(max-width:600px){.nav{gap:14px;margin-left:0}.nav a{font-size:14px}}
-.clock{font-size:clamp(30px,4.4vw,42px);font-weight:700;line-height:1;margin-right:12px;color:#f4efe2}
+.clock{display:block;background:#050505;border:1px solid #2a2a2a;border-radius:8px;padding:10px 12px;line-height:0;margin-right:4px;box-shadow:inset 0 0 0 3px #0d0d0d}.clock svg{display:block;height:clamp(34px,4.6vw,48px);width:auto}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dots{height:30px;background:#121110;border-top:1px solid #1f1e1c}.dots svg{display:block;width:100%;height:30px}
 .ctrl button{font:700 14px "Source Sans 3",sans-serif;min-height:44px;min-width:46px;padding:0 10px;border:0;border-bottom:2px solid transparent;background:none;color:#8f8a80;cursor:pointer}
 .ctrl button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold)}
 button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #0079c2;outline-offset:2px}
@@ -57,9 +58,10 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
   
   <nav class="nav" aria-label="Secções"><a href="#" data-r="">Comboios</a><a href="#imnotfrom" data-r="imnotfrom" lang="en">Visiting?</a></nav>
   <div class="ctrl" role="group" aria-label="Hora">
-    <span class="clock" id="clock">--:--</span>
+    <span class="clock" id="clock" role="timer" aria-live="off"><svg id="led" aria-hidden="true"></svg><span class="vh" id="clocktxt">--:--</span></span>
   </div>
 </header>
+<div class="dots" aria-hidden="true"><svg id="dots"></svg></div>
 <div class="beta" role="note"><b>Versão de teste.</b> Os horários são aproximados e ainda não mostramos atrasos. Confirma no <a href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">site da CP</a> ou na estação.</div>
 
 <style>
@@ -293,6 +295,18 @@ $('swap').addEventListener('click',()=>{if(!dst)return;const a=sel,b=dst;dst=a;$
 $('base').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g)pick(g.dataset.k)});
 $('base').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k)}});
 
+
+/* ---------- relógio LED e padrão dos bancos ---------- */
+const F={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11111','00010','00100','00010','00001','10001','01110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],'6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100'],':':['0','0','1','0','1','0','0']};
+let ledLast='';
+function drawLed(txt){if(txt===ledLast)return;ledLast=txt;$('clocktxt').textContent=txt;
+ const P=6,R=2.3;let x=0,c='';
+ for(const ch of txt){const g=F[ch];for(let cx=0;cx<g[0].length;cx++)for(let r=0;r<7;r++){const on=g[r][cx]==='1';c+=`<circle cx="${(x+cx)*P+P/2}" cy="${r*P+P/2}" r="${R}" fill="${on?'#ff8a1e':'#2a1608'}"${on?' class="on"':''}/>`}x+=g[0].length+1}
+ const w=(x-1)*P;const e=$('led');e.setAttribute('viewBox',`0 0 ${w} ${7*P}`);e.innerHTML=`<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".9"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#gl)">${c}</g>`}
+function drawDots(){const e=$('dots'),W=e.clientWidth||1200,P=14,n=Math.ceil(W/P)+1,cols=['#e4002b','#ffc20e','#0079c2','#00a650','#ff7a00'];let s='';
+ for(let r=0;r<2;r++)for(let i=0;i<n;i++){const h=(Math.imul(i*73+r*191+11,2654435761)>>>0)%100;const col=h<24?cols[h%5]:(h%2?'#3a3a40':'#2c2c31');s+=`<circle cx="${i*P+(r?P/2:0)+4}" cy="${8+r*13}" r="5" fill="${col}"/>`}
+ e.setAttribute('viewBox',`0 0 ${W} 30`);e.innerHTML=s}
+drawDots();new ResizeObserver(drawDots).observe($('dots'));
 /* ---------- painéis ---------- */
 function renderStatus(t){
  if(!LIVE){$('status').innerHTML=L.map(l=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span><a class="st-cp" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Ver na CP ↗</a></li>`).join('');return}
@@ -326,7 +340,7 @@ async function loadLive(){
 
 window.LDS={depsFor:(a,b)=>{const s0=sel,d0=dst;sel=a;dst=b;const t=curT();const r=(LIVE?liveDeps(t):simDeps(t)).sort((x,y)=>x.wait-y.wait);sel=s0;dst=d0;return r},hm,live:()=>!!LIVE};
 let last=0;
-function frame(){const t=curT();$('clock').textContent=hm(Math.floor(t));drawTrains(t);
+function frame(){const t=curT();drawLed(hm(Math.floor(t)));drawTrains(t);
  const now=performance.now();if(now-last>(speed>1&&!LIVE?300:1000)){last=now;renderList();renderStatus(t);setSub()}
  requestAnimationFrame(frame)}
 pick(sel);renderStatus(curT());requestAnimationFrame(frame);
