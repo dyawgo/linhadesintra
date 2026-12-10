@@ -77,6 +77,7 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
 .buses{display:flex;flex-wrap:wrap;gap:5px}.bus{font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px;line-height:1.3}
 .arrv li{justify-content:space-between}.arrv .w{white-space:nowrap;font-variant-numeric:tabular-nums}.arrv .hs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .muted{color:var(--mute);font-size:14px}
+.stpanel .close{display:block;margin:14px auto 0;width:56px;height:30px;border:1px solid var(--hair);border-radius:15px;background:none;color:var(--mute);font-size:12px;cursor:pointer}.stpanel .close:hover{color:var(--ink);border-color:var(--mute)}
 .mapsec{border-bottom:1px solid var(--hair);padding:18px 0 16px}.mapscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:1240px;scrollbar-width:none}.mapscroll::-webkit-scrollbar{display:none}.mapscroll svg{display:block}.mapsec .legend{padding:0 max(4vw,16px);max-width:1240px}.legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:2px}
 .col{padding:24px max(4vw,16px)}
 
@@ -302,11 +303,11 @@ $('dst').value=dst;
 function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>m.clientWidth)m.scrollLeft=Math.max(0,p[0]*(m.scrollWidth/G.W)-m.clientWidth/2)}
 function pick(k){sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}drawBase();centerSel();renderList();renderPanel()}
 function pickDst(k){dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}renderList()}
-$('sel').addEventListener('change',e=>pick(e.target.value));
+$('sel').addEventListener('change',e=>{panelOpen=true;pick(e.target.value)});
 $('dst').addEventListener('change',e=>pickDst(e.target.value));
 $('swap').addEventListener('click',()=>{if(!dst)return;const a=sel,b=dst;dst=a;$('dst').value=a;try{localStorage.setItem('lds-dst',a)}catch(e){}pick(b)});
-$('stn').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g)pick(g.dataset.k)});
-$('stn').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k)}});
+$('stn').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(!g)return;const k=g.dataset.k;if(k===sel){panelOpen=!panelOpen;renderPanel()}else{panelOpen=true;pick(k)}});
+$('stn').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 
 
 /* ---------- relógio LED e padrão dos bancos ---------- */
@@ -333,9 +334,9 @@ setInterval(()=>{if(HOR&&(!SCHED||SCHED.day!==isoD(new Date()))){SCHED=buildSche
 loadSched();
 
 /* ---------- painel da estação ---------- */
-let EST=null,arrTimer=null,arrFor='';
+let EST=null,arrTimer=null,arrFor='',panelOpen=true;
 fetch('/estacoes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){EST=j.st;renderPanel()}}).catch(()=>{});
-function renderPanel(){const k=sel,e=EST&&EST[k],el=$('stpanel');if(!el)return;el.hidden=!k;if(!k){clearTimeout(arrTimer);arrFor='';return}
+function renderPanel(){const k=sel,e=EST&&EST[k],el=$('stpanel');if(!el)return;el.hidden=!k||!panelOpen;if(!k||!panelOpen){clearTimeout(arrTimer);arrFor='';return}
  const trains=L.filter(l=>l.st.includes(k)).map(l=>`<li><span class="dot" style="background:${l.color}"></span>${esc(l.name)}</li>`).join('');
  const metro=(METRO[k]||[]).map(([n,c])=>`<li><span class="dot" style="background:${MC[c]}"></span>Linha ${c} · ${esc(n)}</li>`).join('')||'<li class="muted">Sem ligação ao metro</li>';
  const lines=e?e.bus.lines:[];
@@ -343,7 +344,8 @@ function renderPanel(){const k=sel,e=EST&&EST[k],el=$('stpanel');if(!el)return;e
  el.innerHTML=`<div class="hd"><h2 class="nm">${esc(ST[k][0])}</h2>${go}</div><div class="stgrid">
   <div><h3>Comboios</h3><ul>${trains}</ul></div>
   <div><h3>Metro</h3><ul>${metro}</ul></div>
-  <div><h3>Próximos autocarros <span class="muted" style="font-size:12px">· Carris Metropolitana</span></h3><ul class="arrv" id="arrv">${lines.length?'<li class="muted">A carregar…</li>':'<li class="muted">—</li>'}</ul></div></div>`;
+  <div><h3>Próximos autocarros <span class="muted" style="font-size:12px">· Carris Metropolitana</span></h3><ul class="arrv" id="arrv">${lines.length?'<li class="muted">A carregar…</li>':'<li class="muted">—</li>'}</ul></div></div><button class="close" id="stclose" aria-label="Esconder informação da estação">▲</button>`;
+ $('stclose').onclick=()=>{panelOpen=false;renderPanel()};
  if(lines.length)loadArr(k);}
 async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=EST&&EST[k];if(!e)return;
  const ids=e.bus.stops.slice(0,3).map(x=>x[0]),LN={};e.bus.lines.forEach(l=>LN[l[0]]=l);
