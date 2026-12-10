@@ -12,15 +12,7 @@ Created by odiogo
 
 ## Como é publicado
 
-Cada push para `main` publica o site na Cloudflare automaticamente (GitHub Actions, `.github/workflows/deploy.yml`).
-O Action precisa de dois segredos no repositório: `CLOUDFLARE_API_TOKEN` (modelo "Edit Cloudflare Workers") e `CLOUDFLARE_ACCOUNT_ID`.
-O armazenamento KV é criado sozinho na primeira publicação.
-
-O site fica primeiro em `linhadesintra.<conta>.workers.dev`. Quando os nameservers do domínio estiverem na Cloudflare, liga-se `linhadesintra.pt` acrescentando ao `wrangler.toml`:
-
-```
-routes = [ { pattern = "linhadesintra.pt", custom_domain = true } ]
-```
+O worker `linhadesintra` na Cloudflare está ligado a este repositório (Workers Builds): cada push para `main` é publicado automaticamente com `npx wrangler deploy`. O armazenamento KV é criado sozinho na primeira publicação.
 
 ## Notas
 

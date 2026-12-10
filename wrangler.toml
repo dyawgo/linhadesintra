@@ -11,11 +11,9 @@ directory = "./public"
 binding = "ASSETS"
 
 # Onde fica guardado o último snapshot dos comboios.
-# Cria-o com:  npx wrangler kv namespace create KV
-# e cola aqui o id que aparecer.
+# Sem id: o wrangler cria o armazenamento sozinho na primeira publicação.
 [[kv_namespaces]]
 binding = "KV"
-id = "COLA_AQUI_O_ID_DO_KV"
 
 # De 2 em 2 minutos (fica dentro do limite gratuito de escritas do KV)
 [triggers]
