@@ -304,9 +304,9 @@ $('dst').value=dst;
 function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>m.clientWidth)m.scrollLeft=Math.max(0,p[0]*(m.scrollWidth/G.W)-m.clientWidth/2)}
 function pick(k){sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}drawBase();centerSel();renderList();renderPanel()}
 function pickDst(k){dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}renderList()}
-$('sel').addEventListener('change',e=>{panelOpen=true;pick(e.target.value)});
+$('sel').addEventListener('change',e=>{panelOpen=false;pick(e.target.value)});
 $('dst').addEventListener('change',e=>pickDst(e.target.value));
-$('swap').addEventListener('click',()=>{if(!dst)return;const a=sel,b=dst;dst=a;$('dst').value=a;try{localStorage.setItem('lds-dst',a)}catch(e){}pick(b)});
+$('swap').addEventListener('click',()=>{panelOpen=false;if(!dst)return;const a=sel,b=dst;dst=a;$('dst').value=a;try{localStorage.setItem('lds-dst',a)}catch(e){}pick(b)});
 $('stn').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(!g)return;const k=g.dataset.k;if(k===sel){panelOpen=!panelOpen;renderPanel()}else{panelOpen=true;pick(k)}});
 $('stn').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 
