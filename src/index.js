@@ -54,8 +54,10 @@ export default {
     if (url.pathname === '/api/status') {
       return new Response((await env.KV.get('status')) || '{}', { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
     }
-    // Para testar à mão: /api/refresh?key=O_TEU_SEGREDO (definido com `wrangler secret put REFRESH_KEY`)
-    if (url.pathname === '/api/refresh' && env.REFRESH_KEY && url.searchParams.get('key') === env.REFRESH_KEY) {
+    // Atualizar à mão (no máximo uma vez por minuto, para não sobrecarregar a IP)
+    if (url.pathname === '/api/refresh') {
+      const st = (await env.KV.get('status', 'json')) || {};
+      if (st.startedAt && Date.now() - st.startedAt < 60000) return new Response('já está a atualizar, tenta daqui a um minuto');
       ctx.waitUntil(refresh(env));
       return new Response('ok, a atualizar');
     }
