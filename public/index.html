@@ -58,7 +58,7 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
   <nav class="nav" aria-label="Secções"><a href="#" data-r=""><span class="vh">Comboios</span><span class="ledn" data-led="COMBOIOS" aria-hidden="true"></span></a><a href="#imnotfrom" data-r="imnotfrom" lang="en"><span class="vh">Visiting?</span><span class="ledn" data-led="VISITING?" aria-hidden="true"></span></a></nav>
   <span class="clock" id="clock" role="timer" aria-live="off"><svg id="led" aria-hidden="true"></svg><span class="vh" id="clocktxt">--:--</span></span>
 </header>
-<div class="beta" role="note"><b>Versão de teste.</b> Os horários são aproximados e ainda não mostramos atrasos. Confirma no <a href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">site da CP</a> ou na estação.</div>
+<div class="beta" role="note"><b>Versão de teste.</b> <span id="betatxt">Os horários são aproximados e ainda não mostramos atrasos.</span> Confirma no <a href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">site da CP</a> ou na estação.</div>
 
 <style>
 .wrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0;max-width:1240px}
@@ -94,7 +94,6 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 </style>
 <section class="mapsec" aria-label="Mapa da linha">
   <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="trs"></g><g id="stn"></g></svg></div>
-  <div class="legend" id="legend"></div>
 </section>
 <main class="wrap">
   <section class="col">
@@ -143,8 +142,8 @@ if(!ST[sel])sel='mas';if(!L[svc])svc=0;if(dst&&!ST[dst])dst='';
 const nowLocal=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60+d.getMilliseconds()/60000};
 let aMin=nowLocal(),aReal=performance.now(),speed=1;
 const simT=()=>(aMin+(performance.now()-aReal)/60000*speed)%1440;
-let LIVE=null;
-const curT=()=>LIVE?nowLocal():simT();
+let LIVE=null,SCHED=null;const DATA=()=>LIVE||SCHED;
+const curT=()=>(LIVE||SCHED)?nowLocal():simT();
 const setSpeed=s=>{aMin=simT();aReal=performance.now();speed=s;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===s))};
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>setSpeed(+b.dataset.s)));
 
@@ -201,7 +200,7 @@ function buildLive(snap){
 }
 function liveTrains(l,t){
  const out=[];
- for(const tr of LIVE.trains){if(tr.sup||tr.code!==l.code)continue;
+ for(const tr of DATA().trains){if(tr.sup||tr.code!==l.code)continue;
   const pts=l.st.map((k,i)=>tr.at[k]?{i,t:tr.at[k].t+tr.delay}:null).filter(Boolean).sort((a,b)=>a.t-b.t);
   if(pts.length<2)continue;
   const last=pts[pts.length-1];
@@ -218,13 +217,13 @@ function liveTrains(l,t){
 }
 function liveDeps(t){
  const rows=[];
- for(const tr of LIVE.trains){const a=tr.at[sel];if(!a||!a.dep)continue;
+ for(const tr of DATA().trains){const a=tr.at[sel];if(!a||!a.dep)continue;
   let b=null;
   if(dst){b=tr.at[dst];if(!b||b.t<=a.t)continue}
-  else{const tk=TERM[tr.d];if(tk&&tr.at[tk]&&tr.at[tk].t>a.t)b=tr.at[tk]}
+  else{const tk=TERM[tr.d]||tr.dk;if(tk&&tr.at[tk]&&tr.at[tk].t>a.t)b=tr.at[tk]}
   const wait=a.t+tr.delay-t;
   if(tr.sup?a.t<t-1:wait<-0.3)continue;
-  const bk=dst||TERM[tr.d];
+  const bk=dst||TERM[tr.d]||tr.dk;
   rows.push({sched:a.t,delay:tr.delay,sup:tr.sup,code:tr.code,dest:pretty(tr.d),n:tr.n,wait,arr:b?b.t+tr.delay:null,arrName:b&&bk?ST[bk][0]:null});
  }
  return rows;
@@ -263,7 +262,6 @@ function drawBase(){geo();const{W,h,P}=G;
    <rect x="${x-3.5}" y="${y+lo}" width="7" height="${hi-lo}" rx="3.5" fill="${on?'var(--ink)':'var(--bg)'}" stroke="var(--ink)" stroke-width="2"/>
    ${lines.map((t,i)=>`<text x="${x}" y="${ys[i]}" text-anchor="middle" font-size="12.5" font-weight="${on?800:400}" fill="${on?'var(--ink)':'var(--mute2)'}">${esc(t)}</text>`).join('')}</g>`}
  $('stn').innerHTML=s;
- $('legend').innerHTML=L.map(l=>`<span><i style="background:${l.color}"></i>${l.name}</span>`).join('')+'<span>▶ próximo comboio em cada sentido</span>';
 }
 function pickOne(list,l){const si=l.st.indexOf(sel),out=[];
  for(const dir of[0,1]){const c=list.filter(tr=>tr.dir===dir);if(!c.length)continue;let b=null;
@@ -271,7 +269,7 @@ function pickOne(list,l){const si=l.st.indexOf(sel),out=[];
   out.push(b||c[0])}
  return out}
 function drawTrains(t){if(!G.P)return;let s='';
- for(const l of L){const list=LIVE?liveTrains(l,t):simTrains(l,t);
+ for(const l of L){const list=DATA()?liveTrains(l,t):simTrains(l,t);
   for(const tr of pickOne(list,l)){const i=Math.min(Math.floor(tr.p),l.st.length-2),f=tr.p-i,pt=along(pairPts(l.st[i],l.st[i+1]),f);
    const o=LANE[l.code],ang=pt.ang*180/Math.PI+(tr.dir?180:0);
    s+=`<g transform="translate(${pt.x} ${pt.y+o}) rotate(${ang})"><path d="M-8 -4H4L8 0L4 4H-8Z" fill="${l.color}" stroke="var(--bg)" stroke-width="2" stroke-linejoin="round"${tr.late?' style="stroke:var(--late)"':''}/></g>`}}
@@ -303,18 +301,31 @@ function ledSvg(txt){const P=6,R=2.7;let x=0,c='';
 document.querySelectorAll('[data-led]').forEach(e=>e.innerHTML=ledSvg(e.dataset.led));
 let ledLast='';
 function drawLed(txt){if(txt===ledLast)return;ledLast=txt;$('clocktxt').textContent=txt;$('clock').querySelector('svg').outerHTML=ledSvg(txt)}
+
+/* ---------- horário oficial da CP (public/horario.json, gerado todos os dias) ---------- */
+let HOR=null;
+const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function buildSched(h){const now=new Date(),today=isoD(now),y=new Date(now);y.setDate(y.getDate()-1);
+ const trains=[];const add=(i,off)=>{const[n,code,d,seq]=h.trips[i];if(Math.max(...seq.map(x=>x[1]))+off<-5)return;const at={};for(const[k,m]of seq)at[k]={t:m+off,dep:true};
+  trains.push({n,code,d:ST[d]?ST[d][0]:d,dk:ST[d]?d:null,at,delay:0,sup:false})};
+ (h.days[today]||[]).forEach(i=>add(i,0));(h.days[isoD(y)]||[]).forEach(i=>add(i,-1440));
+ return trains.length?{trains,updated:Date.now(),day:today}:null}
+async function loadSched(){try{const r=await fetch('/horario.json',{cache:'no-cache'});if(!r.ok)return;HOR=await r.json();SCHED=buildSched(HOR);
+ if(SCHED){$('betatxt').textContent='Horário oficial da CP. Ainda não mostramos atrasos nem supressões.';drawTrains(curT());renderList()}}catch(e){}}
+setInterval(()=>{if(HOR&&(!SCHED||SCHED.day!==isoD(new Date()))){SCHED=buildSched(HOR)}},60000);
+loadSched();
 /* ---------- painéis ---------- */
 function renderStatus(t){
  if(!LIVE){$('status').innerHTML=L.map(l=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span><a class="st-cp" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Ver na CP ↗</a></li>`).join('');return}
  $('status').innerHTML=liveStatus(t).map(({l,mx,sup})=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span>${sup?`<span class="st-late">${sup} ${sup>1?'supressões':'supressão'}</span>`:mx>=4?`<span class="st-late">Atrasos até ${mx} min</span>`:`<span class="st-ok">Circulação normal</span>`}</li>`).join('');
 }
 function renderList(){
- const t=curT(),rows=(LIVE?liveDeps(t):simDeps(t)).sort((a,b)=>a.wait-b.wait);
+ const t=curT(),rows=(DATA()?liveDeps(t):simDeps(t)).sort((a,b)=>a.wait-b.wait);
  $('list').innerHTML=rows.slice(0,matchMedia('(min-width:861px)').matches?10:7).map(r=>{
   const st=!LIVE?`<a class="st-cp" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Estado na CP ↗</a>`:r.sup?`<span class="st-late">Suprimido</span>`:r.delay?`<span class="st-late">+${r.delay} min</span>`:`<span class="st-ok">Sem atraso indicado</span>`;
   const arr=r.sup||r.arr===null?'':`<span class="arr">Chega a ${esc(r.arrName)} às ${hm(r.arr)} · ${Math.round(r.arr-(r.sched+r.delay))} min</span>`;
   const w=r.sup?'não se realiza':r.wait<1?'a chegar':'parte em '+Math.round(r.wait)+' min';
-  return `<div class="dep${r.sup?' sup':''}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${arr}<small>${LIVE?'Comboio '+esc(r.n)+' · ':'Previsto · '}${w}</small></span><span class="s">${st}</span></div>`}).join('')
+  return `<div class="dep${r.sup?' sup':''}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${arr}<small>${DATA()?'Comboio '+esc(r.n)+' · ':'Previsto · '}${w}</small></span><span class="s">${st}</span></div>`}).join('')
   ||`<p class="empty">${dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`;
 }
 function setSub(){
@@ -334,7 +345,7 @@ async function loadLive(){
  }catch(e){/* sem API (ex.: pré-visualização): fica em modo simulado */}
 }
 
-window.LDS={depsFor:(a,b)=>{const s0=sel,d0=dst;sel=a;dst=b;const t=curT();const r=(LIVE?liveDeps(t):simDeps(t)).sort((x,y)=>x.wait-y.wait);sel=s0;dst=d0;return r},hm,live:()=>!!LIVE};
+window.LDS={depsFor:(a,b)=>{const s0=sel,d0=dst;sel=a;dst=b;const t=curT();const r=(DATA()?liveDeps(t):simDeps(t)).sort((x,y)=>x.wait-y.wait);sel=s0;dst=d0;return r},hm,live:()=>!!LIVE};
 let last=0;
 function frame(){const t=curT();drawLed(hm(Math.floor(t)));drawTrains(t);
  const now=performance.now();if(now-last>(speed>1&&!LIVE?300:1000)){last=now;renderList();renderStatus(t);setSub()}

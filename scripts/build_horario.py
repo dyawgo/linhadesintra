@@ -1,0 +1,82 @@
+"""Gera public/horario.json a partir do GTFS oficial da CP (só Linha de Sintra).
+Uso: python scripts/build_horario.py cp.zip public/horario.json"""
+import csv, io, json, sys, unicodedata, zipfile, datetime as dt
+
+KEYS = {  # chave -> nome normalizado exato (preferido) e alternativas "contém"
+ 'sin':(['sintra'],[]),'pos':(['portela de sintra','portela sintra'],['portela']),
+ 'alg':([],['algueirao']),'mer':(['merces'],[]),'rio':(['rio de mouro'],['rio de mouro']),
+ 'mel':([],['melecas']),'cac':([],['cacem']),'mas':([],['massama']),'mab':([],['monte abraao']),
+ 'que':([],['queluz']),'ama':(['amadora'],[]),'reb':(['reboleira'],[]),'dam':([],['damaia']),
+ 'ben':(['benfica'],[]),'cmp':(['campolide'],[]),'ros':([],['rossio']),'str':(['sete rios'],['sete rios']),
+ 'ent':(['entrecampos'],[]),'roa':([],['areeiro']),'ori':([],['oriente'])}
+TRUNK = {'sin','pos','alg','mer','rio','mel','cac','mas','mab','que','ama','reb','dam','ben'}
+
+def norm(s):
+    s = unicodedata.normalize('NFKD', s).encode('ascii','ignore').decode().lower()
+    return ' '.join(''.join(c if c.isalnum() else ' ' for c in s).split())
+
+def rows(z, name):
+    with z.open(name) as f:
+        yield from csv.DictReader(io.TextIOWrapper(f, encoding='utf-8-sig'))
+
+def mins(t):
+    h,m,*_ = t.split(':'); return int(h)*60+int(m)
+
+def main(src, out):
+    z = zipfile.ZipFile(src); names = set(z.namelist())
+    stops = list(rows(z,'stops.txt'))
+    sid = {}; found = {}
+    for k,(exact,contains) in KEYS.items():
+        ids = [s['stop_id'] for s in stops if norm(s['stop_name']) in exact]
+        if not ids: ids = [s['stop_id'] for s in stops if any(c in norm(s['stop_name']) for c in contains)]
+        found[k] = sorted({s['stop_name'] for s in stops if s['stop_id'] in ids})
+        for i in ids: sid[i] = k
+    stopname = {s['stop_id']: s['stop_name'] for s in stops}
+    trips = {t['trip_id']: t for t in rows(z,'trips.txt')}
+    st = {}; last = {}
+    for r in rows(z,'stop_times.txt'):
+        tid = r['trip_id']; seq = int(r['stop_sequence'])
+        if tid not in last or seq > last[tid][0]: last[tid] = (seq, r['stop_id'])
+        k = sid.get(r['stop_id'])
+        if k and (r.get('departure_time') or r.get('arrival_time')):
+            st.setdefault(tid, []).append((seq, k, mins(r.get('departure_time') or r['arrival_time'])))
+    # calendário
+    today = dt.datetime.now(dt.timezone.utc).date()
+    dates = [today + dt.timedelta(days=d) for d in range(-1, 22)]
+    active = {d: set() for d in dates}
+    if 'calendar.txt' in names:
+        wd = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday']
+        for c in rows(z,'calendar.txt'):
+            a = dt.datetime.strptime(c['start_date'],'%Y%m%d').date(); b = dt.datetime.strptime(c['end_date'],'%Y%m%d').date()
+            for d in dates:
+                if a <= d <= b and c[wd[d.weekday()]] == '1': active[d].add(c['service_id'])
+    if 'calendar_dates.txt' in names:
+        for c in rows(z,'calendar_dates.txt'):
+            d = dt.datetime.strptime(c['date'],'%Y%m%d').date()
+            if d in active:
+                (active[d].add if c['exception_type']=='1' else active[d].discard)(c['service_id'])
+    out_trips = []; idx = {}
+    for tid, lst in st.items():
+        lst.sort(); keys = [k for _,k,_ in lst]
+        if len(set(keys)) < 2 or not (set(keys) & TRUNK): continue
+        t = trips.get(tid)
+        if not t: continue
+        ks = set(keys)
+        code = 'LO' if ks & {'str','ent','roa','ori'} else 'LM' if 'mel' in ks else 'LS'
+        lastk = sid.get(last[tid][1])
+        dest = lastk or (t.get('trip_headsign') or stopname.get(last[tid][1], ''))
+        seen = []; so = []
+        for _,k,m in lst:
+            if k in seen: continue
+            seen.append(k); so.append([k, m])
+        idx[tid] = len(out_trips)
+        out_trips.append([t.get("trip_short_name") or tid, code, dest, so, t["service_id"]])
+    days = {d.isoformat(): [i for tid,i in idx.items() if out_trips[i][4] in active[d]] for d in dates}
+    for tr in out_trips: tr.pop()
+    data = {'gen': dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), 'source': 'CP – Comboios de Portugal (GTFS público)',
+            'stations': found, 'trips': out_trips, 'days': days}
+    with open(out, 'w') as f: json.dump(data, f, ensure_ascii=False, separators=(',',':'))
+    print('estações:', json.dumps(found, ensure_ascii=False))
+    print('comboios:', len(out_trips), {d: len(v) for d,v in list(days.items())[:3]})
+
+if __name__ == '__main__': main(sys.argv[1], sys.argv[2])
