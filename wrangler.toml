@@ -20,5 +20,5 @@ binding = "KV"
 
 # De 2 em 2 minutos (fica dentro do limite gratuito de escritas do KV)
 [triggers]
-crons = ["*/2 * * * *"]
+crons = []  # desligado: a IP bloqueia pedidos de servidores; volta a ligar-se quando houver uma fonte de atrasos autorizada
 

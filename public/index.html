@@ -392,7 +392,7 @@ function frame(){const t=curT();drawLed(hm(Math.floor(t)));drawTrains(t);
  const now=performance.now();if(now-last>(speed>1&&!LIVE?300:1000)){last=now;renderList();renderStatus(t);setSub()}
  requestAnimationFrame(frame)}
 pick(sel);renderStatus(curT());requestAnimationFrame(frame);
-loadLive();setInterval(loadLive,30000);
+/* atrasos ao vivo desligados até haver fonte autorizada (ver wrangler.toml) */
 }
 </script>
 <script>
