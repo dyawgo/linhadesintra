@@ -490,7 +490,7 @@ function choose(k){if(k!=='*')addRec(k);closePicker();if(pkMode==='de'){panelOpe
 function renderPicker(){const q='',cur=pkMode==='de'?sel:dst;
  let top='';
  if(!q){
-  if(NEAR)top+=`<h3>Estações mais próximas</h3><div class="pnear">${NEAR.slice(0,2).map(n=>`<button data-k="${n.k}"><b>${esc(ST[n.k][0])}</b><span>${WALK}${n.est?'~':''}${n.m} min</span></button>`).join('')}</div>`;
+  if(NEAR)top+=`<h3>Estações mais próximas</h3><div class="pnear">${NEAR.slice(0,2).map(n=>`<button data-k="${n.k}"><b>${esc(ST[n.k][0])}</b><span>${WALK}perto de ti</span></button>`).join('')}</div>`;
   else if(pkMode==='de'&&navigator.geolocation)top+=`<div class="pnear"><button class="loc" id="pkLoc">${WALK}Estações mais próximas</button></div>`;
   
  }
@@ -511,9 +511,9 @@ async function walkRoutes(lat,lon,fromPicker){const ref=NEAR,list=NEAR.slice();
   if(!ok||NEAR!==ref)return;
   NEAR=list.sort((a,b)=>a.m-b.m);if(fromPicker&&!$('picker').hidden)renderPicker();else renderNear()}catch(e){}}
 function renderNear(){const el=$('near');if(!NEAR){return}
- const ns=NEAR.slice(0,2).filter((n,i)=>i===0||n.m-NEAR[0].m<=5);
+ const ns=NEAR.slice(0,2).filter((n,i)=>i===0||n.m-NEAR[0].m<=6);
  $('locate').hidden=true;
- el.innerHTML=NEAR[0].far?`A estação mais próxima é ${esc(ST[NEAR[0].k][0])}, a ${NEAR[0].far}.`:`${WALK} `+ns.map(n=>`<span class="nu"><button class="nb${n.k===sel?' cur':''}" data-k="${n.k}">${esc(sn(n.k))}</button> ${n.est?'~':''}${n.m} min${EST&&EST[n.k]?`<a class="gm" href="https://www.google.com/maps/dir/?api=1&destination=${EST[n.k].lat},${EST[n.k].lon}&travelmode=walking" target="_blank" rel="noopener" aria-label="Caminho a pé até ${esc(ST[n.k][0])} no Google Maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`:''}</span>`).join(' · ');
+ el.innerHTML=NEAR[0].far?`A estação mais próxima é ${esc(ST[NEAR[0].k][0])}, a ${NEAR[0].far}.`:`${WALK} `+ns.map(n=>`<span class="nu"><button class="nb${n.k===sel?' cur':''}" data-k="${n.k}">${esc(sn(n.k))}</button>${EST&&EST[n.k]?`<a class="gm" href="https://www.google.com/maps/dir/?api=1&destination=${EST[n.k].lat},${EST[n.k].lon}&travelmode=walking" target="_blank" rel="noopener" aria-label="Caminho a pé até ${esc(ST[n.k][0])} no Google Maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`:''}</span>`).join(' · ');
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{panelOpen=false;pick(b.dataset.k)})}
 $('stn').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 
@@ -557,7 +557,6 @@ function locate(auto,fromPicker){const say=t=>{$('near').textContent=t;if(fromPi
  navigator.geolocation.getCurrentPosition(p=>estReady.then(()=>{const ns=nearest(p.coords.latitude,p.coords.longitude),n=ns[0];if(!n)return;
    const mins=x=>Math.max(1,Math.round(x.d*1.35/75));
    NEAR=ns.slice(0,3).map(x=>({k:x.k,m:mins(x),est:true}));if(n.d>4000)NEAR[0].far=(n.d/1000).toFixed(n.d<10000?1:0)+' km';
-   if(n.d<=4000)walkRoutes(p.coords.latitude,p.coords.longitude,fromPicker);
    if(fromPicker){renderPicker();return}
    panelOpen=false;if(!auto&&!sel)pick(n.k);else renderNear()}),
   e=>{if(auto)return;const ios=/iPhone|iPad/.test(navigator.userAgent);
