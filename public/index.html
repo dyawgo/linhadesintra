@@ -181,7 +181,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .hero .d{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:8px;font-size:15px;font-weight:700}.hero .d .code{margin:0}
 .hero .d small{font-weight:400;opacity:.65;font-size:14px}
 .hero .m{text-align:right;flex:none}.hero .m svg{display:block;height:50px;width:auto;margin-left:auto}.hero .m span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;margin-top:6px;opacity:.7}
-.hero .m.now svg{height:26px}
+.hero .m.now svg{height:26px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:.15}}.t-g{color:#00a650}.t-a{color:#f39700}.t-r{color:#e4002b}.hero .m.t-g span,.hero .m.t-a span,.hero .m.t-r span{color:var(--bg)}
 .hero .last{color:inherit;border:1px solid currentColor;border-radius:4px;padding:0 4px}
 .dep{grid-template-columns:58px minmax(0,1fr) auto;align-items:center;padding:12px 4px;gap:2px 12px}
 .dep .h{font-size:18px;font-weight:700}
@@ -606,13 +606,13 @@ function renderList(){
  const isLast=r=>!r.sup&&r.sched<NB&&lastBy[r.dest]===r.sched;
  const warn=rows.filter(r=>isLast(r)&&r.wait<=60);
  const N=showAll?14:6,show=rows.slice(0,N);
- const mn=r=>Math.max(1,Math.ceil(r.wait-1/60));
+ const mn=r=>Math.max(1,Math.ceil(r.wait-1/60));const tone=r=>r.sup?'':r.wait>20?' t-g':r.wait>8?' t-a':' t-r';
  const arr=r=>r.sup||r.arr===null?'':`chega ${hm(r.arr)}`;
  const sub=r=>[r.code==='RG'?'Regional':'',arr(r),r.sup?'não se realiza':!LIVE?'':r.delay?`+${r.delay} min`:''].filter(Boolean).join(' · ');
  const hero=r=>{const m=mn(r),now=r.wait<=0;return`<div class="hero${r.sup?' sup':''}"><div><div class="k">Próximo${DATA()?' · comboio '+esc(r.n):''}</div><div class="h">${hm(r.sched)}</div><div class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>· ${sub(r)}</small>`:''}</div></div>`
-  +`<div class="m${now?' now':''}" role="img" aria-label="${now?'A chegar':'Parte em '+m+' minutos'}">${m<100?ledSvg(now?'AGORA':String(m)):''}${now||m>=100?'':'<span>MIN</span>'}</div></div>`};
+  +`<div class="m${now?' now':''}${tone(r)}" role="img" aria-label="${now?'A chegar':'Parte em '+m+' minutos'}">${m<100?ledSvg(now?'AGORA':String(m)):''}${now||m>=100?'':'<span>MIN</span>'}</div></div>`};
  const OP=[1,.85,.72,.6,.5,.45];
- const row=(r,i)=>{const m=mn(r);return`<div class="dep${r.sup?' sup':''}" style="opacity:${OP[Math.min(i,OP.length-1)]}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>${sub(r)}</small>`:''}</span><span class="s" aria-label="${m} min">${m<100?ledSvg(r.wait<=0?'0':m+"'"):''}</span></div>`};
+ const row=(r,i)=>{const m=mn(r);return`<div class="dep${r.sup?' sup':''}" style="opacity:${OP[Math.min(i,OP.length-1)]}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>${sub(r)}</small>`:''}</span><span class="s${tone(r)}" aria-label="${m} min">${m<100?ledSvg(r.wait<=0?'0':m+"'"):''}</span></div>`};
  $('list').innerHTML=warn.map(r=>`<p class="lastwarn">Último comboio para ${esc(r.dest)} às ${hm(r.sched)}</p>`).join('')
   +(show.length?hero(show[0])+show.slice(1).map(row).join('')+(rows.length>6?`<button class="more" id="more" aria-expanded="${showAll}" aria-label="${showAll?'Esconder':'Mostrar mais'} horários">${showAll?'▲':'▼'}</button>`:''):`<p class="empty">${!sel?'Escolhe a estação de onde partes.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`);
  const mb=$('more');if(mb)mb.onclick=()=>{showAll=!showAll;renderList()};
