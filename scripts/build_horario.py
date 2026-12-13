@@ -105,7 +105,7 @@ def dist(a, b):
 
 def overpass(q):
     import time, urllib.parse
-    for url in ('https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'):
+    for url in ('https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'):
         try:
             req = urllib.request.Request(url, data=urllib.parse.urlencode({'data': q}).encode(), headers={'User-Agent': 'linhadesintra.pt (estacoes; github.com/dyawgo/linhadesintra)'})
             with urllib.request.urlopen(req, timeout=180) as r: return json.load(r).get('elements', [])
@@ -119,7 +119,7 @@ def osm(pos):
         la, lo = p['lat'], p['lon']
         parts.append(f'nwr["amenity"="parking"](around:450,{la},{lo});nwr["railway"="station"](around:250,{la},{lo});nwr["highway"="elevator"](around:200,{la},{lo});nwr["railway"="platform"](around:250,{la},{lo});')
     el = overpass('[out:json][timeout:120];(' + ''.join(parts) + ');out center tags;')
-    if el is None: print('OpenStreetMap indisponível'); return
+    if el is None: print('OpenStreetMap indisponível'); return False
     for p in pos.values(): p['park'], p['acc'] = [], {'wc': [], 'lifts': 0}
     for e in el:
         t = e.get('tags', {}); c = e.get('center') or {'lat': e.get('lat'), 'lon': e.get('lon')}
@@ -136,6 +136,7 @@ def osm(pos):
         p['park'] = sorted(p['park'], key=lambda x: (x['pr'] in ('', 'no'), x['d']))[:3]
     print('parques:', {k: len(p['park']) for k, p in pos.items()})
     print('acessibilidade:', {k: p['acc'] for k, p in pos.items()})
+    return True
 
 def estacoes(src, out):
     z = zipfile.ZipFile(src); stops = list(rows(z, 'stops.txt'))
@@ -159,7 +160,14 @@ def estacoes(src, out):
                 l = cml.get(lid)
                 if l and lid not in lines: lines[lid] = [l.get('short_name') or lid, l.get('long_name', ''), l.get('color', '#666'), l.get('text_color', '#fff')]
         p['bus'] = {'stops': [[s['id'], s.get('long_name', ''), d] for d, s in near], 'lines': sorted(lines.values(), key=lambda x: x[0])}
-    osm(pos)
+    if not osm(pos):
+        try:
+            old = json.load(open(out)).get('st', {})
+            for k, p in pos.items():
+                for f in ('park', 'acc'):
+                    if f in old.get(k, {}): p[f] = old[k][f]
+            print('mantidos os dados anteriores do OpenStreetMap')
+        except Exception as e: print('sem dados anteriores:', e)
     with open(out, 'w') as f: json.dump({'gen': dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), 'st': pos}, f, ensure_ascii=False, separators=(',', ':'))
     print('estações com autocarros:', {k: len(p['bus']['lines']) for k, p in pos.items()})
 
