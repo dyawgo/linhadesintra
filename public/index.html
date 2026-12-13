@@ -457,7 +457,7 @@ const off=(svg,on)=>on?svg:svg.replace('</svg>',(svg.includes('26 33')?OFF.repla
 function infoItems(k){const e=EST&&EST[k];if(!e)return[];const P=e.park||[],A=e.acc,mc=[...new Set((METRO[k]||[]).map(x=>MC[x[1]]))];
  const free=P.some(x=>x.fee==='no'),paid=P.some(x=>x.fee==='yes');
  return[
-  {i:'park',n:'Estacionamento',on:P.length>0,svg:parkP(P.length?(free?'GRÁTIS':paid?'PAGO':''):'')},
+  {i:'park',n:'Estacionamento',on:P.length>0,svg:parkP('')},
   {i:'acc',n:'Acessibilidade',on:!!A&&(A.wc.includes('yes')||A.wc.includes('limited')),svg:plate('acc')},
   {i:'elev',n:'Elevadores',on:!!A&&A.lifts>0,svg:plate('elev')},
   {i:'bus',n:'Autocarros',on:!!(e.bus&&e.bus.lines.length)||['ben','ros','ent'].includes(k),svg:plate('bus')},
@@ -550,7 +550,7 @@ function renderPanel(){const k=sel,e=EST&&EST[k],el=$('stpanel');if(!el)return;r
  const tip=b?Math.round(b.left-r.left+b.width/2):40;
  const li=a=>a.map(t=>`<li>${t}</li>`).join('');let body='';
  if(x.i==='park'){const P=(e.park||[]).slice().sort((a,b)=>a.d-b.d);
-  body=P.length?`<ul>${li(P.map(p=>`<span class="tag${p.fee==='no'||p.fee==='yes'?'':' nf'}">${p.fee==='no'?'Grátis':p.fee==='yes'?'Pago':'P'}</span><span class="hs">${esc(p.n||'Parque')}${p.cap?` <span class="muted">· ${p.cap} lugares</span>`:''}</span><span class="w">${p.d} m</span>`))}</ul>`:'<p class="muted">Sem parques registados até 450 m da estação.</p>'}
+  body=P.length?`<p>${P.length>1?P.length+' parques':'Um parque'} perto da estação, o mais próximo a ${P[0].d} m.</p>`:'<p class="muted">Sem parques registados até 450 m da estação.</p>'}
  else if(x.i==='acc'){const A=e.acc;body=`<p>${!A?'Sem informação.':A.wc.includes('yes')?'Acessível a cadeira de rodas.':A.wc.includes('limited')?'Acessibilidade limitada.':A.wc.includes('no')?'Sem acesso para cadeira de rodas.':'Sem informação.'}</p>`}
  else if(x.i==='elev'){const n=e.acc?e.acc.lifts:0;body=`<p>${n?n+(n>1?' elevadores':' elevador')+' na estação.':'Sem elevadores registados.'}</p>`}
  else if(x.i==='bus'){const cm=e.bus&&e.bus.lines.length;body=cm?'<ul class="arrv" id="arrv"><li class="muted">A carregar…</li></ul>':x.on?'<p>Servida pela Carris. Ainda não temos os horários da Carris ao vivo.</p>':'<p class="muted">Sem paragens de autocarro perto.</p>'}
