@@ -355,7 +355,8 @@ function locate(auto){if(!navigator.geolocation){if(!auto)$('near').textContent=
    const name=ST[n.k][0],min=Math.max(1,Math.round(n.d*1.25/80));
    $('near').textContent=n.d>4000?`A estação mais próxima é ${name}, a ${(n.d/1000).toFixed(n.d<10000?1:0)} km.`:`Estás a ~${min} min a pé de ${name}.`;
    $('locate').hidden=true;panelOpen=false;pick(n.k)}),
-  ()=>{if(!auto)$('near').textContent='Não foi possível saber a tua localização.'},{timeout:10000,maximumAge:120000})}
+  e=>{if(auto)return;const ios=/iPhone|iPad/.test(navigator.userAgent);
+   $('near').textContent=e.code===1?(ios?'Sem acesso à localização. No iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App. Depois recarrega a página.':'Sem acesso à localização. Autoriza-a nas definições do browser para este site.'):e.code===3?'A localização demorou demasiado. Tenta outra vez.':'Não foi possível obter a localização (o GPS ou o Wi-Fi podem estar desligados).'},{timeout:20000,maximumAge:120000})}
 $('locate').addEventListener('click',()=>locate(false));
 try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted')locate(true)}).catch(()=>{})}catch(_){}
 
