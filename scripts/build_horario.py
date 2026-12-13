@@ -95,41 +95,34 @@ def overpass(q):
     for url in ('https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'):
         try:
             req = urllib.request.Request(url, data=urllib.parse.urlencode({'data': q}).encode(), headers={'User-Agent': 'linhadesintra.pt (estacoes; github.com/dyawgo/linhadesintra)'})
-            with urllib.request.urlopen(req, timeout=90) as r: return json.load(r).get('elements', [])
+            with urllib.request.urlopen(req, timeout=180) as r: return json.load(r).get('elements', [])
         except Exception as e:
             print('overpass falhou em', url, e); time.sleep(5)
     return None
 
 def osm(pos):
-    import time
+    parts = []
     for k, p in pos.items():
         la, lo = p['lat'], p['lon']
-        q = f"""[out:json][timeout:60];
-(nwr["amenity"="parking"](around:450,{la},{lo});
- nwr["railway"="station"](around:250,{la},{lo});
- nwr["public_transport"="station"](around:250,{la},{lo});
- nwr["highway"="elevator"](around:200,{la},{lo});
- nwr["railway"="platform"](around:250,{la},{lo});
- nwr["public_transport"="platform"]["train"="yes"](around:250,{la},{lo}););
-out center tags;"""
-        el = overpass(q)
-        if el is None: continue
-        parks, wc, lifts = [], set(), 0
-        for e in el:
-            t = e.get('tags', {}); c = e.get('center') or {'lat': e.get('lat'), 'lon': e.get('lon')}
-            if c.get('lat') is None: continue
-            d = round(dist((la, lo), (c['lat'], c['lon'])))
-            if t.get('amenity') == 'parking':
-                if t.get('access') in ('private', 'customers', 'no', 'permit') or t.get('parking') in ('street_side', 'lane', 'on_street'): continue
-                parks.append({'n': t.get('name', ''), 'cap': t.get('capacity', ''), 'fee': t.get('fee', ''), 'pr': t.get('park_ride', ''), 'd': d})
-            elif t.get('highway') == 'elevator': lifts += 1
-            elif t.get('wheelchair'): wc.add(t['wheelchair'])
-        parks.sort(key=lambda x: (x['pr'] in ('', 'no'), x['d']))
-        p['park'] = parks[:3]
-        p['acc'] = {'wc': sorted(wc), 'lifts': lifts}
-        time.sleep(2)
-    print('parques:', {k: len(p.get('park', [])) for k, p in pos.items()})
-    print('acessibilidade:', {k: p.get('acc') for k, p in pos.items()})
+        parts.append(f'nwr["amenity"="parking"](around:450,{la},{lo});nwr["railway"="station"](around:250,{la},{lo});nwr["highway"="elevator"](around:200,{la},{lo});nwr["railway"="platform"](around:250,{la},{lo});')
+    el = overpass('[out:json][timeout:120];(' + ''.join(parts) + ');out center tags;')
+    if el is None: print('OpenStreetMap indisponível'); return
+    for p in pos.values(): p['park'], p['acc'] = [], {'wc': [], 'lifts': 0}
+    for e in el:
+        t = e.get('tags', {}); c = e.get('center') or {'lat': e.get('lat'), 'lon': e.get('lon')}
+        if c.get('lat') is None: continue
+        k, d = min(((k, dist((p['lat'], p['lon']), (c['lat'], c['lon']))) for k, p in pos.items()), key=lambda x: x[1])
+        d = round(d); p = pos[k]
+        if t.get('amenity') == 'parking':
+            if d > 450 or t.get('access') in ('private', 'customers', 'no', 'permit') or t.get('parking') in ('street_side', 'lane', 'on_street'): continue
+            p['park'].append({'n': t.get('name', ''), 'cap': t.get('capacity', ''), 'fee': t.get('fee', ''), 'pr': t.get('park_ride', ''), 'd': d})
+        elif d > 250: continue
+        elif t.get('highway') == 'elevator': p['acc']['lifts'] += 1
+        elif t.get('wheelchair') and t['wheelchair'] not in p['acc']['wc']: p['acc']['wc'].append(t['wheelchair'])
+    for p in pos.values():
+        p['park'] = sorted(p['park'], key=lambda x: (x['pr'] in ('', 'no'), x['d']))[:3]
+    print('parques:', {k: len(p['park']) for k, p in pos.items()})
+    print('acessibilidade:', {k: p['acc'] for k, p in pos.items()})
 
 def estacoes(src, out):
     z = zipfile.ZipFile(src); stops = list(rows(z, 'stops.txt'))
