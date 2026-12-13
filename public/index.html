@@ -41,7 +41,7 @@ body.live [data-s],body.live #now{display:none}
 body.shop .ctrl{display:none}
 body.shop main.wrap{display:none}
 body:not(.shop) #loja{display:none}
-body.visit .ctrl,body.visit main.wrap{display:none}
+body.visit .ctrl,body.visit main.wrap,body.visit .mapsec,body.visit .stpanel,body.visit .statusbar,body.visit .kofi{display:none}
 body:not(.visit) #imnotfrom{display:none}
 @media(max-width:600px){.nav{gap:18px;margin-left:0}.ledw svg{height:20px}}
 .clock{display:block;line-height:0;color:var(--gold)}.clock svg{display:block;height:27px;width:auto}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -61,8 +61,8 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
 <div class="beta" role="note"><b>Versão de teste.</b> <span id="betatxt">Os horários são aproximados e ainda não mostramos atrasos.</span> Confirma no <a href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">site da CP</a> ou na estação.</div>
 
 <style>
-.wrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0;max-width:1240px}
-@media(min-width:861px){.wrap>.col:first-child{border-right:1px solid var(--hair)}}
+.wrap{display:block;max-width:760px}
+
 #dia text{font-family:"Source Sans 3",sans-serif}.rowhit{cursor:pointer}.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--mute);margin-top:2px}
 .stpanel{border-bottom:1px solid var(--hair);padding:18px max(4vw,16px) 22px;max-width:1240px}
 .stpanel .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -101,6 +101,12 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .dep .s{text-align:right;font-size:14px;white-space:nowrap}
 .code{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .empty{color:var(--mute);padding:16px 0}
+.statusbar{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:12px max(4vw,16px);border-bottom:1px solid var(--hair);max-width:1240px}
+.statusbar h2{margin:0}.statusbar .status{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;border:0}
+.statusbar .status li{display:flex;gap:8px;align-items:center;padding:0;border:0;font-size:14px}
+.more{display:block;margin:12px auto 0;width:56px;height:30px;border:1px solid var(--hair);border-radius:15px;background:none;color:var(--mute);font-size:12px;cursor:pointer}.more:hover{color:var(--ink);border-color:var(--mute)}
+.alts{font-size:14px}.alts button{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.kofi{max-width:1240px;padding:28px max(4vw,16px) 40px;border-top:1px solid var(--hair);font-size:15px;color:var(--mute)}.kofi a{color:var(--ink);font-weight:600}
 .nearrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;min-height:24px}
 .locate{background:none;border:0;padding:0;color:var(--ink);font:500 14px "Source Sans 3",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .near{font-size:14px;color:var(--ink)}
@@ -110,18 +116,15 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .st-cp{color:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.beta a{color:inherit}body:not(.live) .live-only{display:none}
 .dep.sup .h{text-decoration:line-through;color:var(--mute)}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.col+.col{border-top:1px solid var(--hair)}
- body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}main.wrap{order:2}.mapsec{order:3}.stpanel{order:4}#imnotfrom{order:5}
+ body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}.statusbar{order:2}main.wrap{order:3}.mapsec{order:4}.stpanel{order:5}#imnotfrom{order:6}.kofi{order:7}
  .wrap>.col:last-child{order:-1;border-top:0}.wrap>.col:first-child{border-top:1px solid var(--hair)}}
 </style>
+<section class="statusbar" aria-label="Estado da circulação"><h2>Estado da circulação</h2><ul class="status" id="status"></ul></section>
 <section class="mapsec" aria-label="Mapa da linha">
   <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="trs"></g><g id="stn"></g></svg></div>
 </section>
 <section class="stpanel" id="stpanel" aria-live="polite"></section>
 <main class="wrap">
-  <section class="col">
-    <h2>Estado da circulação</h2>
-    <ul class="status" id="status"></ul>
-  </section>
   <section class="col" aria-live="polite">
     <h2>Próximas partidas</h2>
     <div class="pair">
@@ -133,6 +136,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
     <div class="board" id="list"></div>
   </section>
 </main>
+<footer class="kofi">Se o site te safou de perder o comboio, <a href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">paga-me um café ☕</a></footer>
 <section id="imnotfrom" class="soon" lang="en"><h2>Visiting Sintra?</h2><p>Coming soon.</p></section>
 <style>.soon{padding:clamp(56px,10vw,120px) max(4vw,16px);max-width:1240px}.soon h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:800;color:var(--ink)}.soon p{margin:12px 0 0;color:var(--mute);font-size:16px}</style>
 
@@ -310,7 +314,7 @@ $('sel').innerHTML='<option value="">Escolhe a estação</option>'+optsHtml;
 $('dst').innerHTML='<option value="">Qualquer destino</option>'+optsHtml;
 $('dst').value=dst;
 function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>m.clientWidth)m.scrollLeft=Math.max(0,p[0]*(m.scrollWidth/G.W)-m.clientWidth/2)}
-function pick(k){sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}drawBase();centerSel();renderList();renderPanel()}
+function pick(k){sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}showAll=false;drawBase();centerSel();renderList();renderPanel()}
 function pickDst(k){dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}renderList()}
 $('sel').addEventListener('change',e=>{panelOpen=false;pick(e.target.value)});
 $('dst').addEventListener('change',e=>pickDst(e.target.value));
@@ -345,15 +349,18 @@ setInterval(()=>{if(HOR&&(!SCHED||SCHED.day!==isoD(new Date()))){SCHED=buildSche
 loadSched();
 
 /* ---------- painel da estação ---------- */
-let EST=null,arrTimer=null,arrFor='',panelOpen=true;
+let EST=null,arrTimer=null,arrFor='',panelOpen=true,showAll=false;
 const estReady=fetch('/estacoes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){EST=j.st;renderPanel()}}).catch(()=>{});
 const hav=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
-function nearest(lat,lon){let best=null;for(const[k,e]of Object.entries(EST||{})){const d=hav(lat,lon,e.lat,e.lon);if(!best||d<best.d)best={k,d}}return best}
+function nearest(lat,lon){return Object.entries(EST||{}).map(([k,e])=>({k,d:hav(lat,lon,e.lat,e.lon)})).sort((a,b)=>a.d-b.d)}
 function locate(auto){if(!navigator.geolocation){if(!auto)$('near').textContent='O teu browser não permite localização.';return}
  if(!auto)$('near').textContent='A procurar…';
- navigator.geolocation.getCurrentPosition(p=>estReady.then(()=>{const n=nearest(p.coords.latitude,p.coords.longitude);if(!n)return;
-   const name=ST[n.k][0],min=Math.max(1,Math.round(n.d*1.25/80));
-   $('near').textContent=n.d>4000?`A estação mais próxima é ${name}, a ${(n.d/1000).toFixed(n.d<10000?1:0)} km.`:`Estás a ~${min} min a pé de ${name}.`;
+ navigator.geolocation.getCurrentPosition(p=>estReady.then(()=>{const ns=nearest(p.coords.latitude,p.coords.longitude),n=ns[0];if(!n)return;
+   const mins=x=>Math.max(1,Math.round(x.d*1.25/80)),name=x=>ST[x.k][0],n2=ns[1];
+   if(n.d>4000){$('near').textContent=`A estação mais próxima é ${name(n)}, a ${(n.d/1000).toFixed(n.d<10000?1:0)} km.`}
+   else if(n2&&mins(n2)-mins(n)<=5){$('near').innerHTML=`<span class="alts">Estás a ~${mins(n)} min a pé de <button data-k="${n.k}">${esc(name(n))}</button> e a ~${mins(n2)} min de <button data-k="${n2.k}">${esc(name(n2))}</button>.</span>`;
+     $('near').querySelectorAll('button').forEach(b=>b.onclick=()=>{panelOpen=false;pick(b.dataset.k)})}
+   else $('near').textContent=`Estás a ~${mins(n)} min a pé de ${name(n)}.`;
    $('locate').hidden=true;panelOpen=false;pick(n.k)}),
   e=>{if(auto)return;const ios=/iPhone|iPad/.test(navigator.userAgent);
    $('near').textContent=e.code===1?(ios?'Sem acesso à localização. No iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App. Depois recarrega a página.':'Sem acesso à localização. Autoriza-a nas definições do browser para este site.'):e.code===3?'A localização demorou demasiado. Tenta outra vez.':'Não foi possível obter a localização (o GPS ou o Wi-Fi podem estar desligados).'},{timeout:20000,maximumAge:120000})}
@@ -388,12 +395,15 @@ function renderList(){
  const NB=t<180?180:1620,lastBy={};if(SCHED||LIVE)rows.forEach(r=>{if(!r.sup&&r.sched<NB&&(!(r.dest in lastBy)||r.sched>lastBy[r.dest]))lastBy[r.dest]=r.sched});
  const isLast=r=>!r.sup&&r.sched<NB&&lastBy[r.dest]===r.sched;
  const warn=rows.filter(r=>isLast(r)&&r.wait<=60);
- $('list').innerHTML=warn.map(r=>`<p class="lastwarn">Último comboio para ${esc(r.dest)} às ${hm(r.sched)}</p>`).join('')+(rows.slice(0,matchMedia('(min-width:861px)').matches?10:7).map(r=>{
-  const st=!LIVE?'':r.sup?`<span class="st-late">Suprimido</span>`:r.delay?`<span class="st-late">+${r.delay} min</span>`:`<span class="st-ok">Sem atraso indicado</span>`;
+ const seen=new Set(),first=[],rest=[];rows.forEach(r=>{(seen.has(r.code)?rest:first).push(r);seen.add(r.code)});
+ const extra=rows.filter(r=>!first.includes(r)).slice(0,matchMedia('(min-width:861px)').matches?10:7);
+ const row=r=>{const st=!LIVE?'':r.sup?`<span class="st-late">Suprimido</span>`:r.delay?`<span class="st-late">+${r.delay} min</span>`:`<span class="st-ok">Sem atraso indicado</span>`;
   const arr=r.sup||r.arr===null?'':`<span class="arr">Chega a ${esc(r.arrName)} às ${hm(r.arr)} · ${Math.round(r.arr-(r.sched+r.delay))} min</span>`;
   const w=r.sup?'não se realiza':r.wait<1?'a chegar':'parte em '+Math.round(r.wait)+' min';
-  return `<div class="dep${r.sup?' sup':''}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${arr}<small>${r.code==='RG'?'Regional · ':''}${DATA()?'Comboio '+esc(r.n)+' · ':'Previsto · '}${w}</small></span><span class="s">${st}</span></div>`}).join('')
-  ||(`<p class="empty">${!sel?'Escolhe uma estação no mapa ou na lista acima.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`));
+  return `<div class="dep${r.sup?' sup':''}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${arr}<small>${r.code==='RG'?'Regional · ':''}${DATA()?'Comboio '+esc(r.n)+' · ':'Previsto · '}${w}</small></span><span class="s">${st}</span></div>`};
+ $('list').innerHTML=warn.map(r=>`<p class="lastwarn">Último comboio para ${esc(r.dest)} às ${hm(r.sched)}</p>`).join('')
+  +(first.length?(showAll?rows.slice(0,first.length+extra.length):first).map(row).join('')+(extra.length?`<button class="more" id="more" aria-expanded="${showAll}" aria-label="${showAll?'Esconder':'Mostrar mais'} horários">${showAll?'▲':'▼'}</button>`:''):`<p class="empty">${!sel?'Escolhe uma estação no mapa ou na lista acima.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`);
+ const mb=$('more');if(mb)mb.onclick=()=>{showAll=!showAll;renderList()};
 }
 function setSub(){
  if(!LIVE||!$('sub'))return;
