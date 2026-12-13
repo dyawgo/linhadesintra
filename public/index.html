@@ -139,7 +139,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .dep.sup .h{text-decoration:line-through;color:var(--mute)}
 @media(max-width:600px){.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 12px;padding:14px 16px}.brand{grid-column:1;grid-row:1;gap:12px}.logo{width:44px}.ledw svg{height:16px}.word{gap:5px}.clock{grid-column:2;grid-row:1}.clock svg{height:20px}.nav{grid-column:1/3;grid-row:2;margin:0;gap:20px}.nav a{min-height:32px}.ledn svg{height:11px}}
 @media(max-width:374px){.statusbar .status li{font-size:11.5px;gap:4px}.route{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route .swap{width:34px;height:34px}.pickbtn{padding:8px 10px}.pickbtn .nm{font-size:16px}.hero .h{font-size:24px}.hero .m svg{height:42px}.stinfo .pi .pg{width:34px;height:34px}.stinfo .pi .pg.pk{height:40px}}
-.routesec{padding:16px max(4vw,16px) 0;max-width:760px}.routesec .nearrow{margin-bottom:12px}.wrap .col{padding-top:16px}
+.routesec{padding:16px max(4vw,16px) 0;max-width:760px}.routesec .nearrow{margin:0 2px 12px}.nu{white-space:nowrap}.gm{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-6px -4px -6px -2px;color:var(--ink)}.gm svg{width:14px;height:14px}.wrap .col{padding-top:16px}
 .locate[hidden]{display:none}.sharerow{display:flex;justify-content:flex-end;margin-top:14px}
 /* C3: pictogramas, De/Para, próximo em destaque, escolha de estação */
 .pg{display:block;flex:none;width:26px;height:26px}.pg .pl{fill:var(--ink)}.pg .gl{fill:var(--bg)}.pg .gs{fill:none;stroke:var(--bg)}.pg.pk{width:auto;height:30px}
@@ -216,13 +216,14 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 </style>
 <section class="statusbar" aria-label="Estado da circulação"><h2>Estado da circulação</h2><ul class="status" id="status"></ul><p class="lineinfo" id="lineinfo" aria-live="polite"></p></section>
 <section class="routesec" aria-label="Percurso">
+    <div class="nearrow"><button id="locate" class="locate" type="button"><svg class="walk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.4" cy="3.6" r="2.2" fill="currentColor"/><path d="M12.6 7.4L11 13.6M11 13.6L8.6 21M11 13.6l3.2 3.2 1.4 4.2M12.4 8.2L9 11.4M12.6 8.6l3.4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Estações mais próximas</button><span id="near" class="near" aria-live="polite"></span></div>
     <div class="route">
       <button class="pickbtn" id="deBtn" type="button"><span class="lb">De</span><span class="nm" id="deNm">Escolher</span></button>
       <button id="swap" class="swap" type="button" aria-label="Trocar origem e destino">⇄</button>
       <button class="pickbtn" id="paraBtn" type="button"><span class="lb">Para</span><span class="nm" id="paraNm">Qualquer</span></button>
     </div>
     <div class="selhide" aria-hidden="true"><select id="sel" tabindex="-1"></select><select id="dst" tabindex="-1"></select></div>
-    <div class="nearrow"><button id="locate" class="locate" type="button"><svg class="walk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.4" cy="3.6" r="2.2" fill="currentColor"/><path d="M12.6 7.4L11 13.6M11 13.6L8.6 21M11 13.6l3.2 3.2 1.4 4.2M12.4 8.2L9 11.4M12.6 8.6l3.4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Estações mais próximas</button><span id="near" class="near" aria-live="polite"></span></div>
+
 </section>
 <section class="mapsec" aria-label="Mapa da linha">
   <div class="traininfo" id="traininfo" hidden></div>
@@ -505,7 +506,7 @@ $('deBtn').addEventListener('click',()=>openPicker('de'));$('paraBtn').addEventL
 function renderNear(){const el=$('near');if(!NEAR){return}
  const ns=NEAR.slice(0,2).filter((n,i)=>i===0||n.m-NEAR[0].m<=5);
  $('locate').hidden=true;
- el.innerHTML=NEAR[0].far?`A estação mais próxima é ${esc(ST[NEAR[0].k][0])}, a ${NEAR[0].far}.`:`Mais próximas ${WALK} `+ns.map(n=>`<button class="nb${n.k===sel?' cur':''}" data-k="${n.k}">${esc(sn(n.k))}</button> ${n.m} min`).join(' · ');
+ el.innerHTML=NEAR[0].far?`A estação mais próxima é ${esc(ST[NEAR[0].k][0])}, a ${NEAR[0].far}.`:`${WALK} `+ns.map(n=>`<span class="nu"><button class="nb${n.k===sel?' cur':''}" data-k="${n.k}">${esc(sn(n.k))}</button> ${n.m} min${EST&&EST[n.k]?`<a class="gm" href="https://www.google.com/maps/dir/?api=1&destination=${EST[n.k].lat},${EST[n.k].lon}&travelmode=walking" target="_blank" rel="noopener" aria-label="Caminho a pé até ${esc(ST[n.k][0])} no Google Maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`:''}</span>`).join(' · ');
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{panelOpen=false;pick(b.dataset.k)})}
 $('stn').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 
