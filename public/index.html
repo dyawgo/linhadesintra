@@ -145,7 +145,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .walk{display:inline-block;width:15px;height:15px;vertical-align:-2px;flex:none}
 .stinfo{display:flex;align-items:center;justify-content:space-between;gap:6px;max-width:560px;padding:12px max(4vw,16px)}
 .stinfo[hidden]{display:none}
-.stinfo{flex-direction:column;align-items:stretch;gap:6px}.stinfo .stnm{font-size:12.5px;color:var(--mute)}.stinfo .pis{display:flex;justify-content:space-between;gap:6px}
+.stinfo{flex-direction:column;align-items:stretch;gap:6px}.stinfo .stnm{font-size:12.5px;color:var(--mute)}.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}.seg button{border:0;background:none;color:var(--mute);font:600 13.5px "Source Sans 3",sans-serif;padding:6px 14px;border-radius:999px;cursor:pointer;min-height:32px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.stinfo .pis{display:flex;justify-content:space-between;gap:6px}
 .maphint{margin:0;padding:0 max(4vw,16px) 6px;font-size:13px;color:var(--mute);max-width:1240px}.maphint:empty{display:none}
 
 .stinfo .pi{flex:1;max-width:64px;height:52px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
@@ -433,8 +433,8 @@ $('sel').innerHTML='<option value="">Escolhe a estação</option>'+optsHtml;
 $('dst').innerHTML='<option value="">Qualquer destino</option>'+optsHtml;
 $('dst').value=dst;
 function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>m.clientWidth)m.scrollLeft=Math.max(0,p[0]*(m.scrollWidth/G.W)-m.clientWidth/2)}
-function pick(k){if(k!==sel)infoKey='';sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}showAll=false;drawBase();centerSel();renderList();renderPanel();updRoute();if(typeof syncURL==='function')syncURL()}
-function pickDst(k){dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}drawBase();drawTrains(curT());renderList();updRoute();if(typeof syncURL==='function')syncURL()}
+function pick(k){if(k!==sel){infoKey='';infoSt='de'}sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}showAll=false;drawBase();centerSel();renderList();renderPanel();updRoute();if(typeof syncURL==='function')syncURL()}
+function pickDst(k){if(k!==dst){infoSt='de';infoKey=''}dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}drawBase();drawTrains(curT());renderList();updRoute();renderPanel();if(typeof syncURL==='function')syncURL()}
 const SHORT={mas:'Massamá',cac:'Cacém',alg:'Algueirão',mel:'Meleças',dam:'Damaia',que:'Queluz',pos:'Portela',mab:'Monte Abraão'},sn=k=>SHORT[k]||ST[k][0];
 function updRoute(){const mh=$('maphint');if(mh)mh.textContent=!sel?'Toca na estação de partida':!dst?'Toca no destino, se quiseres':'';$('deNm').textContent=sel?sn(sel):'Escolher';$('deBtn').classList.toggle('empty',!sel);
  $('paraNm').textContent=dst?sn(dst):'Qualquer';$('paraBtn').classList.toggle('empty',!dst);$('swap').disabled=!sel||!dst;
@@ -444,7 +444,7 @@ $('dst').addEventListener('change',e=>pickDst(e.target.value));
 $('swap').addEventListener('click',()=>{panelOpen=false;if(!dst)return;const a=sel,b=dst;dst=a;$('dst').value=a;try{localStorage.setItem('lds-dst',a)}catch(e){}pick(b)});
 $('stn').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(!g)return;const k=g.dataset.k;
  if(!sel){pick(k)}else if(k===sel){dst='';$('dst').value='';pick('')}else if(!dst){pickDst(k)}else if(k===dst){pickDst('')}else{dst='';$('dst').value='';pick(k)}});
-$('stinfo').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;infoKey=infoKey===b.dataset.i?'':b.dataset.i;renderPanel()});
+$('stinfo').addEventListener('click',e=>{const sb=e.target.closest('[data-s]');if(sb){if(infoSt!==sb.dataset.s){infoSt=sb.dataset.s;infoKey=''}renderPanel();return}const b=e.target.closest('[data-i]');if(!b)return;infoKey=infoKey===b.dataset.i?'':b.dataset.i;renderPanel()});
 
 /* ---------- pictogramas ---------- */
 const GL={acc:'<circle cx="10.2" cy="4.4" r="2.3" class="gl"/><path d="M10.2 8.2V13.4H15.2L17.4 19" class="gs" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 11.3A5.6 5.6 0 1 0 14.9 19" class="gs" stroke-width="2.4" stroke-linecap="round"/>',
@@ -468,9 +468,10 @@ function infoItems(k){const e=EST&&EST[k];if(!e)return[];const P=e.park||[],A=e.
   {i:'bus',n:'Autocarros',on:!!(e.bus&&e.bus.lines.length)||['ben','ros','ent'].includes(k),svg:plate('bus')},
   {i:'metro',n:'Metro',on:mc.length>0,svg:metroP(mc[0]||'#8c8c8c')},
   {i:'trem',n:'Outros comboios',on:otherLines(k),svg:plate('trem')}]}
-function renderInfo(){const el=$('stinfo'),k=sel;const it=infoItems(k);if(!k||!it.length){el.hidden=true;return}
+let infoSt='de';const infoK=()=>infoSt==='para'&&dst?dst:sel;
+function renderInfo(){const el=$('stinfo'),k=infoK();const it=infoItems(k);if(!k||!it.length){el.hidden=true;return}
  const h=it.map(x=>`<button type="button" class="pi${x.on?'':' no'}${infoKey===x.i?' cur':''}" data-i="${x.i}" aria-expanded="${infoKey===x.i}" aria-controls="stpanel" aria-label="${x.n}${x.on?'':': não há'}">${off(x.svg,x.on)}</button>`).join('');
- const hh=`<div class="stnm">${esc(ST[k][0])}</div><div class="pis">${h}</div>`;el.hidden=false;if(el.innerHTML!==hh)el.innerHTML=hh}
+ const hh=`<div class="stnm">${dst?`<span class="seg" role="group" aria-label="Ver informação de"><button type="button" data-s="de" aria-pressed="${infoK()===sel}">${esc(sn(sel))}</button><button type="button" data-s="para" aria-pressed="${infoK()===dst}">${esc(sn(dst))}</button></span>`:esc(ST[k][0])}</div><div class="pis">${h}</div>`;el.hidden=false;if(el.innerHTML!==hh)el.innerHTML=hh}
 
 /* ---------- escolher estação ---------- */
 const ORDER=['sin','pos','alg','mer','rio','cac','mas','mab','que','ama','reb','dam','ben','cmp','ros','str','ent','roa','ori','mel'];
@@ -549,7 +550,7 @@ function locate(auto,fromPicker){const say=t=>{$('near').textContent=t;if(fromPi
 $('locate').addEventListener('click',()=>locate(false));
 try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted')locate(!sel)}).catch(()=>{})}catch(_){}
 
-function renderPanel(){const k=sel,e=EST&&EST[k],el=$('stpanel');if(!el)return;renderInfo();
+function renderPanel(){const k=infoK(),e=EST&&EST[k],el=$('stpanel');if(!el)return;renderInfo();
  const x=infoItems(k).find(y=>y.i===infoKey);el.hidden=!x;if(!x){clearTimeout(arrTimer);arrFor='';el.innerHTML='';return}
  const btn=$('stinfo').querySelector(`[data-i="${infoKey}"]`),r=$('stinfo').getBoundingClientRect(),b=btn?btn.getBoundingClientRect():null;
  const tip=b?Math.round(b.left-r.left+b.width/2):40;
