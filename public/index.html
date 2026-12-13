@@ -145,6 +145,9 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .walk{display:inline-block;width:15px;height:15px;vertical-align:-2px;flex:none}
 .stinfo{display:flex;align-items:center;justify-content:space-between;gap:6px;max-width:560px;padding:12px max(4vw,16px)}
 .stinfo[hidden]{display:none}
+.stinfo{flex-direction:column;align-items:stretch;gap:6px}.stinfo .stnm{font-size:12.5px;color:var(--mute)}.stinfo .pis{display:flex;justify-content:space-between;gap:6px}
+.maphint{margin:0;padding:0 max(4vw,16px) 6px;font-size:13px;color:var(--mute);max-width:1240px}.maphint:empty{display:none}
+
 .stinfo .pi{flex:1;max-width:64px;height:52px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .stinfo .pi .pg{width:38px;height:38px}.stinfo .pi .pg.pk{width:auto;height:44px}
 .stinfo .pi.no .pg{opacity:.35}
@@ -213,6 +216,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 <section class="statusbar" aria-label="Estado da circulação"><h2>Estado da circulação</h2><ul class="status" id="status"></ul><p class="lineinfo" id="lineinfo" aria-live="polite"></p></section>
 <section class="mapsec" aria-label="Mapa da linha">
   <div class="traininfo" id="traininfo" hidden></div>
+  <p class="maphint" id="maphint" aria-live="polite"></p>
   <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="trs"></g><g id="stn"></g></svg></div>
 </section>
 <div class="stinfo" id="stinfo" role="group" aria-label="Na estação" hidden></div>
@@ -432,13 +436,14 @@ function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>
 function pick(k){if(k!==sel)infoKey='';sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}showAll=false;drawBase();centerSel();renderList();renderPanel();updRoute();if(typeof syncURL==='function')syncURL()}
 function pickDst(k){dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}drawBase();drawTrains(curT());renderList();updRoute();if(typeof syncURL==='function')syncURL()}
 const SHORT={mas:'Massamá',cac:'Cacém',alg:'Algueirão',mel:'Meleças',dam:'Damaia',que:'Queluz',pos:'Portela',mab:'Monte Abraão'},sn=k=>SHORT[k]||ST[k][0];
-function updRoute(){$('deNm').textContent=sel?sn(sel):'Escolher';$('deBtn').classList.toggle('empty',!sel);
+function updRoute(){const mh=$('maphint');if(mh)mh.textContent=!sel?'Toca na estação de partida':!dst?'Toca no destino, se quiseres':'';$('deNm').textContent=sel?sn(sel):'Escolher';$('deBtn').classList.toggle('empty',!sel);
  $('paraNm').textContent=dst?sn(dst):'Qualquer';$('paraBtn').classList.toggle('empty',!dst);$('swap').disabled=!sel||!dst;
  $('deBtn').setAttribute('aria-label','De: '+(sel?ST[sel][0]:'escolher estação'));$('paraBtn').setAttribute('aria-label','Para: '+(dst?ST[dst][0]:'qualquer destino'));renderNear();renderInfo()}
 $('sel').addEventListener('change',e=>{panelOpen=false;pick(e.target.value)});
 $('dst').addEventListener('change',e=>pickDst(e.target.value));
 $('swap').addEventListener('click',()=>{panelOpen=false;if(!dst)return;const a=sel,b=dst;dst=a;$('dst').value=a;try{localStorage.setItem('lds-dst',a)}catch(e){}pick(b)});
-$('stn').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(!g)return;const k=g.dataset.k;if(k!==sel){infoKey='';pick(k)}});
+$('stn').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(!g)return;const k=g.dataset.k;
+ if(!sel){pick(k)}else if(k===sel){dst='';$('dst').value='';pick('')}else if(!dst){pickDst(k)}else if(k===dst){pickDst('')}else{dst='';$('dst').value='';pick(k)}});
 $('stinfo').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;infoKey=infoKey===b.dataset.i?'':b.dataset.i;renderPanel()});
 
 /* ---------- pictogramas ---------- */
@@ -465,7 +470,7 @@ function infoItems(k){const e=EST&&EST[k];if(!e)return[];const P=e.park||[],A=e.
   {i:'trem',n:'Outros comboios',on:otherLines(k),svg:plate('trem')}]}
 function renderInfo(){const el=$('stinfo'),k=sel;const it=infoItems(k);if(!k||!it.length){el.hidden=true;return}
  const h=it.map(x=>`<button type="button" class="pi${x.on?'':' no'}${infoKey===x.i?' cur':''}" data-i="${x.i}" aria-expanded="${infoKey===x.i}" aria-controls="stpanel" aria-label="${x.n}${x.on?'':': não há'}">${off(x.svg,x.on)}</button>`).join('');
- el.hidden=false;if(el.innerHTML!==h)el.innerHTML=h}
+ const hh=`<div class="stnm">${esc(ST[k][0])}</div><div class="pis">${h}</div>`;el.hidden=false;if(el.innerHTML!==hh)el.innerHTML=hh}
 
 /* ---------- escolher estação ---------- */
 const ORDER=['sin','pos','alg','mer','rio','cac','mas','mab','que','ama','reb','dam','ben','cmp','ros','str','ent','roa','ori','mel'];
@@ -538,7 +543,7 @@ function locate(auto,fromPicker){const say=t=>{$('near').textContent=t;if(fromPi
    const mins=x=>Math.max(1,Math.round(x.d*1.25/80));
    NEAR=ns.slice(0,3).map(x=>({k:x.k,m:mins(x)}));if(n.d>4000)NEAR[0].far=(n.d/1000).toFixed(n.d<10000?1:0)+' km';
    if(fromPicker){renderPicker();return}
-   panelOpen=false;if(!sel||auto)pick(n.k);else renderNear()}),
+   panelOpen=false;if(!auto&&!sel)pick(n.k);else renderNear()}),
   e=>{if(auto)return;const ios=/iPhone|iPad/.test(navigator.userAgent);
    say(e.code===1?(ios?'Sem acesso à localização. No iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App. Depois recarrega a página.':'Sem acesso à localização. Autoriza-a nas definições do browser para este site.'):e.code===3?'A localização demorou demasiado. Tenta outra vez.':'Não foi possível obter a localização (o GPS ou o Wi-Fi podem estar desligados).')},{timeout:20000,maximumAge:120000})}
 $('locate').addEventListener('click',()=>locate(false));
@@ -633,10 +638,8 @@ function frame(){const t=curT();drawLed(hm(Math.floor(t)));drawTrains(t);
 /* ---------- URL: páginas de estação e links de partilha ---------- */
 const SLUG={"sin": "sintra", "pos": "portela-de-sintra", "alg": "algueirao-mem-martins", "mer": "merces", "rio": "rio-de-mouro", "mel": "mira-sintra-melecas", "cac": "agualva-cacem", "mas": "massama-barcarena", "mab": "monte-abraao", "que": "queluz-belas", "ama": "amadora", "reb": "reboleira", "dam": "santa-cruz-damaia", "ben": "benfica", "cmp": "campolide", "ros": "rossio", "str": "sete-rios", "ent": "entrecampos", "roa": "roma-areeiro", "ori": "oriente"},UNSLUG=Object.fromEntries(Object.entries(SLUG).map(([k,v])=>[v,k]));
 (()=>{const q=new URLSearchParams(location.search);const de=UNSLUG[q.get('de')]||window.PRESEL,pa=UNSLUG[q.get('para')];
- if(de){sel=de;panelOpen=false}if(pa&&pa!==de){dst=pa;$('dst').value=pa}})();
-function syncURL(){if(!sel){$('share').hidden=true;return}$('share').hidden=false;
- const onPage=window.PRESEL&&location.pathname.startsWith('/estacao/')&&SLUG[sel]&&location.pathname.includes(SLUG[sel])&&!dst;
- if(!onPage)history.replaceState(null,'','/?de='+SLUG[sel]+(dst?'&para='+SLUG[dst]:''))}
+ if(de){sel=de;panelOpen=false}if(pa&&pa!==de){dst=pa;$('dst').value=pa}if(location.search)history.replaceState(null,'',location.pathname)})();
+function syncURL(){$('share').hidden=!sel}
 $('share').addEventListener('click',async()=>{const url=location.origin+'/?de='+SLUG[sel]+(dst?'&para='+SLUG[dst]:'');const title=dst?`Comboios ${ST[sel][0]} → ${ST[dst][0]}`:`Comboios em ${ST[sel][0]}`;
  try{if(navigator.share){await navigator.share({title,url});return}await navigator.clipboard.writeText(url);$('share').textContent='Link copiado';setTimeout(()=>$('share').textContent='Partilhar',2000)}catch(_){}});
 fetch('/avisos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{const hoje=isoD(new Date());$('avisos').innerHTML=(a||[]).filter(x=>!x.ate||x.ate>=hoje).map(x=>`<div class="aviso" role="alert">${esc(x.texto)}${x.link?` <a href="${x.link}" target="_blank" rel="noopener">Saber mais</a>`:''}</div>`).join('')}).catch(()=>{});
