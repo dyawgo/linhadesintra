@@ -73,6 +73,7 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
   <nav class="nav" aria-label="Secções"><a href="#" data-r=""><span class="vh">Comboios</span><span class="ledn" data-led="COMBOIOS" aria-hidden="true"></span></a><a href="#imnotfrom" data-r="imnotfrom" lang="en"><span class="vh">Visiting?</span><span class="ledn" data-led="VISITING?" aria-hidden="true"></span></a></nav>
   <span class="clock" id="clock" role="timer" aria-live="off"><svg id="led" aria-hidden="true"></svg><span class="vh" id="clocktxt">--:--</span></span>
 </header>
+<div id="avisos"></div>
 <div class="beta" role="note"><b>Versão de teste.</b> <span id="betatxt">Os horários são aproximados e ainda não mostramos atrasos.</span> Confirma no <a href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">site da CP</a> ou na estação.</div>
 
 <style>
@@ -125,7 +126,8 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .lineinfo{flex-basis:100%;margin:0;font-size:14px;color:var(--ink)}.lineinfo:empty{display:none}
 .more{display:block;margin:12px auto 0;width:56px;height:30px;border:1px solid var(--hair);border-radius:15px;background:none;color:var(--mute);font-size:12px;cursor:pointer}.more:hover{color:var(--ink);border-color:var(--mute)}
 .alts{font-size:14px}.alts button{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.kofi{max-width:1240px;padding:28px max(4vw,16px) 40px;border-top:1px solid var(--hair);font-size:15px;color:var(--mute)}.kofi a{color:var(--ink);font-weight:600}.about{font-size:12.5px;line-height:1.6;margin:14px 0 0;max-width:760px}.about summary{cursor:pointer;font-size:13px;color:var(--mute);list-style:none}.about summary::-webkit-details-marker{display:none}.about summary::after{content:" ▾"}.about[open] summary::after{content:" ▴"}.about p{margin:8px 0 0}.about strong{font-weight:600;color:var(--mute)}
+.kofi{max-width:1240px;padding:28px max(4vw,16px) 40px;border-top:1px solid var(--hair);font-size:15px;color:var(--mute)}.kofi a{color:var(--ink);font-weight:600}.about{font-size:12.5px;line-height:1.6;margin:14px 0 0;max-width:760px}.about summary{cursor:pointer;font-size:13px;color:var(--mute);list-style:none}.about summary::-webkit-details-marker{display:none}.about summary::after{content:" ▾"}.about[open] summary::after{content:" ▴"}.about p{margin:8px 0 0}.about a{color:inherit;font-weight:400}
+.aviso{background:var(--late);color:#fff;padding:10px max(4vw,16px);font-size:14px;font-weight:500}.aviso a{color:#fff}.about strong{font-weight:600;color:var(--mute)}
 .nearrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;min-height:24px}
 .locate{background:none;border:0;padding:0;color:var(--ink);font:500 14px "Source Sans 3",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .near{font-size:14px;color:var(--ink)}
@@ -151,12 +153,12 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
       <label for="dst">Para</label><select id="dst"></select>
       <button id="swap" aria-label="Trocar origem e destino">⇅</button>
     </div>
-    <div class="nearrow"><button id="locate" class="locate" type="button">Usar a minha localização</button><span id="near" class="near" aria-live="polite"></span></div>
+    <div class="nearrow"><button id="locate" class="locate" type="button">Usar a minha localização</button><button id="share" class="locate" type="button" hidden>Partilhar</button><span id="near" class="near" aria-live="polite"></span></div>
     <div class="board" id="list"></div>
   </section>
 </main>
 <footer class="kofi">Não perdeste o comboio? <a href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">Paga-me um café ☕</a>
-<details class="about"><summary>Sobre este site</summary><p>A <strong>Linha de Sintra</strong> liga Sintra ao Rossio e ao Oriente, e Mira Sintra-Meleças ao Rossio. Aqui vês os próximos comboios e os horários de cada estação, com o horário oficial da CP atualizado todos os dias, o mapa da linha e as ligações ao metro e aos autocarros.<br>Estações: Sintra, Portela de Sintra, Algueirão-Mem Martins, Mercês, Rio de Mouro, Mira Sintra-Meleças, Agualva-Cacém, Massamá-Barcarena, Monte Abraão, Queluz-Belas, Amadora, Reboleira, Santa Cruz-Damaia, Benfica, Campolide, Rossio, Sete Rios, Entrecampos, Roma-Areeiro e Oriente.<br>Projeto independente, sem ligação à CP nem à Infraestruturas de Portugal.</p></details></footer>
+<details class="about"><summary>Sobre este site</summary><p>A <strong>Linha de Sintra</strong> liga Sintra ao Rossio e ao Oriente, e Mira Sintra-Meleças ao Rossio. Aqui vês os próximos comboios e os horários de cada estação, com o horário oficial da CP atualizado todos os dias, o mapa da linha e as ligações ao metro e aos autocarros.<br>Estações: <a href="/estacao/sintra">Sintra</a>, <a href="/estacao/portela-de-sintra">Portela de Sintra</a>, <a href="/estacao/algueirao-mem-martins">Algueirão-Mem Martins</a>, <a href="/estacao/merces">Mercês</a>, <a href="/estacao/rio-de-mouro">Rio de Mouro</a>, <a href="/estacao/mira-sintra-melecas">Mira Sintra-Meleças</a>, <a href="/estacao/agualva-cacem">Agualva-Cacém</a>, <a href="/estacao/massama-barcarena">Massamá-Barcarena</a>, <a href="/estacao/monte-abraao">Monte Abraão</a>, <a href="/estacao/queluz-belas">Queluz-Belas</a>, <a href="/estacao/amadora">Amadora</a>, <a href="/estacao/reboleira">Reboleira</a>, <a href="/estacao/santa-cruz-damaia">Santa Cruz-Damaia</a>, <a href="/estacao/benfica">Benfica</a>, <a href="/estacao/campolide">Campolide</a>, <a href="/estacao/rossio">Rossio</a>, <a href="/estacao/sete-rios">Sete Rios</a>, <a href="/estacao/entrecampos">Entrecampos</a>, <a href="/estacao/roma-areeiro">Roma-Areeiro</a>, <a href="/estacao/oriente">Oriente</a>.<br>Projeto independente, sem ligação à CP nem à Infraestruturas de Portugal.</p></details></footer>
 <section id="imnotfrom" class="soon" lang="en"><h2>Visiting Sintra?</h2><p>Coming soon.</p></section>
 <style>.soon{padding:clamp(56px,10vw,120px) max(4vw,16px);max-width:1240px}.soon h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:800;color:var(--ink)}.soon p{margin:12px 0 0;color:var(--mute);font-size:16px}</style>
 
@@ -334,8 +336,8 @@ $('sel').innerHTML='<option value="">Escolhe a estação</option>'+optsHtml;
 $('dst').innerHTML='<option value="">Qualquer destino</option>'+optsHtml;
 $('dst').value=dst;
 function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>m.clientWidth)m.scrollLeft=Math.max(0,p[0]*(m.scrollWidth/G.W)-m.clientWidth/2)}
-function pick(k){sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}showAll=false;drawBase();centerSel();renderList();renderPanel()}
-function pickDst(k){dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}renderList()}
+function pick(k){sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}showAll=false;drawBase();centerSel();renderList();renderPanel();if(typeof syncURL==='function')syncURL()}
+function pickDst(k){dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}renderList();if(typeof syncURL==='function')syncURL()}
 $('sel').addEventListener('change',e=>{panelOpen=false;pick(e.target.value)});
 $('dst').addEventListener('change',e=>pickDst(e.target.value));
 $('swap').addEventListener('click',()=>{panelOpen=false;if(!dst)return;const a=sel,b=dst;dst=a;$('dst').value=a;try{localStorage.setItem('lds-dst',a)}catch(e){}pick(b)});
@@ -466,6 +468,16 @@ let last=0;
 function frame(){const t=curT();drawLed(hm(Math.floor(t)));drawTrains(t);
  const now=performance.now();if(now-last>(speed>1&&!LIVE?300:1000)){last=now;renderList();renderStatus(t);setSub()}
  requestAnimationFrame(frame)}
+/* ---------- URL: páginas de estação e links de partilha ---------- */
+const SLUG={"sin": "sintra", "pos": "portela-de-sintra", "alg": "algueirao-mem-martins", "mer": "merces", "rio": "rio-de-mouro", "mel": "mira-sintra-melecas", "cac": "agualva-cacem", "mas": "massama-barcarena", "mab": "monte-abraao", "que": "queluz-belas", "ama": "amadora", "reb": "reboleira", "dam": "santa-cruz-damaia", "ben": "benfica", "cmp": "campolide", "ros": "rossio", "str": "sete-rios", "ent": "entrecampos", "roa": "roma-areeiro", "ori": "oriente"},UNSLUG=Object.fromEntries(Object.entries(SLUG).map(([k,v])=>[v,k]));
+(()=>{const q=new URLSearchParams(location.search);const de=UNSLUG[q.get('de')]||window.PRESEL,pa=UNSLUG[q.get('para')];
+ if(de){sel=de;panelOpen=false}if(pa&&pa!==de){dst=pa;$('dst').value=pa}})();
+function syncURL(){if(!sel){$('share').hidden=true;return}$('share').hidden=false;
+ const onPage=window.PRESEL&&location.pathname.startsWith('/estacao/')&&SLUG[sel]&&location.pathname.includes(SLUG[sel])&&!dst;
+ if(!onPage)history.replaceState(null,'','/?de='+SLUG[sel]+(dst?'&para='+SLUG[dst]:''))}
+$('share').addEventListener('click',async()=>{const url=location.origin+'/?de='+SLUG[sel]+(dst?'&para='+SLUG[dst]:'');const title=dst?`Comboios ${ST[sel][0]} → ${ST[dst][0]}`:`Comboios em ${ST[sel][0]}`;
+ try{if(navigator.share){await navigator.share({title,url});return}await navigator.clipboard.writeText(url);$('share').textContent='Link copiado';setTimeout(()=>$('share').textContent='Partilhar',2000)}catch(_){}});
+fetch('/avisos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{const hoje=isoD(new Date());$('avisos').innerHTML=(a||[]).filter(x=>!x.ate||x.ate>=hoje).map(x=>`<div class="aviso" role="alert">${esc(x.texto)}${x.link?` <a href="${x.link}" target="_blank" rel="noopener">Saber mais</a>`:''}</div>`).join('')}).catch(()=>{});
 pick(sel);renderStatus(curT());requestAnimationFrame(frame);
 /* atrasos ao vivo desligados até haver fonte autorizada (ver wrangler.toml) */
 }

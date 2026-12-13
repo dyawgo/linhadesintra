@@ -34,6 +34,25 @@ const WINDOW_BEFORE = 20;   // minutos para trás
 const WINDOW_AFTER = 100;   // minutos para a frente
 const TIMEOUT = 45000;      // a IP é lenta: até 45 s por pedido
 
+
+// ---------- páginas por estação (para o Google) ----------
+const ESTACOES = {"sin": {"n": "Sintra", "s": "sintra"}, "pos": {"n": "Portela de Sintra", "s": "portela-de-sintra"}, "alg": {"n": "Algueirão-Mem Martins", "s": "algueirao-mem-martins"}, "mer": {"n": "Mercês", "s": "merces"}, "rio": {"n": "Rio de Mouro", "s": "rio-de-mouro"}, "mel": {"n": "Mira Sintra-Meleças", "s": "mira-sintra-melecas"}, "cac": {"n": "Agualva-Cacém", "s": "agualva-cacem"}, "mas": {"n": "Massamá-Barcarena", "s": "massama-barcarena"}, "mab": {"n": "Monte Abraão", "s": "monte-abraao"}, "que": {"n": "Queluz-Belas", "s": "queluz-belas"}, "ama": {"n": "Amadora", "s": "amadora"}, "reb": {"n": "Reboleira", "s": "reboleira"}, "dam": {"n": "Santa Cruz-Damaia", "s": "santa-cruz-damaia"}, "ben": {"n": "Benfica", "s": "benfica"}, "cmp": {"n": "Campolide", "s": "campolide"}, "ros": {"n": "Rossio", "s": "rossio"}, "str": {"n": "Sete Rios", "s": "sete-rios"}, "ent": {"n": "Entrecampos", "s": "entrecampos"}, "roa": {"n": "Roma-Areeiro", "s": "roma-areeiro"}, "ori": {"n": "Oriente", "s": "oriente"}};
+function stationPage(request, env, key) {
+  const name = ESTACOES[key].n, slug = ESTACOES[key].s, url = `https://linhadesintra.pt/estacao/${slug}`;
+  const title = `Comboios ${name} · Horários e próximas partidas | Linha de Sintra`;
+  const desc = `Próximos comboios em ${name}, na Linha de Sintra: horário oficial da CP, partidas para Sintra, Rossio, Oriente e Meleças, ligações ao metro e autocarros.`;
+  const idx = new Request(new URL('/', request.url), request);
+  return env.ASSETS.fetch(idx).then(res => new HTMLRewriter()
+    .on('title', { element(e) { e.setInnerContent(title); } })
+    .on('meta[name="description"]', { element(e) { e.setAttribute('content', desc); } })
+    .on('link[rel="canonical"]', { element(e) { e.setAttribute('href', url); } })
+    .on('meta[property="og:url"]', { element(e) { e.setAttribute('content', url); } })
+    .on('meta[property="og:title"]', { element(e) { e.setAttribute('content', title); } })
+    .on('meta[property="og:description"]', { element(e) { e.setAttribute('content', desc); } })
+    .on('head', { element(e) { e.append(`<script>window.PRESEL=${JSON.stringify(key)}</script>`, { html: true }); } })
+    .transform(res));
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(refresh(env));
@@ -60,6 +79,12 @@ export default {
       if (st.startedAt && Date.now() - st.startedAt < 60000) return new Response('já está a atualizar, tenta daqui a um minuto');
       ctx.waitUntil(refresh(env));
       return new Response('ok, a atualizar');
+    }
+    const m = url.pathname.match(/^\/estacao\/([a-z0-9-]+)\/?$/);
+    if (m) {
+      const key = Object.keys(ESTACOES).find(k => ESTACOES[k].s === m[1]);
+      if (key) return stationPage(request, env, key);
+      return Response.redirect(new URL('/', request.url), 302);
     }
     return env.ASSETS.fetch(request);
   },

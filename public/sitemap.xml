@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://linhadesintra.pt/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://linhadesintra.pt/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/sintra</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/portela-de-sintra</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/algueirao-mem-martins</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/merces</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/rio-de-mouro</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/mira-sintra-melecas</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/agualva-cacem</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/massama-barcarena</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/monte-abraao</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/queluz-belas</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/amadora</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/reboleira</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/santa-cruz-damaia</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/benfica</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/campolide</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/rossio</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/sete-rios</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/entrecampos</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/roma-areeiro</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://linhadesintra.pt/estacao/oriente</loc><changefreq>daily</changefreq></url>
 </urlset>
