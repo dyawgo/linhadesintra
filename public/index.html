@@ -1,11 +1,26 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Linha de Sintra ao vivo</title>
-<meta name="claude:search" content="Protótipo minimalista, ao estilo da sinalética ferroviária japonesa, para a Linha de Sintra: diagrama vertical do percurso com estações e comboios em movimento (dados reais da Infraestruturas de Portugal quando disponíveis, simulados na demonstração), estado da circulação por serviço e painel de próximas partidas por estação, com escolha de destino e hora prevista de chegada. Parecido com os ecrãs de percurso dos comboios JR e do metro de Tóquio.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-40%20-54%20332%20332%22%3E%3Crect%20x%3D%22-40%22%20y%3D%22-54%22%20width%3D%22332%22%20height%3D%22332%22%20rx%3D%2270%22%20fill%3D%22%23111111%22/%3E%3Cpath%20d%3D%22M25%2011V144A36%2036%200%200%200%2061%20180H95%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2250%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M25%2011V144A36%2036%200%200%200%2061%20180H95%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%2230%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M25%2011V144A36%2036%200%200%200%2061%20180H95%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2210%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M227%2036H151A36%2036%200%200%200%20151%20108H171A36%2036%200%200%201%20171%20180H115%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2250%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M227%2036H151A36%2036%200%200%200%20151%20108H171A36%2036%200%200%201%20171%20180H115%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%2230%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3Cpath%20d%3D%22M227%2036H151A36%2036%200%200%200%20151%20108H171A36%2036%200%200%201%20171%20180H115%22%20fill%3D%22none%22%20stroke%3D%22%23ecebe6%22%20stroke-width%3D%2210%22%20stroke-linejoin%3D%22round%22%3E%3C/path%3E%3C/svg%3E">
+<title>Linha de Sintra · Horários e próximos comboios</title>
+<meta name="description" content="Próximos comboios da Linha de Sintra em cada estação — Sintra, Cacém, Massamá, Queluz, Amadora, Benfica, Rossio, Oriente e Meleças — com o horário oficial da CP, mapa da linha, metro e autocarros.">
+<link rel="canonical" href="https://linhadesintra.pt/">
+<meta name="theme-color" content="#0f0f10">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linha de Sintra">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:url" content="https://linhadesintra.pt/">
+<meta property="og:title" content="Linha de Sintra · Horários e próximos comboios">
+<meta property="og:description" content="Próximos comboios em cada estação da Linha de Sintra, com o horário oficial da CP.">
+<meta property="og:image" content="https://linhadesintra.pt/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://linhadesintra.pt/#site", "url": "https://linhadesintra.pt/", "name": "Linha de Sintra", "alternateName": "linhadesintra.pt", "inLanguage": "pt-PT", "description": "Próximos comboios e horários da Linha de Sintra, com o horário oficial da CP."}, {"@type": "Organization", "@id": "https://linhadesintra.pt/#org", "name": "Linha de Sintra", "url": "https://linhadesintra.pt/", "logo": "https://linhadesintra.pt/icon-512.png"}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&family=Inter:wght@600;700;800&display=swap">
 <style>
@@ -68,7 +83,7 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
 .stpanel .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .stpanel h2.nm{margin:0;font-size:22px;font-weight:700;color:var(--ink)}
 .stpanel .go{font-size:14px;color:var(--ink)}
-.stgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px 28px}
+.stgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.8fr);gap:18px 28px}
 @media(max-width:860px){.stgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:520px){.stgrid{grid-template-columns:minmax(0,1fr)}}
 .stgrid h3{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--mute)}
@@ -110,7 +125,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .lineinfo{flex-basis:100%;margin:0;font-size:14px;color:var(--ink)}.lineinfo:empty{display:none}
 .more{display:block;margin:12px auto 0;width:56px;height:30px;border:1px solid var(--hair);border-radius:15px;background:none;color:var(--mute);font-size:12px;cursor:pointer}.more:hover{color:var(--ink);border-color:var(--mute)}
 .alts{font-size:14px}.alts button{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.kofi{max-width:1240px;padding:28px max(4vw,16px) 40px;border-top:1px solid var(--hair);font-size:15px;color:var(--mute)}.kofi a{color:var(--ink);font-weight:600}
+.kofi{max-width:1240px;padding:28px max(4vw,16px) 40px;border-top:1px solid var(--hair);font-size:15px;color:var(--mute)}.kofi a{color:var(--ink);font-weight:600}.about{font-size:12.5px;line-height:1.6;margin:18px 0 0;max-width:760px}.about strong{font-weight:600;color:var(--mute)}
 .nearrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;min-height:24px}
 .locate{background:none;border:0;padding:0;color:var(--ink);font:500 14px "Source Sans 3",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .near{font-size:14px;color:var(--ink)}
@@ -140,7 +155,8 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
     <div class="board" id="list"></div>
   </section>
 </main>
-<footer class="kofi">Não perdeste o comboio? <a href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">Paga-me um café ☕</a></footer>
+<footer class="kofi">Não perdeste o comboio? <a href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">Paga-me um café ☕</a>
+<p class="about">A <strong>Linha de Sintra</strong> liga Sintra ao Rossio e ao Oriente, e Mira Sintra-Meleças ao Rossio. Aqui vês os próximos comboios e os horários de cada estação, com o horário oficial da CP atualizado todos os dias, o mapa da linha e as ligações ao metro e aos autocarros.<br>Estações: Sintra, Portela de Sintra, Algueirão-Mem Martins, Mercês, Rio de Mouro, Mira Sintra-Meleças, Agualva-Cacém, Massamá-Barcarena, Monte Abraão, Queluz-Belas, Amadora, Reboleira, Santa Cruz-Damaia, Benfica, Campolide, Rossio, Sete Rios, Entrecampos, Roma-Areeiro e Oriente.<br>Projeto independente, sem ligação à CP nem à Infraestruturas de Portugal.</p></footer>
 <section id="imnotfrom" class="soon" lang="en"><h2>Visiting Sintra?</h2><p>Coming soon.</p></section>
 <style>.soon{padding:clamp(56px,10vw,120px) max(4vw,16px);max-width:1240px}.soon h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:800;color:var(--ink)}.soon p{margin:12px 0 0;color:var(--mute);font-size:16px}</style>
 
@@ -374,8 +390,14 @@ try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='gra
 function renderPanel(){const k=sel,e=EST&&EST[k],el=$('stpanel');if(!el)return;el.hidden=!k||!panelOpen;if(!k||!panelOpen){clearTimeout(arrTimer);arrFor='';return}
  const metro=(METRO[k]||[]).map(([n,c])=>`<li><span class="dot" style="background:${MC[c]}"></span>Linha ${c} · ${esc(n)}</li>`).join('')||'<li class="muted">Sem ligação ao metro</li>';
  const lines=e?e.bus.lines:[];
+ const P=e&&e.park,A=e&&e.acc;
+ const park=!e?'<li class="muted">A carregar…</li>':!P?'<li class="muted">Sem informação</li>':P.length?P.map(x=>`<li><span>${esc(x.n||(x.pr==='yes'?'Parque park & ride':'Parque'))}${x.cap?` · ${esc(x.cap)} lugares`:''}${x.fee==='no'?' · gratuito':x.fee==='yes'?' · pago':''}</span><span class="muted">&nbsp;${x.d} m</span></li>`).join(''):'<li class="muted">Sem parques registados por perto</li>';
+ const wcTxt=!A?'':A.wc.includes('yes')?'Acessível a cadeira de rodas':A.wc.includes('limited')?'Acessibilidade limitada':A.wc.includes('no')?'Sem acesso para cadeira de rodas':'';
+ const acc=!e?'<li class="muted">A carregar…</li>':!A?'<li class="muted">Sem informação</li>':(wcTxt||A.lifts)?(wcTxt?`<li>${wcTxt}</li>`:'')+(A.lifts?`<li>${A.lifts} ${A.lifts>1?'elevadores':'elevador'}</li>`:''):'<li class="muted">Sem informação</li>';
  el.innerHTML=`<div class="hd"><h2 class="nm">${esc(ST[k][0])}</h2></div><div class="stgrid">
   <div><h3>Metro</h3><ul>${metro}</ul></div>
+  <div><h3>Estacionamento</h3><ul>${park}</ul></div>
+  <div><h3>Acessibilidade</h3><ul>${acc}</ul><p class="muted" style="margin:6px 0 0;font-size:12px">Parques e acessibilidade: OpenStreetMap</p></div>
   <div><h3>Próximos autocarros <span class="muted" style="font-size:12px">· Carris Metropolitana</span></h3><ul class="arrv" id="arrv">${lines.length?'<li class="muted">A carregar…</li>':'<li class="muted">—</li>'}</ul></div></div><button class="close" id="stclose" aria-label="Esconder informação da estação">▲</button>`;
  $('stclose').onclick=()=>{panelOpen=false;renderPanel()};
  if(lines.length)loadArr(k);}
