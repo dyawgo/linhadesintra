@@ -56,7 +56,7 @@ body.live [data-s],body.live #now{display:none}
 body.shop .ctrl{display:none}
 body.shop main.wrap{display:none}
 body:not(.shop) #loja{display:none}
-body.visit .stinfo,body.visit .ctrl,body.visit main.wrap,body.visit .mapsec,body.visit .stpanel,body.visit .statusbar,body.visit .kofi{display:none}
+body.visit .stinfo,body.visit .routesec,body.visit .ctrl,body.visit main.wrap,body.visit .mapsec,body.visit .stpanel,body.visit .statusbar,body.visit .kofi{display:none}
 body:not(.visit) #imnotfrom{display:none}
 @media(max-width:600px){.nav{gap:18px;margin-left:0}.ledw svg{height:20px}}
 .clock{display:block;line-height:0;color:var(--gold)}.clock svg{display:block;height:27px;width:auto}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -139,6 +139,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .dep.sup .h{text-decoration:line-through;color:var(--mute)}
 @media(max-width:600px){.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 12px;padding:14px 16px}.brand{grid-column:1;grid-row:1;gap:12px}.logo{width:44px}.ledw svg{height:16px}.word{gap:5px}.clock{grid-column:2;grid-row:1}.clock svg{height:20px}.nav{grid-column:1/3;grid-row:2;margin:0;gap:20px}.nav a{min-height:32px}.ledn svg{height:11px}}
 @media(max-width:374px){.statusbar .status li{font-size:11.5px;gap:4px}.route{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route .swap{width:34px;height:34px}.pickbtn{padding:8px 10px}.pickbtn .nm{font-size:16px}.hero .h{font-size:24px}.hero .m svg{height:42px}.stinfo .pi .pg{width:34px;height:34px}.stinfo .pi .pg.pk{height:40px}}
+.routesec{padding:16px max(4vw,16px) 0;max-width:760px}.routesec .nearrow{margin-bottom:12px}.wrap .col{padding-top:16px}
 .locate[hidden]{display:none}.sharerow{display:flex;justify-content:flex-end;margin-top:14px}
 /* C3: pictogramas, De/Para, próximo em destaque, escolha de estação */
 .pg{display:block;flex:none;width:26px;height:26px}.pg .pl{fill:var(--ink)}.pg .gl{fill:var(--bg)}.pg .gs{fill:none;stroke:var(--bg)}.pg.pk{width:auto;height:30px}
@@ -210,10 +211,19 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 @media(max-width:600px){.dep{grid-template-columns:58px minmax(0,1fr) auto}.dep .s{grid-column:auto;text-align:right}.dep .d{font-size:16px}}
 
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.col+.col{border-top:1px solid var(--hair)}
- body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}.statusbar{order:2}.mapsec{order:3}.stinfo{order:4}.stpanel{order:5}main.wrap{order:6}#imnotfrom{order:7}.kofi{order:8}
+ body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}.statusbar{order:2}.routesec{order:3}.mapsec{order:4}.stinfo{order:5}.stpanel{order:6}main.wrap{order:7}#imnotfrom{order:8}.kofi{order:9}
  .wrap>.col:last-child{order:-1;border-top:0}.wrap>.col:first-child{border-top:1px solid var(--hair)}}
 </style>
 <section class="statusbar" aria-label="Estado da circulação"><h2>Estado da circulação</h2><ul class="status" id="status"></ul><p class="lineinfo" id="lineinfo" aria-live="polite"></p></section>
+<section class="routesec" aria-label="Percurso">
+    <div class="route">
+      <button class="pickbtn" id="deBtn" type="button"><span class="lb">De</span><span class="nm" id="deNm">Escolher</span></button>
+      <button id="swap" class="swap" type="button" aria-label="Trocar origem e destino">⇄</button>
+      <button class="pickbtn" id="paraBtn" type="button"><span class="lb">Para</span><span class="nm" id="paraNm">Qualquer</span></button>
+    </div>
+    <div class="selhide" aria-hidden="true"><select id="sel" tabindex="-1"></select><select id="dst" tabindex="-1"></select></div>
+    <div class="nearrow"><button id="locate" class="locate" type="button"><svg class="walk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.4" cy="3.6" r="2.2" fill="currentColor"/><path d="M12.6 7.4L11 13.6M11 13.6L8.6 21M11 13.6l3.2 3.2 1.4 4.2M12.4 8.2L9 11.4M12.6 8.6l3.4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Estações mais próximas</button><span id="near" class="near" aria-live="polite"></span></div>
+</section>
 <section class="mapsec" aria-label="Mapa da linha">
   <div class="traininfo" id="traininfo" hidden></div>
   <p class="maphint" id="maphint" aria-live="polite"></p>
@@ -224,13 +234,6 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 <main class="wrap">
   <section class="col" aria-live="polite">
     <h2 class="vh">Próximas partidas</h2>
-    <div class="route">
-      <button class="pickbtn" id="deBtn" type="button"><span class="lb">De</span><span class="nm" id="deNm">Escolher</span></button>
-      <button id="swap" class="swap" type="button" aria-label="Trocar origem e destino">⇄</button>
-      <button class="pickbtn" id="paraBtn" type="button"><span class="lb">Para</span><span class="nm" id="paraNm">Qualquer</span></button>
-    </div>
-    <div class="selhide" aria-hidden="true"><select id="sel" tabindex="-1"></select><select id="dst" tabindex="-1"></select></div>
-    <div class="nearrow"><button id="locate" class="locate" type="button"><svg class="walk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.4" cy="3.6" r="2.2" fill="currentColor"/><path d="M12.6 7.4L11 13.6M11 13.6L8.6 21M11 13.6l3.2 3.2 1.4 4.2M12.4 8.2L9 11.4M12.6 8.6l3.4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Estações mais próximas</button><span id="near" class="near" aria-live="polite"></span></div>
     <div class="board" id="list"></div>
     <div class="sharerow"><button id="share" class="locate" type="button" hidden>Partilhar</button></div>
   </section>
