@@ -105,6 +105,9 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .statusbar h2{margin:0}.statusbar .status{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;border:0}
 .statusbar .status li{display:flex;gap:6px;align-items:center;padding:0;border:0;font-size:14px;white-space:nowrap}
 @media(max-width:600px){.statusbar{padding:10px 16px;gap:0}.statusbar h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.statusbar .status{flex-wrap:nowrap;justify-content:space-between;width:100%;gap:8px}.statusbar .status li{font-size:12.5px;gap:5px}.statusbar .bar{width:9px;height:9px}}
+.lnbtn{display:flex;gap:6px;align-items:center;background:none;border:0;padding:4px 0;color:var(--ink);font:inherit;cursor:pointer;opacity:1}
+.status:has(.on) .lnbtn:not(.on){opacity:.4}.lnbtn.on span:last-child{font-weight:700}
+.lineinfo{flex-basis:100%;margin:0;font-size:14px;color:var(--ink)}.lineinfo:empty{display:none}
 .more{display:block;margin:12px auto 0;width:56px;height:30px;border:1px solid var(--hair);border-radius:15px;background:none;color:var(--mute);font-size:12px;cursor:pointer}.more:hover{color:var(--ink);border-color:var(--mute)}
 .alts{font-size:14px}.alts button{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .kofi{max-width:1240px;padding:28px max(4vw,16px) 40px;border-top:1px solid var(--hair);font-size:15px;color:var(--mute)}.kofi a{color:var(--ink);font-weight:600}
@@ -120,7 +123,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
  body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}.statusbar{order:2}.mapsec{order:3}.stpanel{order:4}main.wrap{order:5}#imnotfrom{order:6}.kofi{order:7}
  .wrap>.col:last-child{order:-1;border-top:0}.wrap>.col:first-child{border-top:1px solid var(--hair)}}
 </style>
-<section class="statusbar" aria-label="Estado da circulação"><h2>Estado da circulação</h2><ul class="status" id="status"></ul></section>
+<section class="statusbar" aria-label="Estado da circulação"><h2>Estado da circulação</h2><ul class="status" id="status"></ul><p class="lineinfo" id="lineinfo" aria-live="polite"></p></section>
 <section class="mapsec" aria-label="Mapa da linha">
   <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="trs"></g><g id="stn"></g></svg></div>
 </section>
@@ -172,7 +175,7 @@ let sel='',svc=0,dst='';
 const nowLocal=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60+d.getMilliseconds()/60000};
 let aMin=nowLocal(),aReal=performance.now(),speed=1;
 const simT=()=>(aMin+(performance.now()-aReal)/60000*speed)%1440;
-let LIVE=null,SCHED=null;const DATA=()=>LIVE||SCHED;
+let LIVE=null,SCHED=null,selLine=null;const DATA=()=>LIVE||SCHED;
 const curT=()=>(LIVE||SCHED)?nowLocal():simT();
 const setSpeed=s=>{aMin=simT();aReal=performance.now();speed=s;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===s))};
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>setSpeed(+b.dataset.s)));
@@ -283,7 +286,7 @@ function drawBase(){geo();const{W,h,P}=G;
  dia.setAttribute('viewBox',`0 0 ${W} ${h}`);dia.style.height=h+'px';dia.style.width=W+'px';
  let s='';
  for(const l of L){const o=LANE[l.code];let pts=[];for(let i=0;i<l.st.length-1;i++){const q=pairPts(l.st[i],l.st[i+1]);pts=pts.concat(i?q.slice(1):q)}
-  s+=`<path d="M${pts.map(p=>p[0]+' '+(p[1]+o)).join('L')}" fill="none" stroke="${l.color}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`}
+  s+=`<path d="M${pts.map(p=>p[0]+' '+(p[1]+o)).join('L')}" fill="none" stroke="${l.color}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity="${selLine&&selLine!==l.code?0.15:1}"/>`}
  $('base').innerHTML=s;s='';
  const serves=k=>L.filter(l=>l.st.includes(k)).map(l=>LANE[l.code]);
  for(const k of Object.keys(P)){const[x,y]=P[k],on=k===sel,os=serves(k),lo=Math.min(...os)-5,hi=Math.max(...os)+5,lines=LBL[k]||[ST[k][0]],below=SIDE[k]===1;
@@ -304,7 +307,7 @@ function drawTrains(t){if(!G.P)return;let s='';
  for(const l of L){const list=DATA()?liveTrains(l,t):simTrains(l,t);
   for(const tr of pickOne(list,l)){const i=Math.min(Math.floor(tr.p),l.st.length-2),f=tr.p-i,pt=along(pairPts(l.st[i],l.st[i+1]),f);
    const o=LANE[l.code],ang=pt.ang*180/Math.PI+(tr.dir?180:0);
-   s+=`<g transform="translate(${pt.x} ${pt.y+o}) rotate(${ang})"><path d="M-8 -4H4L8 0L4 4H-8Z" fill="${l.color}" stroke="var(--bg)" stroke-width="2" stroke-linejoin="round"${tr.late?' style="stroke:var(--late)"':''}/></g>`}}
+   s+=`<g transform="translate(${pt.x} ${pt.y+o}) rotate(${ang})" opacity="${selLine&&selLine!==l.code?0.15:1}"><path d="M-8 -4H4L8 0L4 4H-8Z" fill="${l.color}" stroke="var(--bg)" stroke-width="2" stroke-linejoin="round"${tr.late?' style="stroke:var(--late)"':''}/></g>`}}
  $('trs').innerHTML=s;
 }
 let centered=false;const ro=new ResizeObserver(()=>{drawBase();drawTrains(curT());if(!centered){centered=true;requestAnimationFrame(()=>centerSel())}});ro.observe(dia.parentNode);
@@ -386,9 +389,22 @@ async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=EST&&EST[k];if
    return`<li><span class="bus" style="background:${l[2]};color:${l[3]}">${esc(a.id)}</span><span class="hs">${esc(a.hs)}</span><span class="w">${m<1?'agora':m+' min'}</span></li>`}).join('')||'<li class="muted">Sem autocarros nos próximos tempos</li>';
  }catch(_){}
  arrTimer=setTimeout(()=>{if(arrFor===k)loadArr(k)},30000);}
+
+/* ---------- informação da linha (do horário oficial) ---------- */
+function renderLineInfo(t){const el=$('lineinfo');if(!el)return;const l=L.find(x=>x.code===selLine);
+ if(!l||!SCHED){if(el.textContent)el.textContent='';return}
+ const ref=l.st.includes(sel)?sel:l.st[0],end=l.st[l.st.length-1];
+ const deps=SCHED.trains.filter(tr=>tr.code===l.code&&tr.at[ref]&&tr.at[ref].dep).map(tr=>tr.at[ref].t);
+ const toLx=SCHED.trains.filter(tr=>tr.code===l.code&&tr.at[ref]&&tr.at[ref].dep&&tr.at[end]&&tr.at[end].t>tr.at[ref].t).map(tr=>tr.at[ref].t).sort((a,b)=>a-b);
+ const day=deps.filter(x=>x>=180&&x<1620).sort((a,b)=>a-b),nx=toLx.filter(x=>x>=t&&x<=t+120).slice(0,5);
+ let fr='Sem comboios nas próximas 2 horas';
+ if(nx.length>=2){const g=Math.round((nx[nx.length-1]-nx[0])/(nx.length-1));fr=`Agora: um comboio a cada ~${g} min`}else if(nx.length===1)fr=`Próximo comboio às ${hm(nx[0])}`;
+ const txt=`${fr} · Em ${ST[ref][0]} hoje: primeiro às ${day.length?hm(day[0]):'—'}, último às ${day.length?hm(day[day.length-1]):'—'}`;
+ if(el.textContent!==txt)el.textContent=txt}
+$('status').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;selLine=selLine===b.dataset.c?null:b.dataset.c;renderStatus(curT());drawBase();drawTrains(curT())});
 /* ---------- painéis ---------- */
 function renderStatus(t){
- if(!LIVE){$('status').innerHTML=L.map(l=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span></li>`).join('');return}
+ if(!LIVE){const h=L.map(l=>`<li><button class="lnbtn${selLine===l.code?' on':''}" data-c="${l.code}" aria-pressed="${selLine===l.code}"><span class="bar" style="background:${l.color}"></span><span>${l.name}</span></button></li>`).join('');if($('status').innerHTML!==h)$('status').innerHTML=h;renderLineInfo(t);return}
  $('status').innerHTML=liveStatus(t).map(({l,mx,sup})=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span>${sup?`<span class="st-late">${sup} ${sup>1?'supressões':'supressão'}</span>`:mx>=4?`<span class="st-late">Atrasos até ${mx} min</span>`:`<span class="st-ok">Circulação normal</span>`}</li>`).join('');
 }
 function renderList(){
