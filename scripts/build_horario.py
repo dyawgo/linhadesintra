@@ -75,8 +75,21 @@ def main(src, out):
         out_trips.append([t.get("trip_short_name") or tid, code, dest, so, t["service_id"]])
     days = {d.isoformat(): [i for tid,i in idx.items() if out_trips[i][4] in active[d]] for d in dates}
     for tr in out_trips: tr.pop()
+    # outras linhas/serviços que param em cada estação (comboios que não são da Linha de Sintra)
+    routes = {r['route_id']: r for r in rows(z, 'routes.txt')} if 'routes.txt' in names else {}
+    outras = {}
+    for tid, lst in st.items():
+        ks = {k for _, k, _ in lst}; t = trips.get(tid)
+        if not t: continue
+        num = t.get('trip_short_name') or ''
+        if (ks & TRUNK) and num.isdigit() and 16000 <= int(num) < 20000: continue
+        r = routes.get(t.get('route_id'), {})
+        label = (r.get('route_long_name') or r.get('route_short_name') or '').strip()
+        for k in ks: outras.setdefault(k, {}).setdefault(label, 0); outras[k][label] += 1
+    print('outras linhas:', json.dumps({k: v for k, v in outras.items()}, ensure_ascii=False))
+    print('routes exemplo:', list(routes.values())[:5])
     data = {'gen': dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), 'source': 'CP – Comboios de Portugal (GTFS público)',
-            'stations': found, 'trips': out_trips, 'days': days}
+            'stations': found, 'trips': out_trips, 'days': days, 'outras': {k: sorted(v, key=lambda x: -v[x]) for k, v in outras.items()}}
     with open(out, 'w') as f: json.dump(data, f, ensure_ascii=False, separators=(',',':'))
     print('estações:', json.dumps(found, ensure_ascii=False))
     print('comboios:', len(out_trips), {d: len(v) for d,v in list(days.items())[:3]})
