@@ -588,20 +588,21 @@ async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=EST&&EST[k];if
  arrTimer=setTimeout(()=>{if(arrFor===k)loadArr(k)},30000);}
 
 /* ---------- informação da linha (do horário oficial) ---------- */
-function lineDay(iso,code,ref){if(!HOR||!HOR.days[iso])return[];const out=[];
- for(const i of HOR.days[iso]){const[n,c,d,seq]=HOR.trips[i];if(c!==code)continue;const j=seq.findIndex(x=>x[0]===ref);if(j>=0&&j<seq.length-1)out.push(seq[j][1])}
+function lineDay(iso,code,ref,to){if(!HOR||!HOR.days[iso])return[];const out=[];
+ for(const i of HOR.days[iso]){const[n,c,d,seq]=HOR.trips[i];if(c!==code)continue;const j=seq.findIndex(x=>x[0]===ref),e=seq.findIndex(x=>x[0]===to);if(j>=0&&e>j)out.push(seq[j][1])}
  return out.sort((a,b)=>a-b)}
 function renderLineInfo(t){const el=$('lineinfo');if(!el)return;const l=L.find(x=>x.code===selLine);
  if(!l||!HOR){if(el.textContent)el.textContent='';return}
  const ref=l.st.includes(sel)?sel:l.st[0],d0=new Date(),tm=new Date(d0);tm.setDate(tm.getDate()+1);
- const today=lineDay(isoD(d0),l.code,ref),tomo=lineDay(isoD(tm),l.code,ref);
- const name=(typeof sn==='function'?sn(ref):ST[ref][0]),parts=[name];
+ const endK=l.st[l.st.length-1],to=ref===endK?l.st[0]:endK;
+ const today=lineDay(isoD(d0),l.code,ref,to),tomo=lineDay(isoD(tm),l.code,ref,to);
+ const parts=[sn(ref)+' → '+sn(to)];
  if(!today.length){parts.push('sem comboios hoje');if(tomo.length)parts.push('amanhã às '+hm(tomo[0]))}
  else{const F=today[0],Z=today[today.length-1];
   if(t<F)parts.push('primeiro às '+hm(F));
   else if(t>Z){parts.push('sem mais comboios hoje');if(tomo.length)parts.push('amanhã às '+hm(tomo[0]))}
   else{const nx=today.filter(x=>x>=t&&x<=t+120).slice(0,5);
-   if(nx.length>=2){const g=Math.round((nx[nx.length-1]-nx[0])/(nx.length-1));parts.push(`de ${g} em ${g} min`)}else if(nx.length===1)parts.push('próximo às '+hm(nx[0]));
+   if(nx.length>=2){let g=(nx[nx.length-1]-nx[0])/(nx.length-1);g=g>=10?Math.round(g/5)*5:Math.round(g);parts.push(`de ${g} em ${g} min`)}else if(nx.length===1)parts.push('próximo às '+hm(nx[0]));
    if(t>=1140)parts.push('último às '+hm(Z));
    if(t>=1320&&tomo.length)parts.push('amanhã às '+hm(tomo[0]))}}
  const txt=parts.join(' · ');if(el.textContent!==txt)el.textContent=txt}
