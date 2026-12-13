@@ -103,7 +103,8 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .empty{color:var(--mute);padding:16px 0}
 .statusbar{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:12px max(4vw,16px);border-bottom:1px solid var(--hair);max-width:1240px}
 .statusbar h2{margin:0}.statusbar .status{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;border:0}
-.statusbar .status li{display:flex;gap:8px;align-items:center;padding:0;border:0;font-size:14px}
+.statusbar .status li{display:flex;gap:6px;align-items:center;padding:0;border:0;font-size:14px;white-space:nowrap}
+@media(max-width:600px){.statusbar{padding:10px 16px;gap:0}.statusbar h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.statusbar .status{flex-wrap:nowrap;justify-content:space-between;width:100%;gap:8px}.statusbar .status li{font-size:12.5px;gap:5px}.statusbar .bar{width:9px;height:9px}}
 .more{display:block;margin:12px auto 0;width:56px;height:30px;border:1px solid var(--hair);border-radius:15px;background:none;color:var(--mute);font-size:12px;cursor:pointer}.more:hover{color:var(--ink);border-color:var(--mute)}
 .alts{font-size:14px}.alts button{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .kofi{max-width:1240px;padding:28px max(4vw,16px) 40px;border-top:1px solid var(--hair);font-size:15px;color:var(--mute)}.kofi a{color:var(--ink);font-weight:600}
@@ -116,7 +117,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .st-cp{color:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.beta a{color:inherit}body:not(.live) .live-only{display:none}
 .dep.sup .h{text-decoration:line-through;color:var(--mute)}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.col+.col{border-top:1px solid var(--hair)}
- body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}.statusbar{order:2}main.wrap{order:3}.mapsec{order:4}.stpanel{order:5}#imnotfrom{order:6}.kofi{order:7}
+ body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}.statusbar{order:2}.mapsec{order:3}.stpanel{order:4}main.wrap{order:5}#imnotfrom{order:6}.kofi{order:7}
  .wrap>.col:last-child{order:-1;border-top:0}.wrap>.col:first-child{border-top:1px solid var(--hair)}}
 </style>
 <section class="statusbar" aria-label="Estado da circulação"><h2>Estado da circulação</h2><ul class="status" id="status"></ul></section>
@@ -136,7 +137,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
     <div class="board" id="list"></div>
   </section>
 </main>
-<footer class="kofi">Se o site te safou de perder o comboio, <a href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">paga-me um café ☕</a></footer>
+<footer class="kofi">Não perdeste o comboio? <a href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">Paga-me um café ☕</a></footer>
 <section id="imnotfrom" class="soon" lang="en"><h2>Visiting Sintra?</h2><p>Coming soon.</p></section>
 <style>.soon{padding:clamp(56px,10vw,120px) max(4vw,16px);max-width:1240px}.soon h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:800;color:var(--ink)}.soon p{margin:12px 0 0;color:var(--mute);font-size:16px}</style>
 
