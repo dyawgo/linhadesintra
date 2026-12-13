@@ -391,7 +391,7 @@ function renderPanel(){const k=sel,e=EST&&EST[k],el=$('stpanel');if(!el)return;e
  const metro=(METRO[k]||[]).map(([n,c])=>`<li><span class="dot" style="background:${MC[c]}"></span>Linha ${c} · ${esc(n)}</li>`).join('')||'<li class="muted">Sem ligação ao metro</li>';
  const lines=e?e.bus.lines:[];
  const P=e&&e.park,A=e&&e.acc;
- const park=!e?'<li class="muted">A carregar…</li>':!P?'<li class="muted">Sem informação</li>':P.length?P.map(x=>`<li><span>${esc(x.n||(x.pr==='yes'?'Parque park & ride':'Parque'))}${x.cap?` · ${esc(x.cap)} lugares`:''}${x.fee==='no'?' · gratuito':x.fee==='yes'?' · pago':''}</span><span class="muted">&nbsp;${x.d} m</span></li>`).join(''):'<li class="muted">Sem parques registados por perto</li>';
+ const park=!e?'<li class="muted">A carregar…</li>':!P?'<li class="muted">Sem informação</li>':P.length?`<li>Sim <span class="muted">&nbsp;· a ${P.reduce((m,x)=>Math.min(m,x.d),1e9)} m</span></li>`:'<li>Não <span class="muted">&nbsp;· sem parques registados perto</span></li>';
  const wcTxt=!A?'':A.wc.includes('yes')?'Acessível a cadeira de rodas':A.wc.includes('limited')?'Acessibilidade limitada':A.wc.includes('no')?'Sem acesso para cadeira de rodas':'';
  const acc=!e?'<li class="muted">A carregar…</li>':!A?'<li class="muted">Sem informação</li>':(wcTxt||A.lifts)?(wcTxt?`<li>${wcTxt}</li>`:'')+(A.lifts?`<li>${A.lifts} ${A.lifts>1?'elevadores':'elevador'}</li>`:''):'<li class="muted">Sem informação</li>';
  el.innerHTML=`<div class="hd"><h2 class="nm">${esc(ST[k][0])}</h2></div><div class="stgrid">
