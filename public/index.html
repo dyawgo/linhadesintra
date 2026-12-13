@@ -59,7 +59,7 @@ body:not(.shop) #loja{display:none}
 body.visit .stinfo,body.visit .routesec,body.visit .ctrl,body.visit main.wrap,body.visit .mapsec,body.visit .stpanel,body.visit .statusbar,body.visit .kofi{display:none}
 body:not(.visit) #imnotfrom{display:none}
 @media(max-width:600px){.nav{gap:18px;margin-left:0}.ledw svg{height:20px}}
-.clock{display:block;line-height:0;color:var(--gold)}.clock svg{display:block;height:27px;width:auto}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.clock{display:block;line-height:0;color:var(--gold);background:none;border:0;padding:4px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}.clock svg{display:block;height:46px;width:auto}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .ctrl button{font:700 14px "Source Sans 3",sans-serif;min-height:44px;min-width:46px;padding:0 10px;border:0;border-bottom:2px solid transparent;background:none;color:#8f8a80;cursor:pointer}
 .ctrl button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold)}
 button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #0079c2;outline-offset:2px}
@@ -71,7 +71,7 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
   </div>
   
   <!-- menu "+" virá aqui -->
-  <span class="clock" id="clock" role="timer" aria-live="off"><svg id="led" aria-hidden="true"></svg><span class="vh" id="clocktxt">--:--</span></span>
+  <button class="clock" id="clock" type="button" aria-live="off" title="Mudar entre 24 h e AM/PM"><svg id="led" aria-hidden="true"></svg><span class="vh" id="clocktxt">--:--</span></button>
 </header>
 <div id="avisos"></div>
 <div class="beta" role="note"><b>Versão de teste.</b> <span id="betatxt">Os horários são aproximados e ainda não mostramos atrasos.</span> Confirma no <a href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">site da CP</a> ou na estação.</div>
@@ -137,8 +137,8 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 @media(max-width:600px){.dep{grid-template-columns:auto minmax(0,1fr)}.dep .s{grid-column:2;text-align:left}.status li{font-size:13px}.dep .d{font-size:15px}}
 .st-cp{color:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.beta a{color:inherit}body:not(.live) .live-only{display:none}
 .dep.sup .h{text-decoration:line-through;color:var(--mute)}
-@media(max-width:600px){.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 12px;padding:14px 16px}.brand{grid-column:1;grid-row:1;gap:12px}.logo{width:44px}.ledw svg{height:16px}.word{gap:5px}.clock{grid-column:2;grid-row:1}.clock svg{height:20px}.nav{grid-column:1/3;grid-row:2;margin:0;gap:20px}.nav a{min-height:32px}.ledn svg{height:11px}}
-@media(max-width:374px){.statusbar .status li{font-size:11.5px;gap:4px}.route{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route .swap{width:34px;height:34px}.pickbtn{padding:8px 10px}.pickbtn .nm{font-size:16px}.hero .h{font-size:24px}.hero .m svg{height:42px}.stinfo .pi .pg{width:34px;height:34px}.stinfo .pi .pg.pk{height:40px}}
+@media(max-width:600px){.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 12px;padding:14px 16px}.brand{grid-column:1;grid-row:1;gap:12px}.logo{width:44px}.ledw svg{height:16px}.word{gap:5px}.clock{grid-column:2;grid-row:1}.clock svg{height:32px}.nav{grid-column:1/3;grid-row:2;margin:0;gap:20px}.nav a{min-height:32px}.ledn svg{height:11px}}
+@media(max-width:374px){.clock svg{height:24px}.statusbar .status li{font-size:11.5px;gap:4px}.route{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route .swap{width:34px;height:34px}.pickbtn{padding:8px 10px}.pickbtn .nm{font-size:16px}.hero .h{font-size:24px}.hero .m svg{height:42px}.stinfo .pi .pg{width:34px;height:34px}.stinfo .pi .pg.pk{height:40px}}
 .routesec{padding:16px max(4vw,16px) 0;max-width:760px}.routesec .nearrow{margin:0 2px 12px}.nu{white-space:nowrap}.gm{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-6px -4px -6px -2px;color:var(--ink)}.gm svg{width:14px;height:14px}.wrap .col{padding-top:16px}
 .locate[hidden]{display:none}.sharerow{display:flex;justify-content:flex-end;margin-top:14px}
 /* C3: pictogramas, De/Para, próximo em destaque, escolha de estação */
@@ -513,12 +513,15 @@ $('stn').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(
 
 /* ---------- relógio LED e padrão dos bancos ---------- */
 const F={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11111','00010','00100','00010','00001','10001','01110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],'6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100'],':':['0','0','1','0','1','0','0'],' ':['000','000','000','000','000','000','000'],"'":['1','1','0','0','0','0','0'],'?':['01110','10001','00001','00010','00100','00000','00100'],
-A:['01110','10001','10001','11111','10001','10001','10001'],B:['11110','10001','10001','11110','10001','10001','11110'],C:['01110','10001','10000','10000','10000','10001','01110'],D:['11110','10001','10001','10001','10001','10001','11110'],E:['11111','10000','10000','11110','10000','10000','11111'],G:['01110','10001','10000','10111','10001','10001','01111'],H:['10001','10001','10001','11111','10001','10001','10001'],I:['111','010','010','010','010','010','111'],M:['10001','11011','10101','10101','10001','10001','10001'],L:['10000','10000','10000','10000','10000','10000','11111'],N:['10001','10001','11001','10101','10011','10001','10001'],O:['01110','10001','10001','10001','10001','10001','01110'],R:['11110','10001','10001','11110','10100','10010','10001'],S:['01111','10000','10000','01110','00001','00001','11110'],T:['11111','00100','00100','00100','00100','00100','00100'],V:['10001','10001','10001','10001','10001','01010','00100']};
+A:['01110','10001','10001','11111','10001','10001','10001'],B:['11110','10001','10001','11110','10001','10001','11110'],C:['01110','10001','10000','10000','10000','10001','01110'],D:['11110','10001','10001','10001','10001','10001','11110'],E:['11111','10000','10000','11110','10000','10000','11111'],G:['01110','10001','10000','10111','10001','10001','01111'],H:['10001','10001','10001','11111','10001','10001','10001'],I:['111','010','010','010','010','010','111'],M:['10001','11011','10101','10101','10001','10001','10001'],L:['10000','10000','10000','10000','10000','10000','11111'],N:['10001','10001','11001','10101','10011','10001','10001'],P:['11110','10001','10001','11110','10000','10000','10000'],O:['01110','10001','10001','10001','10001','10001','01110'],R:['11110','10001','10001','11110','10100','10010','10001'],S:['01111','10000','10000','01110','00001','00001','11110'],T:['11111','00100','00100','00100','00100','00100','00100'],V:['10001','10001','10001','10001','10001','01010','00100']};
 function ledSvg(txt){const P=6,R=2.7;let x=0,c='';
  for(const ch of txt){const g=F[ch]||F[' '];for(let cx=0;cx<g[0].length;cx++)for(let r=0;r<7;r++){if(g[r][cx]!=='1')continue;c+=`<circle cx="${(x+cx)*P+P/2}" cy="${r*P+P/2}" r="${R}"/>`}x+=g[0].length+1}
  return`<svg viewBox="0 0 ${(x-1)*P} ${7*P}" fill="currentColor" aria-hidden="true">${c}</svg>`}
 document.querySelectorAll('[data-led]').forEach(e=>e.innerHTML=ledSvg(e.dataset.led));
 let ledLast='';
+let clk12=false;try{clk12=localStorage.getItem('lds-12h')==='1'}catch(e){}
+const h12=m=>{const h=Math.floor(m/60)%24,mm=String(Math.floor(m)%60).padStart(2,'0');return((h%12)||12)+':'+mm+(h<12?' AM':' PM')};
+$('clock').addEventListener('click',()=>{clk12=!clk12;try{localStorage.setItem('lds-12h',clk12?'1':'0')}catch(e){}ledLast='';drawLed(clk12?h12(Math.floor(curT())):hm(Math.floor(curT())))});
 function drawLed(txt){if(txt===ledLast)return;ledLast=txt;$('clocktxt').textContent=txt;$('clock').querySelector('svg').outerHTML=ledSvg(txt)}
 
 /* ---------- horário oficial da CP (public/horario.json, gerado todos os dias) ---------- */
@@ -637,7 +640,7 @@ async function loadLive(){
 
 window.LDS={depsFor:(a,b)=>{const s0=sel,d0=dst;sel=a;dst=b;const t=curT();const r=(DATA()?liveDeps(t):simDeps(t)).sort((x,y)=>x.wait-y.wait);sel=s0;dst=d0;return r},hm,live:()=>!!LIVE};
 let last=0;
-function frame(){const t=curT();drawLed(hm(Math.floor(t)));drawTrains(t);
+function frame(){const t=curT();drawLed(clk12?h12(Math.floor(t)):hm(Math.floor(t)));drawTrains(t);
  const now=performance.now();if(now-last>(speed>1&&!LIVE?300:1000)){last=now;renderList();renderStatus(t);setSub()}
  requestAnimationFrame(frame)}
 /* ---------- URL: páginas de estação e links de partilha ---------- */
