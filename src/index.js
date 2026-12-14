@@ -2,7 +2,6 @@
 // - De 2 em 2 minutos (cron) vai buscar partidas e chegadas à Infraestruturas de Portugal (IP)
 //   para todas as estações da Linha de Sintra e guarda um "snapshot" em KV.
 // - Serve esse snapshot em /api/snapshot (rápido, em cache) e o site estático (pasta public/).
-// Created by odiogo
 
 const BASE = 'https://servicos.infraestruturasdeportugal.pt/negocios-e-servicos';
 
@@ -178,7 +177,7 @@ async function getJson(url) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), TIMEOUT);
   try {
-    const r = await fetch(url, { signal: ctrl.signal, headers: { accept: 'application/json', 'user-agent': 'linhadesintra.pt (contacto: odiogo.pt)' } });
+    const r = await fetch(url, { signal: ctrl.signal, headers: { accept: 'application/json', 'user-agent': 'linhadesintra.pt' } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return await r.json();
   } finally { clearTimeout(t); }
