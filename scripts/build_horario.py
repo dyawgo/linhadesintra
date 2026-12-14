@@ -138,6 +138,29 @@ def osm(pos):
     print('acessibilidade:', {k: p['acc'] for k, p in pos.items()})
     return True
 
+PRAIAS = {'sju':'sao juliao','mag':'magoito','aze':'azenhas do mar','mac':'praia das macas','peq':'praia pequena','gra':'praia grande','adr':'adraga','urs':'ursa'}
+def praias(cms, cml):
+    """Praias de Sintra: coordenadas (OpenStreetMap) e linhas da Carris Metropolitana a menos de 900 m."""
+    el = overpass('[out:json][timeout:90];nwr["natural"="beach"]["name"](38.76,-9.52,38.96,-9.38);out center tags;')
+    if not el: print('praias: OpenStreetMap indisponível'); return None
+    out = {}
+    for k, key in PRAIAS.items():
+        m = [e for e in el if key in norm(e['tags'].get('name', ''))]
+        if k == 'gra': m = [e for e in m if 'pequena' not in norm(e['tags'].get('name', ''))]
+        if not m: print('praia não encontrada:', key); continue
+        e = m[0]; c = e.get('center') or {'lat': e.get('lat'), 'lon': e.get('lon')}
+        la, lo = round(c['lat'], 6), round(c['lon'], 6)
+        near = sorted(((round(dist((la, lo), (s['lat'], s['lon']))), s) for s in cms if s.get('lat')), key=lambda x: x[0])
+        near = [(d, s) for d, s in near if d <= 900][:6]
+        lines = {}
+        for d, s in near:
+            for lid in s.get('line_ids', []):
+                l = cml.get(lid)
+                if l and lid not in lines: lines[lid] = [l.get('short_name') or lid, l.get('long_name', ''), d]
+        out[k] = {'name': e['tags'].get('name'), 'lat': la, 'lon': lo, 'lines': sorted(lines.values(), key=lambda x: x[2])}
+    print('praias:', {k: (v['name'], [l[0] for l in v['lines']]) for k, v in out.items()})
+    return out
+
 def estacoes(src, out):
     z = zipfile.ZipFile(src); stops = list(rows(z, 'stops.txt'))
     print('colunas stops.txt:', list(stops[0].keys()))
@@ -168,7 +191,13 @@ def estacoes(src, out):
                     if f in old.get(k, {}): p[f] = old[k][f]
             print('mantidos os dados anteriores do OpenStreetMap')
         except Exception as e: print('sem dados anteriores:', e)
-    with open(out, 'w') as f: json.dump({'gen': dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), 'st': pos}, f, ensure_ascii=False, separators=(',', ':'))
+    pr = praias(cms, cml) if cms else None
+    if pr is None:
+        try: pr = json.load(open(out)).get('praias')
+        except Exception: pr = None
+    data = {'gen': dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), 'st': pos}
+    if pr: data['praias'] = pr
+    with open(out, 'w') as f: json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
     print('estações com autocarros:', {k: len(p['bus']['lines']) for k, p in pos.items()})
 
 if __name__ == '__main__':
