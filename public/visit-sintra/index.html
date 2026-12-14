@@ -45,6 +45,7 @@ h2{font:800 22px/1.2 Inter,sans-serif;margin:34px 0 12px;letter-spacing:-.01em}
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}.steps li{position:relative;padding:0 0 18px 44px;counter-increment:s}.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:800 15px/30px Inter,sans-serif;text-align:center}
 .steps b{display:block;font-size:17px}.steps span{color:var(--mute2)}
 .there{display:grid;gap:10px}.there div{border:1px solid var(--hair);border-radius:12px;padding:14px}.there b{display:block;font-size:17px}.tix a{display:block;margin-top:10px;padding:12px 0 0;border-top:1px solid var(--hair);font-weight:700;text-decoration:none}.tix a i{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}.there span{color:var(--mute2);font-size:15px}
+.bus{list-style:none;margin:10px 0 0;padding:0}.bus li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--hair);font-size:15px}.bus li:first-child{border-top:0}.bus .m{font-weight:700}.bus .note{margin:0}
 .faq details{border-top:1px solid var(--hair);padding:12px 0}.faq summary{font-weight:700;cursor:pointer;list-style:none}.faq summary::after{content:"+";float:right;color:var(--mute)}.faq details[open] summary::after{content:"–"}.faq p{margin:8px 0 0;color:var(--mute2)}
 .support{margin:36px 0 0;padding:18px;border-radius:14px;background:var(--soft)}.support p{margin:0 0 12px}.support button{border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:700 16px "Source Sans 3",sans-serif;padding:14px 18px;cursor:pointer;width:100%}
 .kofiw{border-radius:14px;overflow:hidden;background:#fff;margin-top:12px}.kofiw iframe{display:block;width:100%;height:640px;border:0}
@@ -85,6 +86,12 @@ h2{font:800 22px/1.2 Inter,sans-serif;margin:34px 0 12px;letter-spacing:-.01em}
       <a href="https://bilheteira.parquesdesintra.pt/home/en" target="_blank" rel="noopener">Pena, Moorish Castle, National Palace, Monserrate, Queluz <i>Parques de Sintra ↗</i></a>
       <a href="https://regaleira.byblueticket.pt" target="_blank" rel="noopener">Quinta da Regaleira <i>official ticket office ↗</i></a></div>
     <div><b>On the way: Queluz</b><span>Queluz National Palace is about 1 km from Queluz-Belas station, on the same line.</span></div>
+  </div>
+
+  <h2>Buses from Sintra station</h2>
+  <div class="there">
+    <div><b>434 · Pena Palace and Moorish Castle</b><span>A one-way loop from outside the station up to the Moorish Castle and Pena Palace, back through the historic centre. Run by Scotturb, which doesn't publish live times.</span></div>
+    <div><b>1253 · Cabo da Roca</b><span>Carris Metropolitana circular line to Cabo da Roca, the westernmost point of mainland Europe. Live from the stop outside the station:</span><ul class="bus" id="bus"><li class="note">Loading…</li></ul></div>
   </div>
 
   <h2>Questions</h2>
@@ -132,6 +139,10 @@ function tick(){const t=now(),s=hm(Math.floor(t));if(s!==last){last=s;$('led').o
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-dir]');if(!b)return;dir=b.dataset.dir;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('from').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;from=b.dataset.f;render()});
 $('tip').addEventListener('click',()=>{const w=$('kofiw'),f=$('kofiF');if(!f.src)f.src=f.dataset.src;w.hidden=!w.hidden});
+async function bus(){try{const a=await (await fetch('https://api.carrismetropolitana.pt/v2/arrivals/by_stop/171923')).json();const n=Date.now()/1000;
+ const L=a.filter(x=>String(x.line_id).replace(/^\[.*?\]/,'')==='1253').map(x=>({t:x.estimated_arrival_unix||x.scheduled_arrival_unix,rt:!!x.estimated_arrival_unix,h:x.headsign||'Cabo da Roca'})).filter(x=>x.t&&x.t>n-30).sort((p,q)=>p.t-q.t).slice(0,3);
+ $('bus').innerHTML=L.length?L.map(x=>{const m=Math.max(0,Math.round((x.t-n)/60)),d=new Date(x.t*1000);return`<li><span>${hm(d.getHours()*60+d.getMinutes())} · ${x.h.replace(/[<>&]/g,'')}</span><span class="m">${m<1?'now':m+' min'}${x.rt?'':' *'}</span></li>`}).join('')+(L.some(x=>!x.rt)?'<li class="note">* scheduled time</li>':''):'<li class="note">No buses in the next hours.</li>'}catch(e){$('bus').innerHTML='<li class="note">Live times unavailable right now.</li>'}}
+bus();setInterval(bus,30000);
 fetch('/horario.json').then(r=>r.json()).then(j=>{HOR=j;render()}).catch(()=>{$('deps').innerHTML='<p class="note">Could not load the timetable.</p>'});
 tick();
 </script>
