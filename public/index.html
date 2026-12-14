@@ -141,6 +141,9 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 @media(max-width:374px){.pickw .pickbtn{padding-right:28px}.clr{width:28px;height:28px;right:2px}.clr svg{width:14px;height:14px}.clock svg{height:24px}.statusbar .status li{font-size:11.5px;gap:4px}.route{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route .swap{width:34px;height:34px}.pickbtn{padding:8px 10px}.pickbtn .nm{font-size:16px}.hero .h{font-size:24px}.hero .m svg{height:42px}.stinfo .pi .pg{width:34px;height:34px}.stinfo .pi .pg.pk{height:40px}}
 .routesec{padding:16px max(4vw,16px) 0;max-width:760px}.routesec .nearrow{margin:0 2px 12px}.nu{white-space:nowrap}.gm{display:inline-flex;align-items:center;gap:5px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 0}.gm svg{width:13px;height:13px;flex:none}.wrap .col{padding-top:16px}
 .locate[hidden]{display:none}
+.shdeps{border-top:1px solid var(--hair);padding-top:12px}.shdeps h3{margin:8px 0 2px;font-size:13px;font-weight:600;color:var(--mute)}.shdeps .dep{padding:10px 2px}.shdeps .dep:first-of-type{border-top:0}.shdeps[hidden],.shbtns[hidden]{display:none}
+.kofiw{border-radius:14px;overflow:hidden;background:#fff;margin:4px 0 10px}.kofiw iframe{display:block;width:100%;height:640px;border:0;background:#fff}
+.kofialt{font-size:13.5px;color:var(--mute)}.kofialt a{color:var(--ink)}
 .fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;z-index:70;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .fab svg{width:26px;height:26px;transition:transform .2s}.fab[aria-expanded=true] svg{transform:rotate(45deg)}
 .fab[hidden]{display:none}
@@ -298,10 +301,10 @@ body{padding-bottom:96px}
   <button type="button" class="soon" disabled><span>Visiting?<small>Soon</small></span></button>
  </div>
  <div class="mv" id="mvEst" hidden><button type="button" class="back" data-v="mvMain">‹ Menu</button><h2>Estações</h2><ul class="est"><li><a href="/estacao/sintra" data-k="sin">Sintra<span aria-hidden="true">›</span></a></li><li><a href="/estacao/portela-de-sintra" data-k="pos">Portela de Sintra<span aria-hidden="true">›</span></a></li><li><a href="/estacao/algueirao-mem-martins" data-k="alg">Algueirão-Mem Martins<span aria-hidden="true">›</span></a></li><li><a href="/estacao/merces" data-k="mer">Mercês<span aria-hidden="true">›</span></a></li><li><a href="/estacao/rio-de-mouro" data-k="rio">Rio de Mouro<span aria-hidden="true">›</span></a></li><li><a href="/estacao/agualva-cacem" data-k="cac">Agualva-Cacém<span aria-hidden="true">›</span></a></li><li><a href="/estacao/mira-sintra-melecas" data-k="mel">Mira Sintra-Meleças<span aria-hidden="true">›</span></a></li><li><a href="/estacao/massama-barcarena" data-k="mas">Massamá-Barcarena<span aria-hidden="true">›</span></a></li><li><a href="/estacao/monte-abraao" data-k="mab">Monte Abraão<span aria-hidden="true">›</span></a></li><li><a href="/estacao/queluz-belas" data-k="que">Queluz-Belas<span aria-hidden="true">›</span></a></li><li><a href="/estacao/amadora" data-k="ama">Amadora<span aria-hidden="true">›</span></a></li><li><a href="/estacao/reboleira" data-k="reb">Reboleira<span aria-hidden="true">›</span></a></li><li><a href="/estacao/santa-cruz-damaia" data-k="dam">Santa Cruz-Damaia<span aria-hidden="true">›</span></a></li><li><a href="/estacao/benfica" data-k="ben">Benfica<span aria-hidden="true">›</span></a></li><li><a href="/estacao/campolide" data-k="cmp">Campolide<span aria-hidden="true">›</span></a></li><li><a href="/estacao/rossio" data-k="ros">Rossio<span aria-hidden="true">›</span></a></li><li><a href="/estacao/sete-rios" data-k="str">Sete Rios<span aria-hidden="true">›</span></a></li><li><a href="/estacao/entrecampos" data-k="ent">Entrecampos<span aria-hidden="true">›</span></a></li><li><a href="/estacao/roma-areeiro" data-k="roa">Roma-Areeiro<span aria-hidden="true">›</span></a></li><li><a href="/estacao/oriente" data-k="ori">Oriente<span aria-hidden="true">›</span></a></li></ul></div>
- <div class="mv" id="mvApo" hidden><button type="button" class="back" data-v="mvMain">‹ Menu</button><h2>Apoiar</h2><p>Este site é grátis e não tem anúncios. Se te dá jeito no dia a dia, um donativo ajuda a mantê-lo e a melhorá-lo.</p><a class="cta" href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">Fazer um donativo</a></div>
+ <div class="mv" id="mvApo" hidden><button type="button" class="back" data-v="mvMain">‹ Menu</button><h2>Apoiar</h2><p>Este site é grátis e não tem anúncios. Se te dá jeito no dia a dia, um donativo ajuda a mantê-lo e a melhorá-lo.</p><div class="kofiw"><iframe id="kofiF" title="Fazer um donativo pelo Ko-fi" data-src="https://ko-fi.com/linhadesintra/?hidefeed=true&amp;widget=true&amp;embed=true" loading="lazy"></iframe></div><p class="kofialt">Não abre? <a href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">Doar no site do Ko-fi</a></p></div>
  <div class="mv" id="mvSob" hidden><button type="button" class="back" data-v="mvMain">‹ Menu</button><h2>Sobre</h2><p>O Linha de Sintra mostra os próximos comboios em cada estação da linha, de Sintra ao Rossio e ao Oriente, e de Meleças ao Rossio.</p><p>Os horários vêm do horário oficial da CP e são atualizados todos os dias. Ainda não mostramos atrasos nem supressões.</p><p>Estacionamento, acessibilidade e elevadores: OpenStreetMap. Autocarros ao vivo: Carris Metropolitana.</p><p class="by">Feito por <a href="https://odiogo.pt" target="_blank" rel="noopener">odiogo</a>.</p></div>
 </div></div>
-<div class="sheet" id="sheet" hidden><div class="sheetbg" id="sheetBg"></div><div class="sheetc" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab" aria-hidden="true"></div><div class="shhd"><h2 id="shT"></h2><button class="x" id="shX" type="button" aria-label="Fechar">✕</button></div><div class="shi" id="shI" role="group" aria-label="Na estação"></div><div class="stpanel shd" id="shD" hidden></div><div class="shbtns" id="shB"></div></div></div>
+<div class="sheet" id="sheet" hidden><div class="sheetbg" id="sheetBg"></div><div class="sheetc" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab" aria-hidden="true"></div><div class="shhd"><h2 id="shT"></h2><button class="x" id="shX" type="button" aria-label="Fechar">✕</button></div><div class="shi" id="shI" role="group" aria-label="Na estação"></div><div class="stpanel shd" id="shD" hidden></div><div class="shdeps" id="shDeps" hidden></div><div class="shbtns" id="shB"></div></div></div>
 <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pkT" hidden>
   <div class="phd"><h2 id="pkT">De onde partes?</h2><button class="x" id="pkX" type="button" aria-label="Fechar">✕</button></div>
   <div class="pbody"><div id="pkTop"></div><ul class="plist" id="pkL"></ul></div>
@@ -510,12 +513,13 @@ $('sel').addEventListener('change',e=>{panelOpen=false;pick(e.target.value)});
 $('dst').addEventListener('change',e=>pickDst(e.target.value));
 $('swap').addEventListener('click',()=>{panelOpen=false;if(!dst)return;const a=sel,b=dst;dst=a;$('dst').value=a;try{localStorage.setItem('lds-dst',a)}catch(e){}pick(b)});
 let shK='';
-$('stn').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(!g||mapMoved)return;openSheet(g.dataset.k)});
+$('stn').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(!g||mapMoved)return;openSheet(g.dataset.k,false)});
 let shI='';
 const ICO_DE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>';
 const ICO_PARA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg>';
 const ICO_X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-function openSheet(k){shK=k;shI='';if(infoKey){infoKey='';renderPanel()}renderSheet();$('sheet').hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{const f=$('shB').querySelector('button');if(f)f.focus({preventScroll:true})},30)}
+let shInfo=false;
+function openSheet(k,info){shK=k;shI='';shInfo=!!info;if(infoKey){infoKey='';renderPanel()}renderSheet();$('sheet').hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{const f=$('shB').querySelector('button');if(f)f.focus({preventScroll:true})},30)}
 function renderSheet(){const k=shK;if(!k)return;
  const dots=L.filter(l=>l.st.includes(k)).map(l=>`<span class="code" style="background:${l.color}" title="${esc(l.name||'')}"></span>`).join('');
  $('shT').innerHTML=`${esc(ST[k][0])}<span class="shl">${dots}</span>`;
@@ -527,9 +531,22 @@ function renderSheet(){const k=shK;if(!k)return;
   if(x.i==='bus'&&EST[k].bus&&EST[k].bus.lines.length)loadArr(k);}else{dd.hidden=true;dd.innerHTML='';clearTimeout(arrTimer);arrFor=''}
  const isDe=k===sel,isPara=k===dst;
  $('shB').innerHTML=`<button type="button" class="act${isDe?' on':''}" data-a="${isDe?'unde':'de'}">${isDe?ICO_X:ICO_DE}<span><small>${isDe?'Partida escolhida':'Partida'}</small>${isDe?'Tirar':'Partir daqui'}</span></button>`
-  +`<button type="button" class="act${isPara?' on':''}" data-a="${isPara?'unpara':'para'}"${isDe?' disabled':''}>${isPara?ICO_X:ICO_PARA}<span><small>${isPara?'Destino escolhido':'Destino'}</small>${isPara?'Tirar':'Ir para aqui'}</span></button>`}
+  +`<button type="button" class="act${isPara?' on':''}" data-a="${isPara?'unpara':'para'}"${isDe?' disabled':''}>${isPara?ICO_X:ICO_PARA}<span><small>${isPara?'Destino escolhido':'Destino'}</small>${isPara?'Tirar':'Ir para aqui'}</span></button>`;
+ $('shB').hidden=shInfo;const sd=$('shDeps');sd.hidden=!shInfo;if(shInfo)sd.innerHTML=stationDeps(k,curT())}
+const RANK={sin:0,pos:1,alg:2,mer:3,rio:4,mel:4,cac:5,mas:6,mab:7,que:8,ama:9,reb:10,dam:11,ben:12,cmp:13,ros:14,str:13,ent:14,roa:15,ori:16};
+function stationDeps(k,t){if(!HOR)return'';const d0=new Date(),y=new Date(d0),tm=new Date(d0);y.setDate(y.getDate()-1);tm.setDate(tm.getDate()+1);
+ const out={L:[],S:[]};
+ for(const[iso,off]of[[isoD(y),-1440],[isoD(d0),0],[isoD(tm),1440]])for(const i of(HOR.days[iso]||[])){const[n,c,dn,seq]=HOR.trips[i];const j=seq.findIndex(x=>x[0]===k);if(j<0||j===seq.length-1)continue;
+  const m=seq[j][1]+off;if(m<t-0.5||m>t+360)continue;const nx=seq[j+1][0],dir=RANK[nx]>RANK[k]?'L':'S',last=seq[seq.length-1][0];
+  out[dir].push({m,c,dest:ST[last]?sn(last):dn})}
+ const blk=(title,a)=>{a.sort((x,y)=>x.m-y.m);if(!a.length)return'';return`<h3>${title}</h3>`+a.slice(0,3).map(r=>{const w=r.m-t,mm=Math.max(1,Math.ceil(w-1/60)),tc=w>20?' t-g':w>8?' t-a':' t-r';
+  return`<div class="dep"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.dest)}</span><span class="s${tc}" aria-label="${mm} min">${mm<100?ledSvg(w<=0?'0':mm+"'"):''}</span></div>`}).join('')};
+ const h=blk('Para Lisboa',out.L)+blk(out.S.slice().sort((x,y)=>x.m-y.m).slice(0,3).some(r=>r.dest==='Meleças')?'Para Sintra e Meleças':'Para Sintra',out.S);
+ return h||'<p class="muted">Sem comboios nas próximas horas.</p>'}
 $('shI').addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(!b)return;shI=shI===b.dataset.si?'':b.dataset.si;renderSheet()});
+setInterval(()=>{if(!$('sheet').hidden&&shInfo&&!shI)$('shDeps').innerHTML=stationDeps(shK,curT())},20000);
 function closeSheet(){$('sheet').hidden=true;document.documentElement.style.overflow='';shI='';clearTimeout(arrTimer);arrFor='';const g=$('stn').querySelector(`[data-k="${shK}"]`);if(g)g.focus({preventScroll:true})}
+$('shB').hidden=false;
 $('shB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,k=shK;closeSheet();
  if(a==='de'){pick(k)}else if(a==='para'){pickDst(k)}else if(a==='unde'){pick('')}else if(a==='unpara'){pickDst('')}});
 $('shX').addEventListener('click',closeSheet);$('sheetBg').addEventListener('click',closeSheet);
@@ -557,11 +574,12 @@ $('stinfo').addEventListener('click',e=>{const sb=e.target.closest('[data-s]');i
  let i=Math.floor(Math.random()*F.length);const el=$('don'),set=()=>{$('donT').textContent=F[i][0];$('donL').textContent=F[i][1]};set();
 })();
 /* ---------- menu + ---------- */
-function showV(id){document.querySelectorAll('#menu .mv').forEach(v=>v.hidden=v.id!==id);$('menu').querySelector('.mc').scrollTop=0;const f=$(id).querySelector('button,a');if(f)f.focus({preventScroll:true})}
+function showV(id){if(id==='mvApo'){const f=$('kofiF');if(!f.src)f.src=f.dataset.src}document.querySelectorAll('#menu .mv').forEach(v=>v.hidden=v.id!==id);$('menu').querySelector('.mc').scrollTop=0;const f=$(id).querySelector('button,a');if(f)f.focus({preventScroll:true})}
 function openMenu(){$('menu').hidden=false;$('fab').setAttribute('aria-expanded','true');$('fab').setAttribute('aria-label','Fechar menu');document.documentElement.style.overflow='hidden';showV('mvMain')}
 function closeMenu(){$('menu').hidden=true;$('fab').setAttribute('aria-expanded','false');$('fab').setAttribute('aria-label','Menu');document.documentElement.style.overflow=''}
-$('fab').addEventListener('click',()=>$('menu').hidden?openMenu():closeMenu());$('menuBg').addEventListener('click',closeMenu);
-$('menu').addEventListener('click',e=>{const v=e.target.closest('[data-v]');if(v){showV(v.dataset.v);return}const a=e.target.closest('.est a[data-k]');if(a){e.preventDefault();closeMenu();openSheet(a.dataset.k)}});
+$('fab').addEventListener('click',()=>$('menu').hidden?openMenu():closeMenu());
+$('donL').addEventListener('click',e=>{e.preventDefault();openMenu();showV('mvApo')});$('menuBg').addEventListener('click',closeMenu);
+$('menu').addEventListener('click',e=>{const v=e.target.closest('[data-v]');if(v){showV(v.dataset.v);return}const a=e.target.closest('.est a[data-k]');if(a){e.preventDefault();closeMenu();openSheet(a.dataset.k,true)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden)closeMenu()});
 new MutationObserver(()=>{const h=!$('sheet').hidden||!$('picker').hidden;if($('fab').hidden!==h)$('fab').hidden=h}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
 /* ---------- pictogramas ---------- */
