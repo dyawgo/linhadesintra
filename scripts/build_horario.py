@@ -144,7 +144,7 @@ def praias(cms, cml):
     import time
     el = None
     for i in range(3):
-        el = overpass('[out:json][timeout:90];nwr["natural"="beach"]["name"](38.76,-9.52,38.96,-9.38);out center tags;')
+        el = overpass('[out:json][timeout:90];(nwr["natural"="beach"]["name"](38.76,-9.52,38.96,-9.38);nwr["place"]["name"="Azenhas do Mar"](38.76,-9.52,38.96,-9.38););out center tags;')
         if el: break
         time.sleep(40)
     if not el: print('praias: OpenStreetMap indisponível'); return None

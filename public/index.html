@@ -280,18 +280,23 @@ body{padding-bottom:96px}
  body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}.statusbar{order:2}.routesec{order:3}.mapsec{order:4}.stinfo{order:5}.stpanel{order:6}main.wrap{order:7}#imnotfrom{order:8}.kofi{order:9}
  .wrap>.col:last-child{order:-1;border-top:0}.wrap>.col:first-child{border-top:1px solid var(--hair)}}
 /* desktop: mapa a toda a largura, partidas à esquerda, estação à direita */
-.dephd,.deskpick{display:none}
+.dephd,.deskpick,.deloc{display:none}
 @media(min-width:1024px){
  body{display:grid;grid-template-columns:minmax(24px,1fr) minmax(0,800px) minmax(0,460px) minmax(24px,1fr);align-content:start}
  body>.top,body>.beta{grid-column:1/-1}
  body>.top{grid-row:1;padding-left:max(24px,calc((100vw - 1260px)/2));padding-right:max(24px,calc((100vw - 1260px)/2))}
  body>.beta{grid-row:2}
- .word{flex-direction:row;align-items:center;gap:22px}.ledw svg{height:30px}
+ .word{flex-direction:row;align-items:center;gap:14px}.ledw svg{height:18px}
+ body>.top{padding-top:12px;padding-bottom:12px}.logo{width:38px}.brand{gap:12px}.clock svg{height:28px}
  body>.statusbar{grid-column:2/4;grid-row:3;max-width:none;padding:14px 0}
- body>.routesec{grid-column:2/4;grid-row:4;max-width:none;padding:24px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}
- body>.routesec .route{order:1;flex:0 1 720px;min-width:0}
- body>.routesec .nearrow{order:2;margin:0}
- body>.routesec .routeact{order:3;flex-basis:100%}
+ body>.routesec{grid-column:2/4;grid-row:4;max-width:none;padding:26px 0 6px;display:flex;flex-direction:column;align-items:center;gap:10px}
+ body>.routesec .route{width:100%;max-width:760px}
+ body>.routesec .nearrow{display:none}
+ body>.routesec .routeact{text-align:center}
+ .deloc{display:flex;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--mute);align-items:center;justify-content:center;cursor:pointer}.deloc:hover{color:var(--ink);background:var(--bg)}.deloc svg{width:20px;height:20px}.deloc.busy svg{animation:blink 1s steps(1) infinite}
+ .pickw:has(.clr:not([hidden])) .deloc{display:none}
+ body>.mapsec .mapscroll svg{margin:0 auto}
+ body>.mapsec .maphead{justify-content:center;position:relative}body>.mapsec .maphead .zoom{position:absolute;right:0}
  body>.routesec .routeact:has([hidden]){display:none}
  body>.mapsec{grid-column:2/4;grid-row:5;padding:22px 0 24px}
  body>.mapsec .mapscroll{max-width:none}
@@ -320,7 +325,7 @@ body{padding-bottom:96px}
 <section class="routesec" aria-label="Percurso">
     <div class="nearrow"><button id="locate" class="locate" type="button"><svg class="walk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.4" cy="3.6" r="2.2" fill="currentColor"/><path d="M12.6 7.4L11 13.6M11 13.6L8.6 21M11 13.6l3.2 3.2 1.4 4.2M12.4 8.2L9 11.4M12.6 8.6l3.4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Estações mais próximas</button><span id="near" class="near" aria-live="polite"></span></div>
     <div class="route">
-      <div class="pickw"><button class="pickbtn" id="deBtn" type="button"><span class="lb">De</span><span class="nm" id="deNm">Escolher</span></button><button class="clr" id="deClr" type="button" aria-label="Tirar estação de partida" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+      <div class="pickw"><button class="pickbtn" id="deBtn" type="button"><span class="lb">De</span><span class="nm" id="deNm">Escolher</span></button><button class="deloc" id="deLoc" type="button" aria-label="Usar a minha localização"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="clr" id="deClr" type="button" aria-label="Tirar estação de partida" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
       <button id="swap" class="swap" type="button" aria-label="Trocar origem e destino">⇄</button>
       <div class="pickw"><button class="pickbtn" id="paraBtn" type="button"><span class="lb">Para</span><span class="nm" id="paraNm">Qualquer</span></button><button class="clr" id="paraClr" type="button" aria-label="Tirar destino" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     </div>
@@ -732,7 +737,7 @@ async function walkRoutes(lat,lon,fromPicker){const ref=NEAR,list=NEAR.slice();
    return fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${lon},${lat};${e.lon},${e.lat}?overview=false`,{signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null)}));
   let ok=false;res.forEach((j,i)=>{const d=j&&j.routes&&j.routes[0]&&j.routes[0].distance;if(d){list[i].m=Math.max(1,Math.round(d/72));list[i].est=false;ok=true}});
   if(!ok||NEAR!==ref)return;
-  NEAR=list.sort((a,b)=>a.m-b.m);if(fromPicker&&!$('picker').hidden)renderPicker();else renderNear()}catch(e){}}
+  NEAR=list.sort((a,b)=>a.m-b.m);if(LOCPICK){LOCPICK=false;$('deLoc').classList.remove('busy');pick(NEAR[0].k);return}if(fromPicker&&!$('picker').hidden)renderPicker();else renderNear()}catch(e){}}
 function renderNear(){const el=$('near');if(!NEAR){return}
  const ns=NEAR.slice(0,2).filter((n,i)=>i===0||n.m-NEAR[0].m<=6);
  $('locate').hidden=true;
@@ -800,6 +805,7 @@ function locate(auto,fromPicker){const say=t=>{$('near').textContent=t;if(fromPi
   e=>{if(auto)return;const ios=/iPhone|iPad/.test(navigator.userAgent);
    say(e.code===1?(ios?'Sem acesso à localização. No iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App. Depois recarrega a página.':'Sem acesso à localização. Autoriza-a nas definições do browser para este site.'):e.code===3?'A localização demorou demasiado. Tenta outra vez.':'Não foi possível obter a localização (o GPS ou o Wi-Fi podem estar desligados).')},{timeout:20000,maximumAge:120000})}
 $('locate').addEventListener('click',()=>locate(false));
+let LOCPICK=false;$('deLoc').addEventListener('click',e=>{e.stopPropagation();LOCPICK=true;$('deLoc').classList.add('busy');locate(false);setTimeout(()=>{LOCPICK=false;$('deLoc').classList.remove('busy')},15000)});
 try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted')locate(!sel)}).catch(()=>{})}catch(_){}
 
 function detailBody(k,x){const e=EST&&EST[k];
@@ -892,7 +898,7 @@ function renderList(){document.body.classList.toggle('nosel',!sel);
 }
 (()=>{const Q=['sin','cac','mas','ama','ben','ros','ori'];$('dpq').innerHTML=Q.map(k=>`<button type="button" data-k="${k}">${esc(ST[k][0])}</button>`).join('');
  $('dpq').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k)});
- $('dpNear').addEventListener('click',()=>{$('locate').click();$('locate').scrollIntoView({block:'center',behavior:'smooth'})});
+ $('dpNear').addEventListener('click',()=>$('deLoc').click());
  $('dpAll').addEventListener('click',()=>$('deBtn').click())})();
 function setSub(){
  if(!LIVE||!$('sub'))return;
