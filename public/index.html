@@ -218,7 +218,7 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .dep .d{font-size:16px;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:0 2px}.dep .d .code{margin-right:8px}
 .dep .d small{flex-basis:100%;margin:2px 0 0 19px;font-size:12.5px}
 .dep .s svg{display:block;height:14px;width:auto;margin-left:auto}
-.dep:first-of-type{border-top:0}
+.dep:first-of-type{border-top:0}.nowh{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}.nowhint{margin:12px 2px 0;font-size:13.5px;color:var(--mute)}
 .picker{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
 .picker[hidden]{display:none}
 .picker .phd{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 8px 20px;max-width:640px;width:100%;margin:0 auto}
@@ -697,7 +697,19 @@ function renderStatus(t){
  if(!LIVE){const h=L.map(l=>`<li><button class="lnbtn${selLine===l.code?' on':''}" data-c="${l.code}" aria-pressed="${selLine===l.code}"><span class="bar" style="background:${l.color}"></span><span>${l.name}</span></button></li>`).join('');if($('status').innerHTML!==h)$('status').innerHTML=h;renderLineInfo(t);return}
  $('status').innerHTML=liveStatus(t).map(({l,mx,sup})=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span>${sup?`<span class="st-late">${sup} ${sup>1?'supressões':'supressão'}</span>`:mx>=4?`<span class="st-late">Atrasos até ${mx} min</span>`:`<span class="st-ok">Circulação normal</span>`}</li>`).join('');
 }
+function lineNow(t){if(!HOR)return'<p class="empty">A carregar o horário…</p>';
+ const days=[[isoD(new Date()),0]],y=new Date();y.setDate(y.getDate()-1);days.push([isoD(y),-1440]);
+ const rows=[];
+ for(const k of['sin','ros','ori','mel']){let best=null;
+  for(const[iso,off]of days)for(const i of(HOR.days[iso]||[])){const[n,c,d,seq]=HOR.trips[i];if(seq[0][0]!==k||c==='RG')continue;const m=seq[0][1]+off;if(m<t-0.5)continue;if(!best||m<best.m){const last=seq[seq.length-1][0];best={m,c,dest:ST[last]?sn(last):d,from:sn(k)}}}
+  if(best)rows.push(best)}
+ rows.sort((a,b)=>a.m-b.m);
+ if(!rows.length)return'<p class="empty">Sem mais comboios hoje.</p>';
+ return`<h3 class="nowh">Agora na linha</h3>`+rows.map(r=>{const w=r.m-t,mm=Math.max(1,Math.ceil(w-1/60)),tc=w>20?' t-g':w>8?' t-a':' t-r';
+  return`<div class="dep"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.from)} → ${esc(r.dest)}</span><span class="s${tc}" aria-label="${mm} min">${mm<100?ledSvg(w<=0?'0':mm+"'"):''}</span></div>`}).join('')
+  +`<p class="nowhint">Escolhe a tua estação para veres as partidas daí.</p>`}
 function renderList(){
+ if(!sel){const h=lineNow(curT());if($('list').innerHTML!==h)$('list').innerHTML=h;return}
  const t=curT(),rows=(DATA()?liveDeps(t):simDeps(t)).sort((a,b)=>a.wait-b.wait);
  const NB=t<180?180:1620,lastBy={};if(SCHED||LIVE)rows.forEach(r=>{if(!r.sup&&r.sched<NB&&(!(r.dest in lastBy)||r.sched>lastBy[r.dest]))lastBy[r.dest]=r.sched});
  const isLast=r=>!r.sup&&r.sched<NB&&lastBy[r.dest]===r.sched;
