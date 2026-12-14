@@ -279,31 +279,41 @@ body{padding-bottom:96px}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.col+.col{border-top:1px solid var(--hair)}
  body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}.statusbar{order:2}.routesec{order:3}.mapsec{order:4}.stinfo{order:5}.stpanel{order:6}main.wrap{order:7}#imnotfrom{order:8}.kofi{order:9}
  .wrap>.col:last-child{order:-1;border-top:0}.wrap>.col:first-child{border-top:1px solid var(--hair)}}
-/* desktop: mapa a toda a largura, partidas + estação em duas colunas */
+/* desktop: mapa a toda a largura, partidas à esquerda, estação à direita */
+.dephd,.deskpick{display:none}
 @media(min-width:1024px){
- body{display:grid;grid-template-columns:minmax(24px,1fr) minmax(0,800px) minmax(0,460px) minmax(24px,1fr);column-gap:0;align-content:start}
+ body{display:grid;grid-template-columns:minmax(24px,1fr) minmax(0,800px) minmax(0,460px) minmax(24px,1fr);align-content:start}
  body>.top,body>.beta{grid-column:1/-1}
  body>.top{grid-row:1;padding-left:max(24px,calc((100vw - 1260px)/2));padding-right:max(24px,calc((100vw - 1260px)/2))}
  body>.beta{grid-row:2}
- body>.statusbar{grid-column:2/4;grid-row:3;max-width:none;padding-left:0;padding-right:0}
- body>.routesec{grid-column:2/4;grid-row:4;max-width:none;padding:22px 0 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 32px}
- body>.routesec .nearrow{grid-column:2;grid-row:1;margin:0}
- body>.routesec .route{grid-column:1;grid-row:1;max-width:760px}
- body>.routesec .routeact{grid-column:1/3}
- body>.mapsec{grid-column:2/4;grid-row:5}
+ .word{flex-direction:row;align-items:center;gap:22px}.ledw svg{height:30px}
+ body>.statusbar{grid-column:2/4;grid-row:3;max-width:none;padding:14px 0}
+ body>.routesec{grid-column:2/4;grid-row:4;max-width:none;padding:24px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}
+ body>.routesec .route{order:1;flex:0 1 720px;min-width:0}
+ body>.routesec .nearrow{order:2;margin:0}
+ body>.routesec .routeact{order:3;flex-basis:100%}
+ body>.routesec .routeact:has([hidden]){display:none}
+ body>.mapsec{grid-column:2/4;grid-row:5;padding:22px 0 24px}
  body>.mapsec .mapscroll{max-width:none}
  body>.mapsec .maphead,body>.mapsec .traininfo{padding-left:0;padding-right:0;max-width:none}
- body>main.wrap{grid-column:2/4;grid-row:6;max-width:none}
- body:has(#stinfo:not([hidden]))>main.wrap{grid-column:2}
- body>main.wrap .col{padding:24px 0 36px}
- body:has(#stinfo:not([hidden]))>main.wrap .col{padding-right:40px}
- body>.stinfo{grid-column:3;grid-row:6;align-self:start;max-width:none;padding:24px 0 0 32px;border-left:1px solid var(--hair);position:sticky;top:0}
- body>.stpanel{grid-column:3;grid-row:7;align-self:start;margin:0 0 24px 32px;max-width:none}
- body>.kofi{grid-column:2/4;grid-row:8;max-width:none;padding-left:0;padding-right:0}
+ body>main.wrap{grid-column:2;grid-row:6/9;align-self:start;max-width:none}
+ body>main.wrap .col{padding:28px 44px 40px 0}
+ body>.stinfo{grid-column:3;grid-row:6;align-self:start;max-width:none;margin-top:28px;padding:20px 22px;background:var(--soft);border-radius:16px}
+ body>.stinfo .stnm{font-size:14px;font-weight:700;color:var(--ink)}
+ body>.stpanel{grid-column:3;grid-row:7;align-self:start;margin:12px 0 24px;max-width:none;background:var(--bg);border:1px solid var(--hair)}
+ body>.deskpick{grid-column:3;grid-row:6;align-self:start;display:block;margin:28px 0 0;padding:22px 24px 24px;background:var(--soft);border-radius:16px}
+ body:not(.nosel)>.deskpick{display:none}
+ .deskpick h2{margin:0;color:var(--ink);font:800 22px/1.15 Inter,Helvetica,Arial,sans-serif;letter-spacing:-.01em}
+ .deskpick p{margin:8px 0 16px;color:var(--mute);font-size:15px;line-height:1.45}
+ .dpq{display:flex;flex-wrap:wrap;gap:8px}.dpq button,.dpa button{font:600 15px "Source Sans 3",sans-serif;border:1px solid var(--hair);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+ .dpq button:hover,.dpa button:hover{border-color:var(--ink)}
+ .dpa{display:flex;gap:16px;margin-top:16px}.dpa button{border:0;background:none;padding:4px 0;text-decoration:underline;text-underline-offset:3px;border-radius:0}
+ body>.kofi{grid-column:2/4;grid-row:9;max-width:none;padding-left:0;padding-right:0}
  body>#imnotfrom{grid-column:2/4}
- body:not(:has(#stinfo:not([hidden]))) .board{max-width:760px}
- .hero{padding:18px 22px 20px;border-radius:16px}.hero .h{font-size:34px}.hero .m svg{height:60px}
- .dep{padding:14px 4px}.dep .d{font-size:17px}
+ .hero{padding:20px 24px 22px;border-radius:16px}.hero .h{font-size:36px}.hero .m svg{height:62px}
+ .dep,.dephd{grid-template-columns:72px minmax(0,1fr) auto}.dephd{display:grid;gap:2px 12px;padding:18px 4px 8px;border-bottom:2px solid var(--ink);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+ .dep{padding:15px 4px}.dep .h{font-size:20px}.dep .d{font-size:18px}.dep .s svg{height:22px}
+ .nowh{font-size:14px}
 }
 </style>
 <section class="statusbar" aria-label="Estado da circulação"><h2>Estado da circulação</h2><ul class="status" id="status"></ul><p class="lineinfo" id="lineinfo" aria-live="polite"></p></section>
@@ -332,6 +342,7 @@ body{padding-bottom:96px}
     <div class="sharerow"><button id="share" class="locate" type="button" hidden>Partilhar</button></div>
   </section>
 </main>
+<aside class="deskpick" id="deskpick" aria-label="Escolher estação"><h2>Escolhe a tua estação</h2><p>Vê os próximos comboios, o que há na estação e onde está o teu comboio no mapa.</p><div class="dpq" id="dpq"></div><div class="dpa"><button type="button" id="dpNear">Estações mais próximas</button><button type="button" id="dpAll">Todas as estações</button></div></aside>
 <button class="fab" id="fab" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 <div class="menu" id="menu" hidden><div class="menubg" id="menuBg"></div><div class="mc" role="dialog" aria-modal="true" aria-label="Menu">
  <div class="mv" id="mvMain"><p class="lbl">LINHA DE SINTRA</p>
@@ -482,7 +493,7 @@ const LBL={pos:['Portela de','Sintra'],alg:['Algueirão-','Mem Martins'],rio:['R
 const SIDE={sin:0,pos:1,alg:0,mer:1,rio:0,cac:0,mel:1,mas:1,mab:0,que:1,ama:0,reb:1,dam:0,ben:1,cmp:0,ros:0,str:0,ent:1,roa:0,ori:1};
 const TRUNK=['sin','pos','alg','mer','rio','cac','mas','mab','que','ama','reb','dam','ben','cmp','ros'];
 const UP=['str','ent','roa','ori'],BELOW=['mel','cmp','ros'];
-const ZBASE=innerWidth<600?1.3:1;let G={};let Z=(()=>{try{const v=parseFloat(localStorage.getItem('lds-z'));if(v)return v}catch(e){}return innerWidth<600?1.3:1})(),mapMoved=false;
+const ZBASE=innerWidth<600?1.3:innerWidth>=1024?1.15:1;let G={};let Z=(()=>{try{const v=parseFloat(localStorage.getItem('lds-z'));if(v)return v}catch(e){}return ZBASE})(),mapMoved=false;
 function geo(){const CW=Math.min((dia.parentNode.clientWidth||900)/ZBASE,1240),pad=Math.max(16,Math.min(CW*0.04,50));
  const s=Math.max(54,Math.min(66,(CW-pad-60)/19)),X0=pad+30,YT=58;
  const P={};TRUNK.forEach((k,i)=>P[k]=[X0+i*s,YT]);
@@ -860,7 +871,7 @@ function lineNow(t){if(!HOR)return'<p class="empty">A carregar o horário…</p>
  return`<h3 class="nowh">Agora na linha</h3>`+rows.map(r=>{const w=r.m-t,mm=Math.max(1,Math.ceil(w-1/60)),tc=w>20?' t-g':w>8?' t-a':' t-r';
   return`<div class="dep"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.from)} → ${esc(r.dest)}</span><span class="s${tc}" aria-label="${mm} min">${mm<100?ledSvg(w<=0?'0':mm+"'"):''}</span></div>`}).join('')
   +`<p class="nowhint">Escolhe a tua estação para veres as partidas daí.</p>`}
-function renderList(){
+function renderList(){document.body.classList.toggle('nosel',!sel);
  if(!sel){HERO_N=null;const h=lineNow(curT());if($('list').innerHTML!==h)$('list').innerHTML=h;return}
  const t=curT(),rows=(DATA()?liveDeps(t):simDeps(t)).sort((a,b)=>a.wait-b.wait);
  const NB=t<180?180:1620,lastBy={};if(SCHED||LIVE)rows.forEach(r=>{if(!r.sup&&r.sched<NB&&(!(r.dest in lastBy)||r.sched>lastBy[r.dest]))lastBy[r.dest]=r.sched});
@@ -876,9 +887,13 @@ function renderList(){
  const row=(r,i)=>{const m=mn(r);return`<div class="dep${r.sup?' sup':''}" style="opacity:${OP[Math.min(i,OP.length-1)]}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>${sub(r)}</small>`:''}</span><span class="s${tone(r)}" aria-label="${m} min">${m<100?ledSvg(r.wait<=0?'0':m+"'"):''}</span></div>`};
   HERO_N=show.length&&DATA()?show[0].n:null;
  $('list').innerHTML=warn.map(r=>`<p class="lastwarn">Último comboio para ${esc(r.dest)} às ${hm(r.sched)}</p>`).join('')
-  +(show.length?hero(show[0])+show.slice(1).map(row).join('')+(rows.length>6?`<button class="more" id="more" aria-expanded="${showAll}" aria-label="${showAll?'Esconder':'Mostrar mais'} horários">${showAll?'▲':'▼'}</button>`:''):`<p class="empty">${!sel?'Escolhe a estação de onde partes.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`);
+  +(show.length?hero(show[0])+(show.length>1?'<div class="dephd" aria-hidden="true"><span>Hora</span><span>Destino</span><span>Faltam</span></div>':'')+show.slice(1).map(row).join('')+(rows.length>6?`<button class="more" id="more" aria-expanded="${showAll}" aria-label="${showAll?'Esconder':'Mostrar mais'} horários">${showAll?'▲':'▼'}</button>`:''):`<p class="empty">${!sel?'Escolhe a estação de onde partes.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`);
  const mb=$('more');if(mb)mb.onclick=()=>{showAll=!showAll;renderList()};
 }
+(()=>{const Q=['sin','cac','mas','ama','ben','ros','ori'];$('dpq').innerHTML=Q.map(k=>`<button type="button" data-k="${k}">${esc(ST[k][0])}</button>`).join('');
+ $('dpq').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k)});
+ $('dpNear').addEventListener('click',()=>{$('locate').click();$('locate').scrollIntoView({block:'center',behavior:'smooth'})});
+ $('dpAll').addEventListener('click',()=>$('deBtn').click())})();
 function setSub(){
  if(!LIVE||!$('sub'))return;
  const ago=Math.max(0,Math.round((Date.now()-LIVE.updated)/60000));
