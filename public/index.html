@@ -138,9 +138,30 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .st-cp{color:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.beta a{color:inherit}body:not(.live) .live-only{display:none}
 .dep.sup .h{text-decoration:line-through;color:var(--mute)}
 @media(max-width:600px){.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 12px;padding:14px 16px}.brand{grid-column:1;grid-row:1;gap:12px}.logo{width:44px}.ledw svg{height:16px}.word{gap:5px}.clock{grid-column:2;grid-row:1}.clock svg{height:32px}.nav{grid-column:1/3;grid-row:2;margin:0;gap:20px}.nav a{min-height:32px}.ledn svg{height:11px}}
-@media(max-width:374px){.clock svg{height:24px}.statusbar .status li{font-size:11.5px;gap:4px}.route{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route .swap{width:34px;height:34px}.pickbtn{padding:8px 10px}.pickbtn .nm{font-size:16px}.hero .h{font-size:24px}.hero .m svg{height:42px}.stinfo .pi .pg{width:34px;height:34px}.stinfo .pi .pg.pk{height:40px}}
+@media(max-width:374px){.pickw .pickbtn{padding-right:28px}.clr{width:28px;height:28px;right:2px}.clr svg{width:14px;height:14px}.clock svg{height:24px}.statusbar .status li{font-size:11.5px;gap:4px}.route{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route .swap{width:34px;height:34px}.pickbtn{padding:8px 10px}.pickbtn .nm{font-size:16px}.hero .h{font-size:24px}.hero .m svg{height:42px}.stinfo .pi .pg{width:34px;height:34px}.stinfo .pi .pg.pk{height:40px}}
 .routesec{padding:16px max(4vw,16px) 0;max-width:760px}.routesec .nearrow{margin:0 2px 12px}.nu{white-space:nowrap}.gm{display:inline-flex;align-items:center;gap:5px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 0}.gm svg{width:13px;height:13px;flex:none}.wrap .col{padding-top:16px}
-.locate[hidden]{display:none}.sharerow{display:flex;justify-content:flex-end;margin-top:14px}
+.locate[hidden]{display:none}
+.pickw{position:relative;min-width:0}.pickw .pickbtn{width:100%}
+.clr{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.clr svg{width:16px;height:16px}.clr[hidden]{display:none}.pickw .pickbtn{padding-right:40px}
+.routeact{display:flex;justify-content:flex-end;min-height:0}.routeact button{background:none;border:0;color:var(--mute);font:14px "Source Sans 3",sans-serif;text-decoration:underline;text-underline-offset:3px;padding:10px 2px 0;cursor:pointer}.routeact button[hidden]{display:none}
+.mapsec{position:relative}.mapscroll{touch-action:pan-x pan-y}
+.maphead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(4vw,16px) 4px;max-width:1240px}.maphead .maphint{padding:0;display:block}.zoom{display:flex;gap:6px;margin-left:auto}
+.zoom button{width:44px;height:36px;border-radius:10px;border:1px solid var(--hair);background:var(--bg);color:var(--ink);font:600 20px/1 Inter,sans-serif;cursor:pointer;padding:0}
+.zoom button:disabled{opacity:.35;cursor:default}
+.sheet{position:fixed;inset:0;z-index:60}.sheet[hidden]{display:none}
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .15s}
+.sheetc{position:absolute;left:0;right:0;bottom:0;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;animation:up .18s ease-out;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}@keyframes fade{from{opacity:0}}
+.shhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.shhd h2{margin:0;font-size:20px;font-weight:700}
+.sheetc .x{min-width:44px;min-height:44px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}
+.shbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shbtns button{min-height:56px;border-radius:12px;font:700 16px "Source Sans 3",sans-serif;cursor:pointer;border:1px solid var(--ink)}
+.shbtns .pri{background:var(--ink);color:var(--bg)}.shbtns .pri2{background:var(--soft);color:var(--ink);border-color:var(--soft)}.shbtns .sec{background:none;color:var(--ink)}
+.shbtns button:only-child{grid-column:1/-1}
+@media(max-width:374px){.pickw .pickbtn{padding-right:28px}.clr{width:28px;height:28px;right:2px}.clr svg{width:14px;height:14px}}
+.don{transition:opacity .4s}.don.out{opacity:0}
+.sharerow{display:flex;justify-content:flex-end;margin-top:14px}
 /* C3: pictogramas, De/Para, próximo em destaque, escolha de estação */
 .pg{display:block;flex:none;width:26px;height:26px}.pg .pl{fill:var(--ink)}.pg .gl{fill:var(--bg)}.pg .gs{fill:none;stroke:var(--bg)}.pg.pk{width:auto;height:30px}
 .walk{display:inline-block;width:15px;height:15px;vertical-align:-2px;flex:none}
@@ -218,16 +239,17 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 <section class="routesec" aria-label="Percurso">
     <div class="nearrow"><button id="locate" class="locate" type="button"><svg class="walk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.4" cy="3.6" r="2.2" fill="currentColor"/><path d="M12.6 7.4L11 13.6M11 13.6L8.6 21M11 13.6l3.2 3.2 1.4 4.2M12.4 8.2L9 11.4M12.6 8.6l3.4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Estações mais próximas</button><span id="near" class="near" aria-live="polite"></span></div>
     <div class="route">
-      <button class="pickbtn" id="deBtn" type="button"><span class="lb">De</span><span class="nm" id="deNm">Escolher</span></button>
+      <div class="pickw"><button class="pickbtn" id="deBtn" type="button"><span class="lb">De</span><span class="nm" id="deNm">Escolher</span></button><button class="clr" id="deClr" type="button" aria-label="Tirar estação de partida" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
       <button id="swap" class="swap" type="button" aria-label="Trocar origem e destino">⇄</button>
-      <button class="pickbtn" id="paraBtn" type="button"><span class="lb">Para</span><span class="nm" id="paraNm">Qualquer</span></button>
+      <div class="pickw"><button class="pickbtn" id="paraBtn" type="button"><span class="lb">Para</span><span class="nm" id="paraNm">Qualquer</span></button><button class="clr" id="paraClr" type="button" aria-label="Tirar destino" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     </div>
+    <div class="routeact"><button id="clrAll" type="button" hidden>Limpar percurso</button></div>
     <div class="selhide" aria-hidden="true"><select id="sel" tabindex="-1"></select><select id="dst" tabindex="-1"></select></div>
 
 </section>
 <section class="mapsec" aria-label="Mapa da linha">
   <div class="traininfo" id="traininfo" hidden></div>
-  <p class="maphint" id="maphint" aria-live="polite"></p>
+  <div class="maphead"><p class="maphint" id="maphint" aria-live="polite"></p><div class="zoom" role="group" aria-label="Zoom do mapa"><button id="zOut" type="button" aria-label="Diminuir mapa">−</button><button id="zIn" type="button" aria-label="Aumentar mapa">+</button></div></div>
   <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="trs"></g><g id="stn"></g></svg></div>
 </section>
 <div class="stinfo" id="stinfo" role="group" aria-label="Na estação" hidden></div>
@@ -239,11 +261,12 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
     <div class="sharerow"><button id="share" class="locate" type="button" hidden>Partilhar</button></div>
   </section>
 </main>
+<div class="sheet" id="sheet" hidden><div class="sheetbg" id="sheetBg"></div><div class="sheetc" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="shhd"><h2 id="shT"></h2><button class="x" id="shX" type="button" aria-label="Fechar">✕</button></div><div class="shbtns" id="shB"></div></div></div>
 <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pkT" hidden>
   <div class="phd"><h2 id="pkT">De onde partes?</h2><button class="x" id="pkX" type="button" aria-label="Fechar">✕</button></div>
   <div class="pbody"><div id="pkTop"></div><ul class="plist" id="pkL"></ul></div>
 </div>
-<footer class="kofi">Não perdeste o comboio? <a href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">Paga-me um café ☕</a>
+<footer class="kofi"><span id="don" class="don"><span id="donT">Não perdeste o comboio? Ajuda este projeto a continuar.</span> <a id="donL" href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">Fazer um donativo</a></span>
 <details class="about"><summary>Sobre este site</summary><p>A <strong>Linha de Sintra</strong> liga Sintra ao Rossio e ao Oriente, e Mira Sintra-Meleças ao Rossio. Aqui vês os próximos comboios e os horários de cada estação, com o horário oficial da CP atualizado todos os dias, o mapa da linha e as ligações ao metro e aos autocarros.<br>Estações: <a href="/estacao/sintra">Sintra</a>, <a href="/estacao/portela-de-sintra">Portela de Sintra</a>, <a href="/estacao/algueirao-mem-martins">Algueirão-Mem Martins</a>, <a href="/estacao/merces">Mercês</a>, <a href="/estacao/rio-de-mouro">Rio de Mouro</a>, <a href="/estacao/mira-sintra-melecas">Mira Sintra-Meleças</a>, <a href="/estacao/agualva-cacem">Agualva-Cacém</a>, <a href="/estacao/massama-barcarena">Massamá-Barcarena</a>, <a href="/estacao/monte-abraao">Monte Abraão</a>, <a href="/estacao/queluz-belas">Queluz-Belas</a>, <a href="/estacao/amadora">Amadora</a>, <a href="/estacao/reboleira">Reboleira</a>, <a href="/estacao/santa-cruz-damaia">Santa Cruz-Damaia</a>, <a href="/estacao/benfica">Benfica</a>, <a href="/estacao/campolide">Campolide</a>, <a href="/estacao/rossio">Rossio</a>, <a href="/estacao/sete-rios">Sete Rios</a>, <a href="/estacao/entrecampos">Entrecampos</a>, <a href="/estacao/roma-areeiro">Roma-Areeiro</a>, <a href="/estacao/oriente">Oriente</a>.<br>Projeto independente, sem ligação à CP nem à Infraestruturas de Portugal.</p></details></footer>
 <section id="imnotfrom" class="soon" lang="en"><h2>Visiting Sintra?</h2><p>Coming soon.</p></section>
 <style>.soon{padding:clamp(56px,10vw,120px) max(4vw,16px);max-width:1240px}.soon h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:800;color:var(--ink)}.soon p{margin:12px 0 0;color:var(--mute);font-size:16px}</style>
@@ -375,8 +398,8 @@ const LBL={pos:['Portela de','Sintra'],alg:['Algueirão-','Mem Martins'],rio:['R
 const SIDE={sin:0,pos:1,alg:0,mer:1,rio:0,cac:0,mel:1,mas:1,mab:0,que:1,ama:0,reb:1,dam:0,ben:1,cmp:0,ros:0,str:0,ent:1,roa:0,ori:1};
 const TRUNK=['sin','pos','alg','mer','rio','cac','mas','mab','que','ama','reb','dam','ben','cmp','ros'];
 const UP=['str','ent','roa','ori'],BELOW=['mel','cmp','ros'];
-let G={};
-function geo(){const CW=Math.min(dia.parentNode.clientWidth||900,1240),pad=Math.max(16,Math.min(CW*0.04,50));
+let G={};let Z=(()=>{try{const v=parseFloat(localStorage.getItem('lds-z'));if(v)return v}catch(e){}return innerWidth<600?1.3:1})(),mapMoved=false;
+function geo(){const CW=Math.min((dia.parentNode.clientWidth||900)/Math.max(1,Z),1240),pad=Math.max(16,Math.min(CW*0.04,50));
  const s=Math.max(54,Math.min(66,(CW-pad-60)/19)),X0=pad+30,YT=58;
  const P={};TRUNK.forEach((k,i)=>P[k]=[X0+i*s,YT]);
  UP.forEach((k,i)=>P[k]=[P.ros[0]+(i+1)*s,YT]);
@@ -390,7 +413,7 @@ function routeInfo(){const route=(sel&&dst)?L.filter(l=>l.st.includes(sel)&&l.st
  route.forEach(l=>{const a=l.st.indexOf(sel),b=l.st.indexOf(dst);l.st.slice(Math.min(a,b),Math.max(a,b)+1).forEach(k=>seg.add(k))});return{route,seg}}
 const lineOp=(l,ri)=>selLine?(selLine===l.code?1:.15):ri.route.length?(ri.route.includes(l)?1:.15):1;
 function drawBase(){geo();const{W,h,P}=G;const RI=routeInfo();
- dia.setAttribute('viewBox',`0 0 ${W} ${h}`);dia.style.height=h+'px';dia.style.width=W+'px';
+ dia.setAttribute('viewBox',`0 0 ${W} ${h}`);dia.style.height=h*Z+'px';dia.style.width=W*Z+'px';
  let s='';
  const path=(l,a,b)=>{const o=LANE[l.code];let pts=[];for(let i=a;i<b;i++){const q=pairPts(l.st[i],l.st[i+1]);pts=pts.concat(i>a?q.slice(1):q)}return`M${pts.map(p=>p[0]+' '+(p[1]+o)).join('L')}`};
  for(const l of L){const onRoute=!selLine&&RI.route.includes(l),op=lineOp(l,RI);
@@ -436,20 +459,50 @@ const optsHtml=Object.entries(ST).sort((a,b)=>a[1][0].localeCompare(b[1][0],'pt'
 $('sel').innerHTML='<option value="">Escolhe a estação</option>'+optsHtml;
 $('dst').innerHTML='<option value="">Qualquer destino</option>'+optsHtml;
 $('dst').value=dst;
-function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>m.clientWidth)m.scrollLeft=Math.max(0,p[0]*(m.scrollWidth/G.W)-m.clientWidth/2)}
-function pick(k){if(k!==sel){infoKey='';infoSt='de'}sel=k;$('sel').value=k;if(dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}showAll=false;drawBase();centerSel();renderList();renderPanel();updRoute();if(typeof syncURL==='function')syncURL()}
+function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>m.clientWidth)m.scrollLeft=Math.max(0,p[0]*Z-m.clientWidth/2)}
+function pick(k){if(k!==sel){infoKey='';infoSt='de'}sel=k;$('sel').value=k;if(k&&dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}showAll=false;drawBase();centerSel();renderList();renderPanel();updRoute();if(typeof syncURL==='function')syncURL()}
 function pickDst(k){if(k!==dst){infoSt='de';infoKey=''}dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}drawBase();drawTrains(curT());renderList();updRoute();renderPanel();if(typeof syncURL==='function')syncURL()}
 const SHORT={mas:'Massamá',cac:'Cacém',alg:'Algueirão',mel:'Meleças',dam:'Damaia',que:'Queluz',pos:'Portela',mab:'Monte Abraão'},sn=k=>SHORT[k]||ST[k][0];
-function updRoute(){const mh=$('maphint');if(mh)mh.textContent=!sel?'Toca na estação de partida':!dst?'Toca no destino, se quiseres':'';$('deNm').textContent=sel?sn(sel):'Escolher';$('deBtn').classList.toggle('empty',!sel);
+function updRoute(){const mh=$('maphint');if(mh)mh.textContent=sel&&dst?'':'Toca numa estação para a escolher';$('deClr').hidden=!sel;$('paraClr').hidden=!dst;$('clrAll').hidden=!(sel&&dst);$('deNm').textContent=sel?sn(sel):'Escolher';$('deBtn').classList.toggle('empty',!sel);
  $('paraNm').textContent=dst?sn(dst):'Qualquer';$('paraBtn').classList.toggle('empty',!dst);$('swap').disabled=!sel||!dst;
  $('deBtn').setAttribute('aria-label','De: '+(sel?ST[sel][0]:'escolher estação'));$('paraBtn').setAttribute('aria-label','Para: '+(dst?ST[dst][0]:'qualquer destino'));renderNear();renderInfo()}
 $('sel').addEventListener('change',e=>{panelOpen=false;pick(e.target.value)});
 $('dst').addEventListener('change',e=>pickDst(e.target.value));
 $('swap').addEventListener('click',()=>{panelOpen=false;if(!dst)return;const a=sel,b=dst;dst=a;$('dst').value=a;try{localStorage.setItem('lds-dst',a)}catch(e){}pick(b)});
-$('stn').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(!g)return;const k=g.dataset.k;
- if(!sel){pick(k)}else if(k===sel){dst='';$('dst').value='';pick('')}else if(!dst){pickDst(k)}else if(k===dst){pickDst('')}else{dst='';$('dst').value='';pick(k)}});
+let shK='';
+$('stn').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(!g||mapMoved)return;openSheet(g.dataset.k)});
+function openSheet(k){shK=k;$('shT').textContent=ST[k][0];
+ const b=[];
+ b.push(k===sel?['unde','Tirar partida','sec']:['de','Partir daqui','pri']);
+ b.push(k===dst?['unpara','Tirar destino','sec']:['para','Ir para aqui',k===sel?'off':'pri2']);
+ $('shB').innerHTML=b.filter(x=>x[2]!=='off').map(([a,t,c])=>`<button type="button" class="${c}" data-a="${a}">${t}</button>`).join('');
+ $('sheet').hidden=false;setTimeout(()=>{const f=$('shB').querySelector('button');if(f)f.focus()},30)}
+function closeSheet(){$('sheet').hidden=true;const g=$('stn').querySelector(`[data-k="${shK}"]`);if(g)g.focus({preventScroll:true})}
+$('shB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=shK;$('sheet').hidden=true;
+ if(a==='de'){pick(k)}else if(a==='para'){pickDst(k)}else if(a==='unde'){pick('')}else if(a==='unpara'){pickDst('')}});
+$('shX').addEventListener('click',closeSheet);$('sheetBg').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+$('deClr').addEventListener('click',()=>pick(''));$('paraClr').addEventListener('click',()=>pickDst(''));
+$('clrAll').addEventListener('click',()=>{dst='';$('dst').value='';pick('')});
+/* zoom do mapa */
+const ZMIN=.8,ZMAX=2.4;
+function setZ(z,fx){const m=dia.parentNode,old=Z;z=Math.min(ZMAX,Math.max(ZMIN,z));if(Math.abs(z-old)<.001)return;
+ const cx=fx==null?m.clientWidth/2:fx,anchor=(m.scrollLeft+cx)/old;Z=z;applyZ();m.scrollLeft=anchor*Z-cx;
+ try{localStorage.setItem('lds-z',Z.toFixed(2))}catch(e){};$('zOut').disabled=Z<=ZMIN+.01;$('zIn').disabled=Z>=ZMAX-.01}
+function applyZ(){if(!G.W)return;dia.style.width=G.W*Z+'px';dia.style.height=G.h*Z+'px'}
+$('zIn').addEventListener('click',()=>setZ(Z*1.25));$('zOut').addEventListener('click',()=>setZ(Z/1.25));
+(()=>{const m=dia.parentNode;let d0=0,z0=1,fx=0,sx=0;
+ m.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches;d0=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);z0=Z;fx=(a.clientX+b.clientX)/2-m.getBoundingClientRect().left;mapMoved=true}else{mapMoved=false;sx=e.touches[0].clientX}},{passive:true});
+ m.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const[a,b]=e.touches;setZ(z0*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/d0,fx)}else if(Math.abs(e.touches[0].clientX-sx)>8)mapMoved=true},{passive:false});
+ m.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0;setTimeout(()=>{if(!e.touches.length)mapMoved=false},60)},{passive:true});
+ m.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZ(Z*Math.exp(-e.deltaY*.01),e.clientX-m.getBoundingClientRect().left)}},{passive:false});})();
 $('stinfo').addEventListener('click',e=>{const sb=e.target.closest('[data-s]');if(sb){if(infoSt!==sb.dataset.s){infoSt=sb.dataset.s;infoKey=''}renderPanel();return}const b=e.target.closest('[data-i]');if(!b)return;infoKey=infoKey===b.dataset.i?'':b.dataset.i;renderPanel()});
 
+/* ---------- donativo: frases a rodar ---------- */
+(()=>{const F=[['Não perdeste o comboio? Ajuda este projeto a continuar.','Fazer um donativo'],['Chegaste a horas? Ajuda a manter este site grátis.','Apoiar'],['Útil no dia a dia? Um donativo ajuda a manter isto a andar.','Contribuir'],['Feito por um passageiro da linha, sem anúncios. Ajuda a mantê-lo.','Fazer um donativo'],['Este site vive de donativos. Se te deu jeito, ajuda.','Apoiar']];
+ let i=Math.floor(Math.random()*F.length);const el=$('don'),set=()=>{$('donT').textContent=F[i][0];$('donL').textContent=F[i][1]};set();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ setInterval(()=>{if(document.hidden)return;el.classList.add('out');setTimeout(()=>{i=(i+1)%F.length;set();el.classList.remove('out')},400)},9000)})();
 /* ---------- pictogramas ---------- */
 const GL={acc:'<circle cx="10.2" cy="4.4" r="2.3" class="gl"/><path d="M10.2 8.2V13.4H15.2L17.4 19" class="gs" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 11.3A5.6 5.6 0 1 0 14.9 19" class="gs" stroke-width="2.4" stroke-linecap="round"/>',
  elev:'<path d="M6.8 6.2l2.6-3.6 2.6 3.6zM12.2 2.6l2.6 3.6 2.6-3.6z" class="gl"/><rect x="5" y="8.4" width="14" height="13.6" rx="2" class="gs" stroke-width="1.9"/><circle cx="12" cy="11.9" r="1.8" class="gl"/><rect x="10" y="14.3" width="4" height="6" rx="1.6" class="gl"/>',
