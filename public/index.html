@@ -141,6 +141,13 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 @media(max-width:374px){.pickw .pickbtn{padding-right:28px}.clr{width:28px;height:28px;right:2px}.clr svg{width:14px;height:14px}.clock svg{height:24px}.statusbar .status li{font-size:11.5px;gap:4px}.route{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route .swap{width:34px;height:34px}.pickbtn{padding:8px 10px}.pickbtn .nm{font-size:16px}.hero .h{font-size:24px}.hero .m svg{height:42px}.stinfo .pi .pg{width:34px;height:34px}.stinfo .pi .pg.pk{height:40px}}
 .routesec{padding:16px max(4vw,16px) 0;max-width:760px}.routesec .nearrow{margin:0 2px 12px}.nu{white-space:nowrap}.gm{display:inline-flex;align-items:center;gap:5px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 0}.gm svg{width:13px;height:13px;flex:none}.wrap .col{padding-top:16px}
 .locate[hidden]{display:none}
+#trs .tb{stroke:var(--bg);stroke-width:1.4;stroke-linejoin:round}#trs .tw{fill:var(--bg);opacity:.85}
+#trs .trn{cursor:pointer}.trico{width:22px;height:10px;vertical-align:-1px;margin-left:2px}#trs .trn.sel .tb{stroke:var(--ink);stroke-width:2}
+#trs .ring{fill:none;stroke:var(--c);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(.7)}to{opacity:0;transform:scale(1.6)}}
+#trs .trlab rect{fill:var(--ink)}#trs .trlab text{fill:var(--bg);font:700 9.5px Inter,sans-serif}#trs .trlab{pointer-events:none}
+#trs .trlab.hint rect{fill:var(--soft);stroke:var(--hair)}#trs .trlab.hint text{fill:var(--ink);font-weight:600}
+
 .shdeps{border-top:1px solid var(--hair);padding-top:12px}.shdeps h3{margin:8px 0 2px;font-size:13px;font-weight:600;color:var(--mute)}.shdeps .dep{padding:10px 2px}.shdeps .dep:first-of-type{border-top:0}.shdeps[hidden],.shbtns[hidden]{display:none}
 .kofiw{border-radius:14px;overflow:hidden;background:#fff;margin:4px 0 10px}.kofiw iframe{display:block;width:100%;height:640px;border:0;background:#fff}
 .kofialt{font-size:13.5px;color:var(--mute)}.kofialt a{color:var(--ink)}
@@ -280,7 +287,7 @@ body{padding-bottom:96px}
 <section class="mapsec" aria-label="Mapa da linha">
   <div class="traininfo" id="traininfo" hidden></div>
   <div class="maphead"><p class="maphint" id="maphint" aria-live="polite"></p><div class="zoom" role="group" aria-label="Zoom do mapa"><button id="zOut" type="button" aria-label="Diminuir mapa">−</button><button id="zIn" type="button" aria-label="Aumentar mapa">+</button></div></div>
-  <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="trs"></g><g id="stn"></g></svg></div>
+  <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="stn"></g><g id="trs"></g></svg></div>
 </section>
 <div class="stinfo" id="stinfo" role="group" aria-label="Na estação" hidden></div>
 <section class="stpanel" id="stpanel" aria-live="polite"></section>
@@ -479,13 +486,25 @@ function pickOne(list,l){const si=l.st.indexOf(sel),out=[];
   out.push(b||c[0])}
  return out}
 let TRS=[],selTrain=null;
-function drawTrains(t){if(!G.P)return;let s='';const RI=routeInfo();TRS=[];
+let HERO_N=null,trHint=(()=>{try{return!localStorage.getItem('lds-trhint')}catch(e){return false}})();
+const TRAIN='<path class="tb" d="M-11 -4.6H4.5C9 -4.6 11.8 -2.2 11.8 0C11.8 2.2 9 4.6 4.5 4.6H-11A1.6 1.6 0 0 1 -12.6 3V-3A1.6 1.6 0 0 1 -11 -4.6Z"/><rect x="4.6" y="-2.6" width="4.4" height="5.2" rx="1.6" class="tw"/>';
+function drawTrains(t){if(!G.P)return;let s='',lab='';const RI=routeInfo();TRS=[];
+ if(!$('trdefs')){dia.insertAdjacentHTML('afterbegin','<defs id="trdefs">'+L.map(l=>`<linearGradient id="trl-${l.code}" x1="0" x2="1"><stop offset="0" stop-color="${l.color}" stop-opacity="0"/><stop offset="1" stop-color="${l.color}" stop-opacity=".55"/></linearGradient>`).join('')+'</defs>')}
+ let hintAt=null;const sc=dia.parentNode,cx=(sc.scrollLeft+sc.clientWidth/2)/Z;
  for(const l of L){const list=DATA()?liveTrains(l,t):simTrains(l,t);
-  for(const tr of pickOne(list,l)){const i=Math.min(Math.floor(tr.p),l.st.length-2),f=tr.p-i,pt=along(pairPts(l.st[i],l.st[i+1]),f);
-   const o=LANE[l.code],ang=pt.ang*180/Math.PI+(tr.dir?180:0);
-   const idx=TRS.push({l,x:tr})-1,isSel=selTrain&&tr.tr&&selTrain===tr.tr.n;
-   s+=`<g class="trn" data-i="${idx}" transform="translate(${pt.x} ${pt.y+o}) rotate(${ang})" opacity="${lineOp(l,RI)}"><rect x="-14" y="-10" width="28" height="20" fill="transparent"/><path d="M-8 -4H4L8 0L4 4H-8Z" fill="${l.color}" stroke="${isSel?'var(--ink)':'var(--bg)'}" stroke-width="2" stroke-linejoin="round"${tr.late?' style="stroke:var(--late)"':''}/></g>`}}
- $('trs').innerHTML=s;renderTrainInfo(t);
+  for(const tr of list){const i=Math.min(Math.floor(tr.p),l.st.length-2),f=tr.p-i,pt=along(pairPts(l.st[i],l.st[i+1]),f);
+   const o=LANE[l.code],ang=pt.ang*180/Math.PI+(tr.dir?180:0),x=pt.x,y=pt.y+o;
+   const idx=TRS.push({l,x:tr})-1,n=tr.tr&&tr.tr.n,isSel=selTrain&&n===selTrain,mine=!!(sel&&HERO_N&&n===HERO_N);
+   let op=lineOp(l,RI);if(sel&&HERO_N&&!mine&&!isSel)op*=.45;
+   s+=`<g class="trn${mine?' mine':''}${isSel?' sel':''}" data-i="${idx}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(1.3)" opacity="${op}" style="--c:${l.color}">`
+    +`<rect x="-16" y="-12" width="32" height="24" fill="transparent"/>`
+    +`<rect x="-34" y="-2" width="22" height="4" rx="2" fill="url(#trl-${l.code})"/>`
+    +(mine?`<circle r="13" class="ring"/>`:'')
+    +`<g fill="${l.color}">${TRAIN}</g></g>`;
+   if(mine){const w=Math.max(0,DATA()&&tr.tr&&tr.tr.at[sel]?tr.tr.at[sel].t+tr.tr.delay-t:0),m=Math.max(1,Math.ceil(w-1/60));
+    lab+=`<g class="trlab" transform="translate(${x.toFixed(1)} ${(y-17).toFixed(1)})"><rect x="-19" y="-10" width="38" height="17" rx="8.5"/><text y="2.6" text-anchor="middle">${w<=0?'agora':m+' min'}</text></g>`}
+   if(trHint&&(!hintAt||Math.abs(x-cx)<Math.abs(hintAt[0]-cx)))hintAt=[x,y]}}
+ $('trs').innerHTML=s+lab;renderTrainInfo(t);
 }
 function renderTrainInfo(t){const el=$('traininfo');if(!el)return;let h='';
  const it=selTrain&&TRS.find(z=>z.x.tr&&z.x.tr.n===selTrain);
@@ -493,7 +512,7 @@ function renderTrainInfo(t){const el=$('traininfo');if(!el)return;let h='';
   h=`<span class="code" style="background:${it.l.color}"></span><b>Comboio ${esc(tr.n)}</b> · para ${esc(dest)}${nx?` · ${nx[1]-t<0.6?'em':'próxima paragem:'} ${esc(ST[nx[0]][0])}${nx[1]-t<0.6?'':' às '+hm(nx[1])}`:''}<button class="x" aria-label="Fechar">✕</button>`}
  else if(selTrain)selTrain=null;
  if(el.innerHTML!==h)el.innerHTML=h;el.hidden=!h}
-$('trs').addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(!g)return;const it=TRS[+g.dataset.i];if(!it||!it.x.tr)return;selTrain=selTrain===it.x.tr.n?null:it.x.tr.n;drawTrains(curT())});
+$('trs').addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(!g)return;if(trHint){trHint=false;try{localStorage.setItem('lds-trhint','1')}catch(_){}}const it=TRS[+g.dataset.i];if(!it||!it.x.tr)return;selTrain=selTrain===it.x.tr.n?null:it.x.tr.n;drawTrains(curT())});
 $('traininfo').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null;drawTrains(curT())}});
 let centered=false;const ro=new ResizeObserver(()=>{drawBase();drawTrains(curT());if(!centered){centered=true;requestAnimationFrame(()=>centerSel())}});ro.observe(dia.parentNode);
 
@@ -506,7 +525,7 @@ function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>
 function pick(k){if(k!==sel){infoKey='';infoSt='de'}sel=k;$('sel').value=k;if(k&&dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}showAll=false;drawBase();centerSel();renderList();renderPanel();updRoute();if(typeof syncURL==='function')syncURL()}
 function pickDst(k){if(k!==dst){infoSt='de';infoKey=''}dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}drawBase();drawTrains(curT());renderList();updRoute();renderPanel();if(typeof syncURL==='function')syncURL()}
 const SHORT={mas:'Massamá',cac:'Cacém',alg:'Algueirão',mel:'Meleças',dam:'Damaia',que:'Queluz',pos:'Portela',mab:'Monte Abraão'},sn=k=>SHORT[k]||ST[k][0];
-function updRoute(){const mh=$('maphint');if(mh)mh.textContent=sel&&dst?'':'Toca numa estação para a escolher';$('deClr').hidden=!sel;$('paraClr').hidden=!dst;$('clrAll').hidden=!(sel&&dst);$('deNm').textContent=sel?sn(sel):'Escolher';$('deNm').classList.toggle('long',!!sel&&sn(sel).length>9);$('deBtn').classList.toggle('empty',!sel);
+function updRoute(){const mh=$('maphint');if(mh)mh.innerHTML=`Toca numa estação ou num comboio <svg class="trico" viewBox="-14 -6 28 12" aria-hidden="true"><g fill="var(--ink)"><path d="M-11 -4.6H4.5C9 -4.6 11.8 -2.2 11.8 0C11.8 2.2 9 4.6 4.5 4.6H-11A1.6 1.6 0 0 1 -12.6 3V-3A1.6 1.6 0 0 1 -11 -4.6Z"/></g></svg>`;$('deClr').hidden=!sel;$('paraClr').hidden=!dst;$('clrAll').hidden=!(sel&&dst);$('deNm').textContent=sel?sn(sel):'Escolher';$('deNm').classList.toggle('long',!!sel&&sn(sel).length>9);$('deBtn').classList.toggle('empty',!sel);
  $('paraNm').textContent=dst?sn(dst):'Qualquer';$('paraNm').classList.toggle('long',!!dst&&sn(dst).length>9);$('paraBtn').classList.toggle('empty',!dst);$('swap').disabled=!sel||!dst;
  $('deBtn').setAttribute('aria-label','De: '+(sel?ST[sel][0]:'escolher estação'));$('paraBtn').setAttribute('aria-label','Para: '+(dst?ST[dst][0]:'qualquer destino'));renderNear();renderInfo()}
 $('sel').addEventListener('change',e=>{panelOpen=false;pick(e.target.value)});
@@ -766,7 +785,7 @@ function lineNow(t){if(!HOR)return'<p class="empty">A carregar o horário…</p>
   return`<div class="dep"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.from)} → ${esc(r.dest)}</span><span class="s${tc}" aria-label="${mm} min">${mm<100?ledSvg(w<=0?'0':mm+"'"):''}</span></div>`}).join('')
   +`<p class="nowhint">Escolhe a tua estação para veres as partidas daí.</p>`}
 function renderList(){
- if(!sel){const h=lineNow(curT());if($('list').innerHTML!==h)$('list').innerHTML=h;return}
+ if(!sel){HERO_N=null;const h=lineNow(curT());if($('list').innerHTML!==h)$('list').innerHTML=h;return}
  const t=curT(),rows=(DATA()?liveDeps(t):simDeps(t)).sort((a,b)=>a.wait-b.wait);
  const NB=t<180?180:1620,lastBy={};if(SCHED||LIVE)rows.forEach(r=>{if(!r.sup&&r.sched<NB&&(!(r.dest in lastBy)||r.sched>lastBy[r.dest]))lastBy[r.dest]=r.sched});
  const isLast=r=>!r.sup&&r.sched<NB&&lastBy[r.dest]===r.sched;
@@ -779,6 +798,7 @@ function renderList(){
   +`<div class="m${now?' now':''}${tone(r)}" role="img" aria-label="${now?'A chegar':'Parte em '+m+' minutos'}">${m<100?ledSvg(now?'AGORA':String(m)):''}${now||m>=100?'':'<span>MIN</span>'}</div></div>`};
  const OP=[1,.85,.72,.6,.5,.45];
  const row=(r,i)=>{const m=mn(r);return`<div class="dep${r.sup?' sup':''}" style="opacity:${OP[Math.min(i,OP.length-1)]}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>${sub(r)}</small>`:''}</span><span class="s${tone(r)}" aria-label="${m} min">${m<100?ledSvg(r.wait<=0?'0':m+"'"):''}</span></div>`};
+  HERO_N=show.length&&DATA()?show[0].n:null;
  $('list').innerHTML=warn.map(r=>`<p class="lastwarn">Último comboio para ${esc(r.dest)} às ${hm(r.sched)}</p>`).join('')
   +(show.length?hero(show[0])+show.slice(1).map(row).join('')+(rows.length>6?`<button class="more" id="more" aria-expanded="${showAll}" aria-label="${showAll?'Esconder':'Mostrar mais'} horários">${showAll?'▲':'▼'}</button>`:''):`<p class="empty">${!sel?'Escolhe a estação de onde partes.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`);
  const mb=$('more');if(mb)mb.onclick=()=>{showAll=!showAll;renderList()};
