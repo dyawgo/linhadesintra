@@ -140,7 +140,7 @@ document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.clo
 $('from').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;from=b.dataset.f;render()});
 $('tip').addEventListener('click',()=>{const w=$('kofiw'),f=$('kofiF');if(!f.src)f.src=f.dataset.src;w.hidden=!w.hidden});
 async function bus(){try{const a=await (await fetch('https://api.carrismetropolitana.pt/v2/arrivals/by_stop/171923')).json();const n=Date.now()/1000;
- const L=a.filter(x=>String(x.line_id).replace(/^\[.*?\]/,'')==='1253').map(x=>({t:x.estimated_arrival_unix||x.scheduled_arrival_unix,rt:!!x.estimated_arrival_unix,h:x.headsign||'Cabo da Roca'})).filter(x=>x.t&&x.t>n-30).sort((p,q)=>p.t-q.t).slice(0,3);
+ const L=a.filter(x=>String(x.line_id).replace(/^\[.*?\]/,'')==='1253').filter(x=>x.stop_sequence==null||x.stop_sequence<=2).map(x=>({t:x.estimated_arrival_unix||x.scheduled_arrival_unix,rt:!!x.estimated_arrival_unix,h:'via Cabo da Roca'})).filter(x=>x.t&&x.t>n-30).sort((p,q)=>p.t-q.t).slice(0,3);
  $('bus').innerHTML=L.length?L.map(x=>{const m=Math.max(0,Math.round((x.t-n)/60)),d=new Date(x.t*1000);return`<li><span>${hm(d.getHours()*60+d.getMinutes())} · ${x.h.replace(/[<>&]/g,'')}</span><span class="m">${m<1?'now':m+' min'}${x.rt?'':' *'}</span></li>`}).join('')+(L.some(x=>!x.rt)?'<li class="note">* scheduled time</li>':''):'<li class="note">No buses in the next hours.</li>'}catch(e){$('bus').innerHTML='<li class="note">Live times unavailable right now.</li>'}}
 bus();setInterval(bus,30000);
 fetch('/horario.json').then(r=>r.json()).then(j=>{HOR=j;render()}).catch(()=>{$('deps').innerHTML='<p class="note">Could not load the timetable.</p>'});
