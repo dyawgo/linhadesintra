@@ -563,7 +563,7 @@ function renderTrainInfo(t){const el=$('trpop');$('traininfo').hidden=true;
  el.style.left=left+'px';el.style.top=(above?py-hh-16:py+16)+'px';el.classList.toggle('below',!above);el.style.setProperty('--ax',Math.max(14,Math.min(w-14,px-left))+'px');
  if(px<-20||px>sec.width+20)el.style.visibility='hidden';else el.style.visibility=''}
 $('trpop').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null;drawTrains(curT())}});
-$('trs').addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(!g)return;if(trHint){trHint=false;try{localStorage.setItem('lds-trhint','1')}catch(_){}}const it=TRS[+g.dataset.i];if(!it||!it.x.tr)return;selTrain=selTrain===it.x.tr.n?null:it.x.tr.n;drawTrains(curT())});
+function pickTrain(g){if(trHint){trHint=false;try{localStorage.setItem('lds-trhint','1')}catch(_){}}const it=TRS[+g.dataset.i];if(!it||!it.x.tr)return;selTrain=selTrain===it.x.tr.n?null:it.x.tr.n;drawTrains(curT())}
 $('traininfo').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null;drawTrains(curT())}});
 let centered=false,roW=0;const ro=new ResizeObserver(()=>{const w=dia.parentNode.clientWidth;if(w===roW)return;roW=w;drawBase();drawTrains(curT());if(!centered){centered=true;requestAnimationFrame(()=>centerSel())}});ro.observe(dia.parentNode);
 
@@ -583,13 +583,22 @@ $('sel').addEventListener('change',e=>{panelOpen=false;pick(e.target.value)});
 $('dst').addEventListener('change',e=>pickDst(e.target.value));
 $('swap').addEventListener('click',()=>{panelOpen=false;if(!dst)return;const a=sel,b=dst;dst=a;$('dst').value=a;try{localStorage.setItem('lds-dst',a)}catch(e){}pick(b)});
 let shK='';
-$('stn').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(!g||mapMoved)return;openSheet(g.dataset.k,false)});
+$('stn').addEventListener('click',e=>{if(e.detail)return;const g=e.target.closest('[data-k]');if(g)openSheet(g.dataset.k,false)});
+/* toques no mapa: decididos no pointerup (os comboios são redesenhados a cada frame, o 'click' perdia-se).
+   Comboio em cima de uma estação: na linha ganha o comboio, no nome/zona da estação ganha a estação. */
+(()=>{let d=null,ate=false;dia.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY]});
+ dia.addEventListener('touchend',e=>{if(ate){ate=false;if(e.cancelable)e.preventDefault()}},{passive:false});
+ dia.addEventListener('pointerup',e=>{if(!d)return;const moved=Math.hypot(e.clientX-d[0],e.clientY-d[1])>8;d=null;if(moved||mapMoved)return;ate=e.pointerType!=='mouse';
+  const els=document.elementsFromPoint(e.clientX,e.clientY),tg=els.map(x=>x.closest&&x.closest('#trs [data-i]')).find(Boolean),sg=els.map(x=>x.closest&&x.closest('#stn [data-k]')).find(Boolean);
+  if(tg&&sg){const m=dia.getScreenCTM();const y=m?(e.clientY-m.f)/m.d:0,sy=G.P&&G.P[sg.dataset.k]?G.P[sg.dataset.k][1]:0;
+   if(Math.abs(y-sy)>11){openSheet(sg.dataset.k,false);return}pickTrain(tg);return}
+  if(tg){pickTrain(tg);return}if(sg)openSheet(sg.dataset.k,false)})})();
 let shI='';
 const ICO_DE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>';
 const ICO_PARA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg>';
 const ICO_X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 let shInfo=false;
-function openSheet(k,info){shK=k;shI='';shInfo=!!info;if(infoKey){infoKey='';renderPanel()}renderSheet();$('sheet').hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{const f=$('shB').querySelector('button');if(f)f.focus({preventScroll:true})},30)}
+let shOpenAt=0;function openSheet(k,info){shOpenAt=performance.now();shK=k;shI='';shInfo=!!info;if(infoKey){infoKey='';renderPanel()}renderSheet();$('sheet').hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{const f=$('shB').querySelector('button');if(f)f.focus({preventScroll:true})},30)}
 function renderSheet(){const k=shK;if(!k)return;
  const dots=L.filter(l=>l.st.includes(k)).map(l=>`<span class="code" style="background:${l.color}" title="${esc(l.name||'')}"></span>`).join('');
  $('shT').innerHTML=`${esc(ST[k][0])}<span class="shl">${dots}</span>`;
@@ -619,7 +628,7 @@ function closeSheet(){$('sheet').hidden=true;document.documentElement.style.over
 $('shB').hidden=false;
 $('shB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,k=shK;closeSheet();
  if(a==='de'){pick(k)}else if(a==='para'){pickDst(k)}else if(a==='unde'){pick('')}else if(a==='unpara'){pickDst('')}});
-$('shX').addEventListener('click',closeSheet);$('sheetBg').addEventListener('click',closeSheet);
+$('shX').addEventListener('click',closeSheet);$('sheetBg').addEventListener('click',()=>{if(performance.now()-shOpenAt>400)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
 $('deClr').addEventListener('click',()=>pick(''));$('paraClr').addEventListener('click',()=>pickDst(''));
 $('clrAll').addEventListener('click',()=>{dst='';$('dst').value='';pick('')});
