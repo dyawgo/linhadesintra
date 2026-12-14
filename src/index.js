@@ -36,10 +36,13 @@ const TIMEOUT = 45000;      // a IP é lenta: até 45 s por pedido
 
 // ---------- páginas por estação (para o Google) ----------
 const ESTACOES = {"sin": {"n": "Sintra", "s": "sintra"}, "pos": {"n": "Portela de Sintra", "s": "portela-de-sintra"}, "alg": {"n": "Algueirão-Mem Martins", "s": "algueirao-mem-martins"}, "mer": {"n": "Mercês", "s": "merces"}, "rio": {"n": "Rio de Mouro", "s": "rio-de-mouro"}, "mel": {"n": "Mira Sintra-Meleças", "s": "mira-sintra-melecas"}, "cac": {"n": "Agualva-Cacém", "s": "agualva-cacem"}, "mas": {"n": "Massamá-Barcarena", "s": "massama-barcarena"}, "mab": {"n": "Monte Abraão", "s": "monte-abraao"}, "que": {"n": "Queluz-Belas", "s": "queluz-belas"}, "ama": {"n": "Amadora", "s": "amadora"}, "reb": {"n": "Reboleira", "s": "reboleira"}, "dam": {"n": "Santa Cruz-Damaia", "s": "santa-cruz-damaia"}, "ben": {"n": "Benfica", "s": "benfica"}, "cmp": {"n": "Campolide", "s": "campolide"}, "ros": {"n": "Rossio", "s": "rossio"}, "str": {"n": "Sete Rios", "s": "sete-rios"}, "ent": {"n": "Entrecampos", "s": "entrecampos"}, "roa": {"n": "Roma-Areeiro", "s": "roma-areeiro"}, "ori": {"n": "Oriente", "s": "oriente"}};
+const GEO = {"sin": [38.79929, -9.38545], "pos": [38.80224, -9.37672], "alg": [38.79771, -9.34098], "mer": [38.79329, -9.33082], "rio": [38.78449, -9.32162], "mel": [38.78985, -9.31274], "cac": [38.76643, -9.29842], "mas": [38.75151, -9.28359], "mab": [38.75543, -9.26535], "que": [38.75881, -9.25703], "ama": [38.75983, -9.23603], "reb": [38.75085, -9.2226], "dam": [38.74693, -9.21317], "ben": [38.74431, -9.19997], "cmp": [38.73222, -9.16806], "ros": [38.71423, -9.14146], "str": [38.74005, -9.16695], "ent": [38.74468, -9.14857], "roa": [38.74572, -9.13483], "ori": [38.76776, -9.0991]};
 function stationPage(request, env, key) {
   const name = ESTACOES[key].n, slug = ESTACOES[key].s, url = `https://linhadesintra.pt/estacao/${slug}`;
-  const title = `Comboios ${name} · Horários e próximas partidas | Linha de Sintra`;
-  const desc = `Próximos comboios em ${name}, na Linha de Sintra. Horário oficial da CP, mapa da linha, metro e autocarros.`;
+  const title = `Estação de ${name} · Próximos comboios e horários | Linha de Sintra`;
+  const desc = `Próximos comboios na estação de ${name}, na Linha de Sintra. Horário oficial da CP, mapa da linha, metro e autocarros.`;
+  const g = GEO[key];
+  const ld = [{'@context':'https://schema.org','@type':'TrainStation','name':`Estação de ${name}`,'alternateName':name,'url':url,...(g?{'geo':{'@type':'GeoCoordinates','latitude':g[0],'longitude':g[1]}}:{}),'containedInPlace':{'@type':'Place','name':'Linha de Sintra'}},{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Linha de Sintra','item':'https://linhadesintra.pt/'},{'@type':'ListItem','position':2,'name':`Estação de ${name}`,'item':url}]}];
   const idx = new Request(new URL('/', request.url), request);
   return env.ASSETS.fetch(idx).then(res => new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(title); } })
@@ -48,7 +51,7 @@ function stationPage(request, env, key) {
     .on('meta[property="og:url"]', { element(e) { e.setAttribute('content', url); } })
     .on('meta[property="og:title"]', { element(e) { e.setAttribute('content', title); } })
     .on('meta[property="og:description"]', { element(e) { e.setAttribute('content', desc); } })
-    .on('head', { element(e) { e.append(`<script>window.PRESEL=${JSON.stringify(key)}</script>`, { html: true }); } })
+    .on('head', { element(e) { e.append(`<script>window.PRESEL=${JSON.stringify(key)}</script><script type="application/ld+json">${JSON.stringify(ld)}</script>`, { html: true }); } })
     .transform(res));
 }
 
