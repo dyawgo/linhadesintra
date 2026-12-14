@@ -19,7 +19,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f2f2f0);--mute:light-dark(#8a8a8a,#8c8c8c);--hair:light-dark(#e6e6e6,#262628);--soft:light-dark(#f5f5f4,#18181a);--late:#d7192d;--mute2:light-dark(#333,#cfcfcc)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:40px}
 a{color:inherit}
 .top{--gold:#ecebe6;--band:#121110;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:20px max(4vw,16px);background:var(--band);color:#f4efe2}
@@ -30,9 +30,20 @@ a{color:inherit}
 .top a{display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:600px){.top{padding:14px 16px}.logo{width:44px}.ledw svg{height:16px}.word{gap:5px}.clock svg{height:32px}}
-@media(min-width:900px){.top{padding-left:max(4vw,16px,calc((100vw - 1040px)/2 + max(4vw,16px)));padding-right:max(4vw,16px,calc((100vw - 1040px)/2 + max(4vw,16px)))}.word{flex-direction:row;align-items:center;gap:14px}.ledw svg{height:18px}.top{padding-top:12px;padding-bottom:12px}.logo{width:38px}.top a{gap:12px}.clock svg{height:28px}}
+@media(min-width:900px){.top{padding-left:max(4vw,16px,calc((100vw - 1340px)/2 + max(4vw,16px)));padding-right:max(4vw,16px,calc((100vw - 1340px)/2 + max(4vw,16px)))}.word{flex-direction:row;align-items:center;gap:14px}.ledw svg{height:18px}.top{padding-top:12px;padding-bottom:12px}.logo{width:38px}.top a{gap:12px}.clock svg{height:28px}}
 @media(max-width:374px){.clock svg{height:24px}.facts b{font-size:18px}}
-.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+.wrap{max-width:1340px;margin:0 auto;padding:0 max(4vw,16px)}
+.htabs,.burger{display:none}
+.menu{position:fixed;inset:0;z-index:60}.menubg{position:absolute;inset:0;background:rgba(0,0,0,.25)}
+.mc{position:absolute;top:64px;right:max(4vw,16px,calc((100vw - 1340px)/2 + max(4vw,16px)));width:360px;background:var(--bg);color:var(--ink);border-radius:16px;padding:10px 20px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.mc a{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;padding:14px 0;border-bottom:1px solid var(--hair);font:700 18px Inter,sans-serif}.mc a:last-child{border-bottom:0}.mc small{display:block;font:400 14px "Source Sans 3",sans-serif;color:var(--mute);margin-top:2px}
+@media(min-width:900px){
+ .top{position:sticky;top:0;z-index:30;gap:28px}.top .clock{margin-left:auto}
+ .htabs{display:flex;gap:4px;margin-left:28px}.htabs a{color:#9a958a;text-decoration:none;font-weight:600;font-size:15px;padding:6px 12px;border-radius:999px}.htabs a:hover{color:#f4efe2}.htabs a.on{background:rgba(255,255,255,.12);color:#f4efe2}
+ .burger{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:10px;background:none;color:#ecebe6;cursor:pointer}.burger:hover{background:rgba(255,255,255,.08)}.burger svg{width:24px;height:24px}
+ .tabs{display:none}
+ .endgrid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0 56px;align-items:start}.endgrid .support{margin-top:94px}
+}
 .tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--hair)}
 .tabs .wrap{display:flex;gap:6px;padding-top:10px;padding-bottom:10px;overflow-x:auto;scrollbar-width:none}
 .tabs a{flex:none;text-decoration:none;font-weight:700;font-size:14.5px;padding:7px 14px;border-radius:999px;background:var(--soft)}.tabs a.on{background:var(--ink);color:var(--bg)}
@@ -56,7 +67,7 @@ h2{font:800 24px/1.2 Inter,sans-serif;margin:40px 0 14px;letter-spacing:-.01em}
 .lastb{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px}.lastb b{font-weight:800}
 .how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:18px 14px}
 .how li{font-size:14.5px;line-height:1.35}.how i{display:flex;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);align-items:center;justify-content:center;font:800 15px Inter,sans-serif;font-style:normal;margin-bottom:8px}.how b{display:block;font-size:15.5px}.how span{color:var(--mute2)}
-.trip .tm{display:none}@media(max-width:600px){.trip .tw{display:none}.trip .tm{display:block;max-width:360px;margin:0 auto}}
+.trip .tm{display:none}.trip .tw{max-width:860px;margin:0 auto}@media(max-width:600px){.trip .tw{display:none}.trip .tm{display:block;max-width:360px;margin:0 auto}}
 .trip{border:1px solid var(--hair);border-radius:18px;padding:14px 10px;margin:0 0 14px}.trip svg{display:block;width:100%;height:auto;font-family:"Source Sans 3",sans-serif}
 .rule{display:grid;gap:8px;margin:0 0 18px}@media(min-width:700px){.rule{grid-template-columns:1fr 1fr}}
 .rule div{border-radius:14px;padding:12px 14px;background:var(--soft);font-size:15px;color:var(--mute2)}.rule b{display:block;font-size:16px;color:var(--ink)}
@@ -74,8 +85,8 @@ h2{font:800 24px/1.2 Inter,sans-serif;margin:40px 0 14px;letter-spacing:-.01em}
 .c-cen{background:#a8681d}.c-pena{background:#c8102e}.c-reg{background:#2f6b3a}.c-roca{background:#0f5b8c}.c-coast{background:#0e7f7a}.c-que{background:#6b4fa0}
 .tix{display:grid;gap:10px}@media(min-width:700px){.tix{grid-template-columns:1fr 1fr 1fr}}
 .tix a{display:block;text-decoration:none;border:1px solid var(--hair);border-radius:14px;padding:14px 16px}.tix a:hover{border-color:var(--ink)}.tix b{display:block;font-size:17px}.tix span{color:var(--mute);font-size:14px}
-.faq{max-width:760px}.faq details{border-bottom:1px solid var(--hair);padding:14px 0}.faq summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";color:var(--mute)}.faq details[open] summary::after{content:"–"}.faq p{margin:8px 0 0;color:var(--mute2)}
-.support{margin:40px 0 0;padding:18px;border-radius:16px;background:var(--soft);max-width:560px}.support p{margin:0 0 12px}.support button{border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:700 16px "Source Sans 3",sans-serif;padding:13px 18px;cursor:pointer;width:100%}
+.faq{}.faq details{border-bottom:1px solid var(--hair);padding:14px 0}.faq summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";color:var(--mute)}.faq details[open] summary::after{content:"–"}.faq p{margin:8px 0 0;color:var(--mute2)}
+.support{margin:40px 0 0;padding:18px;border-radius:16px;background:var(--soft)}.support p{margin:0 0 12px}.support button{border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:700 16px "Source Sans 3",sans-serif;padding:13px 18px;cursor:pointer;width:100%}
 .kofiw{border-radius:14px;overflow:hidden;background:#fff;margin-top:12px}.kofiw iframe{display:block;width:100%;height:640px;border:0}
 .note{font-size:13px;color:var(--mute);margin-top:22px}.back{display:inline-block;margin-top:22px;font-weight:700}
 </style>
@@ -83,8 +94,15 @@ h2{font:800 24px/1.2 Inter,sans-serif;margin:40px 0 14px;letter-spacing:-.01em}
 <body>
 <header class="top">
   <a class="brand" href="/" aria-label="Linha de Sintra"><svg class="logo" viewBox="-4 -16 260 224" aria-hidden="true"><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--gold)" stroke-width="50" stroke-linejoin="round"></path><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--band)" stroke-width="30" stroke-linejoin="round"></path><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--gold)" stroke-width="50" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--band)" stroke-width="30" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linejoin="round"></path></svg><span class="word"><span class="ledw" data-led="LINHA DE" aria-hidden="true"></span><span class="ledw" data-led="SINTRA" aria-hidden="true"></span></span></a>
+  <nav class="htabs" aria-label="On this page"><a href="#trains" class="on">Trains</a><a href="#places">Places</a><a href="#tickets">Tickets</a><a href="#faq">FAQ</a></nav>
   <span class="clock" id="clock"><svg id="led" aria-hidden="true"></svg></span>
+  <button class="burger" id="burger" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </header>
+<div class="menu" id="menu" hidden><div class="menubg" id="menuBg"></div><div class="mc" role="dialog" aria-label="Menu">
+  <a href="/" hreflang="pt"><span>All trains on the line<small>Every station, live countdown (Portuguese)</small></span><span aria-hidden="true">›</span></a>
+  <a href="#tickets" data-close><span>Palace tickets<small>Official ticket offices only</small></span><span aria-hidden="true">›</span></a>
+  <a href="#tip" data-close><span>Leave a tip<small>Free, independent and ad-free</small></span><span aria-hidden="true">›</span></a>
+</div></div>
 <nav class="tabs" aria-label="On this page"><div class="wrap"><a href="#trains" class="on">Trains</a><a href="#places">Places</a><a href="#tickets">Tickets</a><a href="#faq">FAQ</a></div></nav>
 <main class="wrap">
   <section class="intro">
@@ -187,16 +205,16 @@ h2{font:800 24px/1.2 Inter,sans-serif;margin:40px 0 14px;letter-spacing:-.01em}
   </div>
   </section>
 
-  <section id="faq">
+  <div class="endgrid"><section id="faq">
   <h2>Questions</h2>
   <div class="faq"><details><summary>How long is the train from Lisbon to Sintra?</summary><p>About 40 minutes from Rossio station, in the centre of Lisbon. Trains from Oriente take a little longer.</p></details><details><summary>How much is the train to Sintra?</summary><p>Around €2.50 one way. Tickets are loaded onto a reusable Navegante card, which costs €0.50 and is sold at the station machines and ticket office.</p></details><details><summary>Which stations in Lisbon have trains to Sintra?</summary><p>Rossio, Campolide, Benfica, Sete Rios, Entrecampos, Roma-Areeiro and Oriente. Rossio is the most central and the trip from there takes about 40 minutes.</p></details><details><summary>Where should I buy Pena Palace tickets?</summary><p>From the official Parques de Sintra ticket office, which also sells the Moorish Castle, the National Palace of Sintra, Monserrate and Queluz. Quinta da Regaleira has its own official ticket office.</p></details><details><summary>How do I get from Sintra station to Pena Palace?</summary><p>Bus 434 leaves from outside Sintra station and loops up to the Moorish Castle and Pena Palace, then back through the village.</p></details><details><summary>Should I get off at Sintra or Portela de Sintra?</summary><p>For the palaces and the historic centre, stay on to Sintra, the last stop. Portela de Sintra, one stop before, is the main bus terminal: buses to the beaches (Praia das Maçãs, Praia Grande, Azenhas do Mar, Magoito) and the 1624 to Cabo da Roca leave from there.</p></details></div>
   </section>
 
-  <div class="support">
+  <div class="support" id="tip">
     <p><b>Useful?</b> This site is free, independent and ad-free. A small tip keeps it running.</p>
     <button type="button" id="tip">Leave a tip</button>
     <div class="kofiw" id="kofiw" hidden><iframe id="kofiF" title="Leave a tip on Ko-fi" data-src="https://ko-fi.com/linhadesintra/?hidefeed=true&amp;widget=true&amp;embed=true"></iframe></div>
-  </div>
+  </div></div>
   <p class="note">Train times from the official CP timetable, updated daily. Delays and cancellations are not shown yet. Live bus times from Carris Metropolitana; Scotturb (434, 435) doesn't publish live times. Fares and routes change: check at the station.</p>
   <a class="back" href="/">All trains on the Linha de Sintra →</a>
 </main>
@@ -238,8 +256,12 @@ function tick(){const t=now(),s=hm(Math.floor(t));if(s!==last){last=s;$('led').o
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-dir]');if(!b)return;dir=b.dataset.dir;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('from').addEventListener('change',e=>{from=e.target.value;render()});
 $('tip').addEventListener('click',()=>{const w=$('kofiw'),f=$('kofiF');if(!f.src)f.src=f.dataset.src;w.hidden=!w.hidden});
-(()=>{const T=[...document.querySelectorAll('.tabs a')],S=T.map(a=>document.querySelector(a.getAttribute('href')));
- const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const i=S.indexOf(e.target);T.forEach((a,j)=>a.classList.toggle('on',j===i))}})},{rootMargin:'-30% 0px -60% 0px'});S.forEach(s=>s&&io.observe(s))})();
+(()=>{const T=[...document.querySelectorAll('.tabs a,.htabs a')],ids=['#trains','#places','#tickets','#faq'],S=ids.map(h=>document.querySelector(h));
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const h='#'+e.target.id;T.forEach(a=>a.classList.toggle('on',a.getAttribute('href')===h))}})},{rootMargin:'-30% 0px -60% 0px'});S.forEach(s=>s&&io.observe(s))})();
+const menuT=o=>{$('menu').hidden=!o;$('burger').setAttribute('aria-expanded',String(o))};
+$('burger').addEventListener('click',()=>menuT($('menu').hidden));$('menuBg').addEventListener('click',()=>menuT(false));
+document.querySelectorAll('.mc [data-close]').forEach(a=>a.addEventListener('click',()=>menuT(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape')menuT(false)});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const busRow=x=>{const n=Date.now()/1000,m=Math.max(0,Math.round((x.t-n)/60)),d=new Date(x.t*1000);return`<li><span>${x.l?`<b class="ln cm">${esc(x.l)}</b> `:''}${hm(d.getHours()*60+d.getMinutes())} · ${esc(x.h)}</span><span class="m">${m<1?'now':m+' min'}${x.rt?'':' *'}</span></li>`};
 const busFoot=L=>L.some(x=>!x.rt)?'<li class="note">* scheduled time</li>':'';
