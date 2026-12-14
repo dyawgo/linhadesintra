@@ -40,7 +40,7 @@ const ESTACOES = {"sin": {"n": "Sintra", "s": "sintra"}, "pos": {"n": "Portela d
 function stationPage(request, env, key) {
   const name = ESTACOES[key].n, slug = ESTACOES[key].s, url = `https://linhadesintra.pt/estacao/${slug}`;
   const title = `Comboios ${name} · Horários e próximas partidas | Linha de Sintra`;
-  const desc = `Próximos comboios em ${name}, na Linha de Sintra: horário oficial da CP, partidas para Sintra, Rossio, Oriente e Meleças, ligações ao metro e autocarros.`;
+  const desc = `Próximos comboios em ${name}, na Linha de Sintra. Horário oficial da CP, mapa da linha, metro e autocarros.`;
   const idx = new Request(new URL('/', request.url), request);
   return env.ASSETS.fetch(idx).then(res => new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(title); } })
