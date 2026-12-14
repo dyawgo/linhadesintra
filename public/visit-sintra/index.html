@@ -49,7 +49,6 @@ a{color:inherit}
 .tabs a{flex:none;text-decoration:none;font-weight:700;font-size:14.5px;padding:7px 14px;border-radius:999px;background:var(--soft)}.tabs a.on{background:var(--ink);color:var(--bg)}
 .intro{padding:26px 0 4px}.intro h1{margin:0;font:800 clamp(30px,6vw,48px)/1.04 Inter,sans-serif;letter-spacing:-.02em}
 .intro p{margin:10px 0 0;font-size:17px;color:var(--mute2);max-width:560px}
-.intro{display:grid;gap:0 40px;align-items:end}@media(min-width:900px){.intro{grid-template-columns:1fr 420px}.intro .facts{margin:0}}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0;max-width:560px}.facts div{background:var(--soft);border-radius:12px;padding:12px}.facts b{display:block;font:800 22px/1.1 Inter,sans-serif}.facts span{font-size:13px;color:var(--mute)}
 h2{font:800 24px/1.2 Inter,sans-serif;margin:40px 0 14px;letter-spacing:-.01em}
 .trains{display:grid;gap:22px 40px}@media(min-width:900px){.trains{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
@@ -72,6 +71,24 @@ h2{font:800 24px/1.2 Inter,sans-serif;margin:40px 0 14px;letter-spacing:-.01em}
 .rule{display:grid;gap:8px;margin:0 0 18px}@media(min-width:700px){.rule{grid-template-columns:1fr 1fr}}
 .rule div{border-radius:14px;padding:12px 14px;background:var(--soft);font-size:15px;color:var(--mute2)}.rule b{display:block;font-size:16px;color:var(--ink)}
 .places{display:grid;gap:12px}@media(min-width:760px){.places{grid-template-columns:1fr 1fr}}
+.intro{padding:34px 0 10px}.intro h1{margin:0;font:800 clamp(32px,6vw,56px)/1.02 Inter,sans-serif;letter-spacing:-.025em}.intro p{margin:10px 0 0;font-size:18px;color:var(--mute2)}
+.step{display:grid;grid-template-columns:minmax(0,1fr);padding:34px 0;border-top:1px solid var(--hair)}
+.num{font:800 44px/1 Inter,sans-serif;color:var(--hair);margin-bottom:6px}
+.step h2{margin:0 0 4px}.sub{margin:0 0 18px;color:var(--mute);font-size:16.5px}
+@media(min-width:900px){.step{grid-template-columns:120px minmax(0,1fr);padding:48px 0}.num{font-size:68px;margin:0}.sc{max-width:1000px}}
+.board{background:#121110;border-radius:20px;padding:6px;max-width:760px}.board .hero{border-radius:16px}
+.board #deps .dep{color:#f4efe2;border-color:#2a2825;padding:10px 14px}.board #deps .dep:last-child{border-bottom:0}.board #deps small{color:#9a958a}.board .note{color:#9a958a;padding:10px 14px;margin:0}
+.tips{display:grid;gap:12px 40px;margin-top:20px;max-width:760px;font-size:15px;color:var(--mute2)}.tips b{display:block;color:var(--ink);font-size:16px}@media(min-width:700px){.tips{grid-template-columns:1fr 1fr}}
+.arrive{display:grid;gap:12px;margin-bottom:16px}@media(min-width:700px){.arrive{grid-template-columns:1fr 1fr}}
+.arrive>div{border:2px solid var(--ink);border-radius:18px;padding:18px 20px}.arrive h3{margin:2px 0 4px;font:800 24px Inter,sans-serif}.arrive p{margin:0;color:var(--mute2)}.arrive .lbl{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.pls{display:grid;gap:10px}
+.pl{border:1px solid var(--hair);border-radius:18px;overflow:hidden;background:var(--bg)}
+.plh{display:flex;align-items:center;gap:16px;width:100%;border:0;background:none;color:inherit;text-align:left;padding:10px 18px 10px 10px;cursor:pointer;font:inherit}
+.plh .sw{flex:none;width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center}.plh .sw svg{width:28px;height:28px}
+.plt{flex:1;min-width:0}.plt>b{display:block;font:800 19px/1.2 Inter,sans-serif;margin-bottom:6px}.plt .go{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.mo{flex:none;font-weight:700;font-size:14.5px;color:var(--mute2);white-space:nowrap}.mo i{display:inline-block;font-style:normal;transition:transform .15s}.plh[aria-expanded=true] .mo i{transform:rotate(90deg)}
+.pd{padding:4px 18px 18px 90px;font-size:15px}.pd p{margin:0 0 10px;color:var(--mute2)}@media(max-width:600px){.pd{padding:4px 16px 16px}.plh .sw{width:48px;height:48px}.mo{font-size:0}.mo i{font-size:20px}}
+@media(min-width:900px){.plh{padding:12px 22px 12px 12px}.plh .sw{width:76px;height:76px}}
 .card{border-radius:18px;overflow:hidden;border:1px solid var(--hair);background:var(--bg);display:flex;flex-direction:column}
 .card .hd{color:#fff;padding:16px 16px 14px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .card h3{margin:0;font:800 21px/1.15 Inter,sans-serif;letter-spacing:-.01em}.card .hd p{margin:4px 0 0;font-size:14px;opacity:.88}
@@ -83,8 +100,10 @@ h2{font:800 24px/1.2 Inter,sans-serif;margin:40px 0 14px;letter-spacing:-.01em}
 .tk{display:inline-block;font-weight:700;text-decoration:none;border-bottom:2px solid currentColor;margin:2px 12px 0 0}
 .card.wide{grid-column:1/-1}.beach{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:0 24px}@media(min-width:760px){.beach{grid-template-columns:1fr 1fr}}.beach li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair)}.beach span>b{display:block;font-size:16px}.beach .ln{margin-right:2px}.beach small{color:var(--mute);font-size:13.5px}.beach .ub{flex:none;font:700 13px "Source Sans 3",sans-serif;text-decoration:none;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 12px}
 .c-cen{background:#a8681d}.c-pena{background:#c8102e}.c-reg{background:#2f6b3a}.c-roca{background:#0f5b8c}.c-coast{background:#0e7f7a}.c-que{background:#6b4fa0}
-.tix{display:grid;gap:10px}@media(min-width:700px){.tix{grid-template-columns:1fr 1fr 1fr}}
-.tix a{display:block;text-decoration:none;border:1px solid var(--hair);border-radius:14px;padding:14px 16px}.tix a:hover{border-color:var(--ink)}.tix b{display:block;font-size:17px}.tix span{color:var(--mute);font-size:14px}
+.tix{display:grid;gap:12px}@media(min-width:600px){.tix{grid-template-columns:1fr 1fr}}@media(min-width:1000px){.tix{grid-template-columns:1fr 1fr 1fr}}
+.tix a{display:flex;align-items:center;gap:16px;text-decoration:none;border:1px solid var(--hair);border-radius:18px;padding:14px 18px 14px 14px;transition:border-color .15s,transform .15s}.tix a:hover{border-color:var(--ink);transform:translateY(-2px)}
+.tix .pic{flex:none;width:64px;height:64px;border-radius:16px;color:#fff;display:flex;align-items:center;justify-content:center}.tix .pic svg{width:38px;height:38px}
+.tix .tt{flex:1;min-width:0}.tix b{display:block;font:800 18px/1.2 Inter,sans-serif}.tix .tt span{color:var(--mute);font-size:14px}.tix .ar{flex:none;font-weight:800;font-size:18px;color:var(--mute2)}
 .faq{}.faq details{border-bottom:1px solid var(--hair);padding:14px 0}.faq summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";color:var(--mute)}.faq details[open] summary::after{content:"–"}.faq p{margin:8px 0 0;color:var(--mute2)}
 .support{margin:40px 0 0;padding:18px;border-radius:16px;background:var(--soft)}.support p{margin:0 0 12px}.support button{border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:700 16px "Source Sans 3",sans-serif;padding:13px 18px;cursor:pointer;width:100%}
 .kofiw{border-radius:14px;overflow:hidden;background:#fff;margin-top:12px}.kofiw iframe{display:block;width:100%;height:640px;border:0}
@@ -94,7 +113,7 @@ h2{font:800 24px/1.2 Inter,sans-serif;margin:40px 0 14px;letter-spacing:-.01em}
 <body>
 <header class="top">
   <a class="brand" href="/" aria-label="Linha de Sintra"><svg class="logo" viewBox="-4 -16 260 224" aria-hidden="true"><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--gold)" stroke-width="50" stroke-linejoin="round"></path><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--band)" stroke-width="30" stroke-linejoin="round"></path><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--gold)" stroke-width="50" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--band)" stroke-width="30" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linejoin="round"></path></svg><span class="word"><span class="ledw" data-led="LINHA DE" aria-hidden="true"></span><span class="ledw" data-led="SINTRA" aria-hidden="true"></span></span></a>
-  <nav class="htabs" aria-label="On this page"><a href="#trains" class="on">Trains</a><a href="#places">Places</a><a href="#tickets">Tickets</a><a href="#faq">FAQ</a></nav>
+  <nav class="htabs" aria-label="On this page"><a href="#trains" class="on">1 Train</a><a href="#arrive">2 Arrive</a><a href="#places">3 Where to go</a><a href="#tickets">4 Tickets</a></nav>
   <span class="clock" id="clock"><svg id="led" aria-hidden="true"></svg></span>
   <button class="burger" id="burger" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </header>
@@ -103,37 +122,23 @@ h2{font:800 24px/1.2 Inter,sans-serif;margin:40px 0 14px;letter-spacing:-.01em}
   <a href="#tickets" data-close><span>Palace tickets<small>Official ticket offices only</small></span><span aria-hidden="true">›</span></a>
   <a href="#tip" data-close><span>Leave a tip<small>Free, independent and ad-free</small></span><span aria-hidden="true">›</span></a>
 </div></div>
-<nav class="tabs" aria-label="On this page"><div class="wrap"><a href="#trains" class="on">Trains</a><a href="#places">Places</a><a href="#tickets">Tickets</a><a href="#faq">FAQ</a></div></nav>
+<nav class="tabs" aria-label="On this page"><div class="wrap"><a href="#trains" class="on">1 Train</a><a href="#arrive">2 Arrive</a><a href="#places">3 Where to go</a><a href="#tickets">4 Tickets</a></div></nav>
 <main class="wrap">
-  <section class="intro">
-    <div><h1>Lisbon → Sintra by train</h1>
-    <p>The easiest way to Sintra. Live countdown from the official CP timetable.</p></div>
-    <div class="facts"><div><b>40 min</b><span>from Rossio</span></div><div><b>~€2.50</b><span>one way</span></div><div><b>2–4</b><span>trains an hour</span></div></div>
-  </section>
+  <section class="intro"><h1>Lisbon → Sintra by train</h1><p>A day in Sintra in four steps. 40 min · ~€2.50 · 2–4 trains an hour.</p></section>
 
-  <section id="trains">
-  <h2>Next trains</h2>
-  <div class="trains"><div>
+  <section class="step" id="trains"><div class="num" aria-hidden="true">1</div><div class="sc">
+    <h2>Catch the train</h2><p class="sub">From any of 7 stations in Lisbon. Rossio is the most central.</p>
     <div class="ctl"><div class="seg" role="group" aria-label="Direction"><button type="button" data-dir="to" aria-pressed="true">To Sintra</button><button type="button" data-dir="back" aria-pressed="false">Back to Lisbon</button></div>
     <label class="fromw" id="fromw">from <select id="from" aria-label="Departure station in Lisbon"></select></label></div>
-    <div id="hero"></div>
-    <div id="deps"><p class="note">Loading the timetable…</p></div>
+    <div class="board"><div id="hero"></div><div id="deps"><p class="note">Loading the timetable…</p></div></div>
     <p class="lastb" id="lastb" hidden></p>
-  </div><div>
-    <h3 class="vh">How it works</h3>
-    <ol class="how">
-      <li><i>1</i><b>Any Lisbon station</b><span>Rossio, Campolide, Benfica, Sete Rios, Entrecampos, Roma-Areeiro or Oriente.</span></li>
-      <li><i>2</i><b>Navegante card</b><span>A €0.50 reusable card plus a ticket, from the machines (English menu, cards accepted).</span></li>
-      <li><i>3</i><b>Tap at the gate</b><span>No seat reservations. Take any train to Sintra.</span></li>
-      <li><i>4</i><b>Sintra or Portela?</b><span>Sintra is the last stop, Portela de Sintra the one before. See below.</span></li>
-    </ol>
-  </div></div>
-  </section>
+    <div class="tips"><div><b>Navegante card</b>€0.50 at the station machines (English menu, cards accepted), plus your ticket.</div><div><b>Tap at the gate</b>No seat reservations. Take any train to Sintra.</div></div>
+  </div></section>
 
-  <section id="places">
-  <h2>Your day in Sintra</h2>
-  <div class="rule"><div><b>Palaces and the old town → Sintra</b>The last stop. Buses 434 and 435 leave from outside.</div><div><b>Beaches → Portela de Sintra</b>One stop before Sintra, and the area's main bus terminal.</div></div>
-  <div class="trip" role="img" aria-label="Train from Lisbon to Portela de Sintra and Sintra. From Sintra: walk to the historic centre, bus 434 to Pena and the Moorish Castle, bus 435 to Regaleira and Monserrate, bus 1253 to Cabo da Roca. From Portela de Sintra: buses to the beaches.">
+  <section class="step" id="arrive"><div class="num" aria-hidden="true">2</div><div class="sc">
+    <h2>Get off at the right stop</h2><p class="sub">Every train stops at both.</p>
+    <div class="arrive"><div><span class="lbl">Last stop</span><h3>Sintra</h3><p>Palaces, historic centre, Regaleira, Monserrate, Cabo da Roca</p></div><div><span class="lbl">One stop before</span><h3>Portela de Sintra</h3><p>Beaches · the area's main bus terminal</p></div></div>
+    <div class="trip" role="img" aria-label="Train from Lisbon to Portela de Sintra and Sintra. From Sintra: walk to the historic centre, bus 434 to Pena and the Moorish Castle, bus 435 to Regaleira and Monserrate, bus 1253 to Cabo da Roca. From Portela de Sintra: buses to the beaches.">
   <svg class="tw" viewBox="0 0 640 236">
    <g font-size="13">
    <line x1="24" y1="112" x2="300" y2="112" stroke="#00a650" stroke-width="7" stroke-linecap="round"/>
@@ -158,52 +163,45 @@ h2{font:800 24px/1.2 Inter,sans-serif;margin:40px 0 14px;letter-spacing:-.01em}
    <path d="M70 230 C115 230 112 268 150 268" stroke="#2f6b3a" stroke-width="4" fill="none"/><circle cx="156" cy="268" r="7" fill="#2f6b3a"/><text x="170" y="272" fill="var(--ink)"><tspan font-weight="700">Regaleira</tspan> · 435</text>
    <path d="M70 230 C115 230 112 304 150 304" stroke="#0f5b8c" stroke-width="4" fill="none"/><circle cx="156" cy="304" r="7" fill="#0f5b8c"/><text x="170" y="308" fill="var(--ink)"><tspan font-weight="700">Cabo da Roca</tspan> · 1253</text>
    </g></svg></div>
+  </div></section>
 
-  <div class="places">
-   <article class="card"><div class="hd c-pena"><div><h3>Pena Palace &amp; Moorish Castle</h3><p>On top of the hill</p></div><div class="pg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M6 21V11l3-3 3 3v10M12 21V9l2-5 2 5v12M16 21v-8h3v8"/></svg></div></div>
-    <div class="bd"><div class="go"><span><b class="ln">434</b> from Sintra station</span></div>
-    <p>Scotturb's one-way loop: up to the Moorish Castle and Pena, then back down through the historic centre. Expect queues in high season.</p>
+  <section class="step" id="places"><div class="num" aria-hidden="true">3</div><div class="sc">
+    <h2>Choose where to go</h2><p class="sub">How to get there from the station. Tap a place for live buses and tickets.</p>
+    <div class="pls">
+   <article class="pl"><button type="button" class="plh" aria-expanded="false" aria-controls="pd0"><span class="sw c-pena"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M6 21V11l3-3 3 3v10M12 21V9l2-5 2 5v12M16 21v-8h3v8"/></svg></span><span class="plt"><b>Pena Palace &amp; Moorish Castle</b><span class="go"><span><b class="ln">434</b> from Sintra station</span></span></span><span class="mo">More <i aria-hidden="true">›</i></span></button>
+    <div class="pd" id="pd0" hidden><p>Scotturb's one-way loop: up to the Moorish Castle and Pena, then back down through the historic centre. Expect queues in high season.</p>
     <a class="tk" href="https://bilheteira.parquesdesintra.pt/local/parque-e-palacio-nacional-da-pena/1160/en" target="_blank" rel="noopener">Pena tickets ↗</a><a class="tk" href="https://bilheteira.parquesdesintra.pt/local/castelo-dos-mouros/1161/en" target="_blank" rel="noopener">Moorish Castle tickets ↗</a></div></article>
-
-   <article class="card"><div class="hd c-cen"><div><h3>Historic centre</h3><p>National Palace of Sintra</p></div><div class="pg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-5h6v5"/></svg></div></div>
-    <div class="bd"><div class="go"><span>Walk · about 1.5 km from Sintra station</span></div>
-    <p>The National Palace, cafés and the start of most walks. Quinta da Regaleira is a little further on.</p>
+   <article class="pl"><button type="button" class="plh" aria-expanded="false" aria-controls="pd1"><span class="sw c-cen"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-5h6v5"/></svg></span><span class="plt"><b>Historic centre</b><span class="go"><span>Walk · about 1.5 km from Sintra station</span></span></span><span class="mo">More <i aria-hidden="true">›</i></span></button>
+    <div class="pd" id="pd1" hidden><p>The National Palace, cafés and the start of most walks. Quinta da Regaleira is a little further on.</p>
     <a class="tk" href="https://bilheteira.parquesdesintra.pt/local/palacio-nacional-de-sintra/1166/en" target="_blank" rel="noopener">National Palace tickets ↗</a></div></article>
-
-   <article class="card"><div class="hd c-reg"><div><h3>Quinta da Regaleira &amp; Monserrate</h3><p>Gardens, wells and palaces to the west</p></div><div class="pg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M12 15c-4 0-7-2-7-6a7 7 0 0 1 14 0c0 4-3 6-7 6z"/></svg></div></div>
-    <div class="bd"><div class="go"><span><b class="ln">435</b> Regaleira · Monserrate</span><span><b class="ln cm">1253</b> Monserrate</span></div>
-    <p>Regaleira is also a short walk on from the historic centre.</p>
+   <article class="pl"><button type="button" class="plh" aria-expanded="false" aria-controls="pd2"><span class="sw c-reg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M12 15c-4 0-7-2-7-6a7 7 0 0 1 14 0c0 4-3 6-7 6z"/></svg></span><span class="plt"><b>Quinta da Regaleira &amp; Monserrate</b><span class="go"><span><b class="ln">435</b> Regaleira · Monserrate</span><span><b class="ln cm">1253</b> Monserrate</span></span></span><span class="mo">More <i aria-hidden="true">›</i></span></button>
+    <div class="pd" id="pd2" hidden><p>Regaleira is also a short walk on from the historic centre.</p>
     <a class="tk" href="https://regaleira.byblueticket.pt" target="_blank" rel="noopener">Regaleira tickets ↗</a><a class="tk" href="https://bilheteira.parquesdesintra.pt/local/parque-e-palacio-de-monserrate/1165/en" target="_blank" rel="noopener">Monserrate tickets ↗</a></div></article>
-
-   <article class="card"><div class="hd c-roca"><div><h3>Cabo da Roca</h3><p>Westernmost point of mainland Europe</p></div><div class="pg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21l1-12h4l1 12M8 21h8M10 9V6h4v3M12 3v1M5 6l2 1M19 6l-2 1"/></svg></div></div>
-    <div class="bd"><div class="go"><span><b class="ln cm">1253</b> from Sintra station</span><span><b class="ln cm">1624</b> from Portela de Sintra</span></div>
-    <p>Next 1253 from Sintra station:</p>
+   <article class="pl"><button type="button" class="plh" aria-expanded="false" aria-controls="pd3"><span class="sw c-roca"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21l1-12h4l1 12M8 21h8M10 9V6h4v3M12 3v1M5 6l2 1M19 6l-2 1"/></svg></span><span class="plt"><b>Cabo da Roca</b><span class="go"><span><b class="ln cm">1253</b> from Sintra station</span><span><b class="ln cm">1624</b> from Portela de Sintra</span></span></span><span class="mo">More <i aria-hidden="true">›</i></span></button>
+    <div class="pd" id="pd3" hidden><p>Next 1253 from Sintra station:</p>
     <ul class="live" id="bus"><li class="note">Loading…</li></ul></div></article>
-
-   <article class="card wide"><div class="hd c-que"><div><h3>On the way: Queluz</h3><p>Queluz National Palace</p></div><div class="pg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M5 18l-1-10 5 4 3-6 3 6 5-4-1 10"/></svg></div></div>
-    <div class="bd"><div class="go"><span>Walk · about 1 km from Queluz-Belas station</span></div>
-    <p>Same train line, halfway between Lisbon and Sintra.</p>
-    <a class="tk" href="https://bilheteira.parquesdesintra.pt/local/palacio-nacional-e-jardins-de-queluz/1164/en" target="_blank" rel="noopener">Queluz tickets ↗</a></div></article>
-   <article class="card wide"><div class="hd c-coast"><div><h3>Sintra beaches</h3><p>Buses from Portela de Sintra</p></div><div class="pg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M17 8a3 3 0 1 0-6 0"/></svg></div></div>
-    <div class="bd"><ul class="beach" id="beach"></ul>
+   <article class="pl"><button type="button" class="plh" aria-expanded="false" aria-controls="pd4"><span class="sw c-coast"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M17 8a3 3 0 1 0-6 0"/></svg></span><span class="plt"><b>Sintra beaches</b><span class="go"><span>8 beaches · buses from Portela de Sintra</span></span></span><span class="mo">More <i aria-hidden="true">›</i></span></button>
+    <div class="pd" id="pd4" hidden><ul class="beach" id="beach"></ul>
     <p>Next buses to the beaches from Portela de Sintra:</p>
     <ul class="live" id="busp"><li class="note">Loading…</li></ul></div></article>
+   <article class="pl"><button type="button" class="plh" aria-expanded="false" aria-controls="pd5"><span class="sw c-que"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M5 18l-1-10 5 4 3-6 3 6 5-4-1 10"/></svg></span><span class="plt"><b>On the way: Queluz</b><span class="go"><span>Walk · about 1 km from Queluz-Belas station</span></span></span><span class="mo">More <i aria-hidden="true">›</i></span></button>
+    <div class="pd" id="pd5" hidden><p>Same train line, halfway between Lisbon and Sintra.</p>
+    <a class="tk" href="https://bilheteira.parquesdesintra.pt/local/palacio-nacional-e-jardins-de-queluz/1164/en" target="_blank" rel="noopener">Queluz tickets ↗</a></div></article>
+    </div>
+  </div></section>
 
-
-  </div>
-  </section>
-
-  <section id="tickets">
-  <h2>Palace tickets: buy them official</h2>
-  <div class="tix">
-   <a href="https://bilheteira.parquesdesintra.pt/local/parque-e-palacio-nacional-da-pena/1160/en" target="_blank" rel="noopener"><b>Pena Palace ↗</b><span>Timed entry: book ahead</span></a>
-   <a href="https://bilheteira.parquesdesintra.pt/local/castelo-dos-mouros/1161/en" target="_blank" rel="noopener"><b>Moorish Castle ↗</b><span>Parques de Sintra</span></a>
-   <a href="https://bilheteira.parquesdesintra.pt/local/palacio-nacional-de-sintra/1166/en" target="_blank" rel="noopener"><b>National Palace of Sintra ↗</b><span>Parques de Sintra</span></a>
-   <a href="https://regaleira.byblueticket.pt" target="_blank" rel="noopener"><b>Quinta da Regaleira ↗</b><span>Official ticket office</span></a>
-   <a href="https://bilheteira.parquesdesintra.pt/local/parque-e-palacio-de-monserrate/1165/en" target="_blank" rel="noopener"><b>Monserrate ↗</b><span>Parques de Sintra</span></a>
-   <a href="https://bilheteira.parquesdesintra.pt/local/palacio-nacional-e-jardins-de-queluz/1164/en" target="_blank" rel="noopener"><b>Queluz ↗</b><span>Parques de Sintra</span></a>
-  </div>
-  </section>
+  <section class="step" id="tickets"><div class="num" aria-hidden="true">4</div><div class="sc">
+    <h2>Buy palace tickets (official only)</h2><p class="sub">Pena has timed entry: book ahead.</p>
+    <div class="tix">
+     <a href="https://bilheteira.parquesdesintra.pt/local/parque-e-palacio-nacional-da-pena/1160/en" target="_blank" rel="noopener"><span class="pic" style="background:#c8102e"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40h32M11 40V24h8v16M19 40V18l5-8 5 8v22M29 40V27h8v13"/><circle cx="24" cy="23" r="2.5"/><path d="M15 24v-4M33 27v-4"/></svg></span><span class="tt"><b>Pena Palace</b><span>Timed entry · book ahead</span></span><span class="ar" aria-hidden="true">↗</span></a>
+     <a href="https://bilheteira.parquesdesintra.pt/local/castelo-dos-mouros/1161/en" target="_blank" rel="noopener"><span class="pic" style="background:#6e6a61"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40h36M10 40V20h6v4h4v-4h8v4h4v-4h6v20"/><path d="M21 40v-8a3 3 0 0 1 6 0v8"/></svg></span><span class="tt"><b>Moorish Castle</b><span>Walls with a view</span></span><span class="ar" aria-hidden="true">↗</span></a>
+     <a href="https://bilheteira.parquesdesintra.pt/local/palacio-nacional-de-sintra/1166/en" target="_blank" rel="noopener"><span class="pic" style="background:#a8681d"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40h36M9 40V26h30v14"/><path d="M14 26l3-16 3 16M28 26l3-16 3 16"/><path d="M14 33h4M22 33h4M30 33h4"/></svg></span><span class="tt"><b>National Palace</b><span>In the historic centre</span></span><span class="ar" aria-hidden="true">↗</span></a>
+     <a href="https://regaleira.byblueticket.pt" target="_blank" rel="noopener"><span class="pic" style="background:#2f6b3a"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="4"/><path d="M24 8v6M24 34v6"/></svg></span><span class="tt"><b>Quinta da Regaleira</b><span>Initiation well · own ticket office</span></span><span class="ar" aria-hidden="true">↗</span></a>
+     <a href="https://bilheteira.parquesdesintra.pt/local/parque-e-palacio-de-monserrate/1165/en" target="_blank" rel="noopener"><span class="pic" style="background:#0e7f7a"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40h32M12 40V28h24v12"/><path d="M16 28a8 8 0 0 1 16 0"/><path d="M24 20v-6M22 14h4"/><path d="M20 40v-6h8v6"/></svg></span><span class="tt"><b>Monserrate</b><span>Palace and gardens</span></span><span class="ar" aria-hidden="true">↗</span></a>
+     <a href="https://bilheteira.parquesdesintra.pt/local/palacio-nacional-e-jardins-de-queluz/1164/en" target="_blank" rel="noopener"><span class="pic" style="background:#6b4fa0"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 34h28M12 34l-3-16 8 6 7-12 7 12 8-6-3 16"/><path d="M10 40h28"/></svg></span><span class="tt"><b>Queluz Palace</b><span>On the way, Queluz-Belas</span></span><span class="ar" aria-hidden="true">↗</span></a>
+    </div>
+  
+  </div></section>
 
   <div class="endgrid"><section id="faq">
   <h2>Questions</h2>
@@ -249,15 +247,16 @@ function render(){const t=now(),L=trips(t);
  const dest=r=>dir==='to'?'Sintra':r.to;
  if(L.length){const r=L[0],w=r.m-t,mm=mins(w),nw=w<=0;
   $('hero').innerHTML=`<div class="hero"><div><div class="k">NEXT TRAIN · ${(dir==='to'?NAME[from]:'Sintra').toUpperCase()}</div><div class="h">${hm(r.m)}</div><div class="d"><span class="code" style="background:${COL[r.c]||'#999'}"></span><b>${dest(r)}</b> <small>· arrives ${hm(r.arr)}</small></div></div><div class="m ${tone(w)}" role="img" aria-label="${nw?'Leaving now':'Leaves in '+mm+' minutes'}">${mm<100?ledSvg(nw?'0':String(mm)):''}<span>${nw?'NOW':'MIN'}</span></div></div>`}else $('hero').innerHTML='';
- $('deps').innerHTML=L.slice(1,5).map(r=>{const w=r.m-t,mm=mins(w);
+ $('deps').innerHTML=L.slice(1,3).map(r=>{const w=r.m-t,mm=mins(w);
   return`<div class="dep"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${COL[r.c]||'#999'}"></span>${dest(r)}<small>arrives ${hm(r.arr)} · ${Math.round(r.arr-r.m)} min</small></span><span class="s ${tone(w)}" aria-label="${mm} min">${mm<100?ledSvg(mm+"'"):''}</span></div>`}).join('')||(L.length?'':'<p class="note">No more trains today.</p>');
  if(dir==='back'&&HOR){const today=trips(0).filter(r=>r.m<1620);const z=today[today.length-1];$('lastb').hidden=!z;if(z)$('lastb').innerHTML=`Last train back tonight: <b>${hm(z.m)}</b> from Sintra to ${z.to}.`}else $('lastb').hidden=true}
 function tick(){const t=now(),s=hm(Math.floor(t));if(s!==last){last=s;$('led').outerHTML=ledSvg(s).replace('<svg','<svg id="led"');render()}}
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-dir]');if(!b)return;dir=b.dataset.dir;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('from').addEventListener('change',e=>{from=e.target.value;render()});
 $('tip').addEventListener('click',()=>{const w=$('kofiw'),f=$('kofiF');if(!f.src)f.src=f.dataset.src;w.hidden=!w.hidden});
-(()=>{const T=[...document.querySelectorAll('.tabs a,.htabs a')],ids=['#trains','#places','#tickets','#faq'],S=ids.map(h=>document.querySelector(h));
+(()=>{const T=[...document.querySelectorAll('.tabs a,.htabs a')],ids=['#trains','#arrive','#places','#tickets'],S=ids.map(h=>document.querySelector(h));
  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const h='#'+e.target.id;T.forEach(a=>a.classList.toggle('on',a.getAttribute('href')===h))}})},{rootMargin:'-30% 0px -60% 0px'});S.forEach(s=>s&&io.observe(s))})();
+document.querySelectorAll('.plh').forEach(b=>b.addEventListener('click',()=>{const d=$(b.getAttribute('aria-controls')),o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o))}));
 const menuT=o=>{$('menu').hidden=!o;$('burger').setAttribute('aria-expanded',String(o))};
 $('burger').addEventListener('click',()=>menuT($('menu').hidden));$('menuBg').addEventListener('click',()=>menuT(false));
 document.querySelectorAll('.mc [data-close]').forEach(a=>a.addEventListener('click',()=>menuT(false)));
