@@ -62,6 +62,7 @@ export default {
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.hostname === 'imnotfrom.linhadesintra.pt') return Response.redirect('https://linhadesintra.pt/visit-sintra', 301);
     if (url.pathname === '/api/snapshot') {
       const snap = await env.KV.get('snapshot');
       return new Response(snap || '{"stations":{},"updated":0}', {
