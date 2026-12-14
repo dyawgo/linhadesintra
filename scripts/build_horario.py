@@ -141,7 +141,12 @@ def osm(pos):
 PRAIAS = {'sju':'sao juliao','mag':'magoito','aze':'azenhas do mar','mac':'praia das macas','peq':'praia pequena','gra':'praia grande','adr':'adraga','urs':'ursa'}
 def praias(cms, cml):
     """Praias de Sintra: coordenadas (OpenStreetMap) e linhas da Carris Metropolitana a menos de 900 m."""
-    el = overpass('[out:json][timeout:90];nwr["natural"="beach"]["name"](38.76,-9.52,38.96,-9.38);out center tags;')
+    import time
+    el = None
+    for i in range(3):
+        el = overpass('[out:json][timeout:90];nwr["natural"="beach"]["name"](38.76,-9.52,38.96,-9.38);out center tags;')
+        if el: break
+        time.sleep(40)
     if not el: print('praias: OpenStreetMap indisponível'); return None
     out = {}
     for k, key in PRAIAS.items():
