@@ -141,6 +141,14 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 @media(max-width:374px){.pickw .pickbtn{padding-right:28px}.clr{width:28px;height:28px;right:2px}.clr svg{width:14px;height:14px}.clock svg{height:24px}.statusbar .status li{font-size:11.5px;gap:4px}.route{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route .swap{width:34px;height:34px}.pickbtn{padding:8px 10px}.pickbtn .nm{font-size:16px}.hero .h{font-size:24px}.hero .m svg{height:42px}.stinfo .pi .pg{width:34px;height:34px}.stinfo .pi .pg.pk{height:40px}}
 .routesec{padding:16px max(4vw,16px) 0;max-width:760px}.routesec .nearrow{margin:0 2px 12px}.nu{white-space:nowrap}.gm{display:inline-flex;align-items:center;gap:5px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 0}.gm svg{width:13px;height:13px;flex:none}.wrap .col{padding-top:16px}
 .locate[hidden]{display:none}
+.trpop{position:absolute;z-index:5;min-width:200px;max-width:260px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13.5px;animation:fade .15s}
+.trpop[hidden]{display:none}
+.trpop::after{content:"";position:absolute;left:calc(var(--ax,50%) - 7px);bottom:-6px;width:14px;height:14px;background:var(--ink);transform:rotate(45deg);border-radius:2px}
+.trpop.below::after{bottom:auto;top:-6px}
+.tph{display:flex;align-items:center;gap:7px;font-size:15px}.tph .code{margin:0}.tph .x{margin-left:auto;background:none;border:0;color:inherit;opacity:.6;font-size:15px;min-width:32px;min-height:32px;margin-right:-8px;cursor:pointer}
+.tpn{font-size:12px;opacity:.65;margin:0 0 6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tpn .tg{border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:1}
+.tpr{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-top:1px solid rgba(127,127,127,.25)}.tpr span:first-child{opacity:.7}.tpr b{font-weight:700}
+
 #trs .tb{stroke:var(--bg);stroke-width:1.4;stroke-linejoin:round}#trs .tw{fill:var(--bg);opacity:.85}
 #trs .trn{cursor:pointer}.trico{width:22px;height:10px;vertical-align:-1px;margin-left:2px}#trs .trn.sel .tb{stroke:var(--ink);stroke-width:2}
 #trs .ring{fill:none;stroke:var(--c);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
@@ -285,7 +293,7 @@ body{padding-bottom:96px}
 
 </section>
 <section class="mapsec" aria-label="Mapa da linha">
-  <div class="traininfo" id="traininfo" hidden></div>
+  <div class="traininfo" id="traininfo" hidden></div><div class="trpop" id="trpop" role="dialog" aria-live="polite" hidden></div>
   <div class="maphead"><p class="maphint" id="maphint" aria-live="polite"></p><div class="zoom" role="group" aria-label="Zoom do mapa"><button id="zOut" type="button" aria-label="Diminuir mapa">−</button><button id="zIn" type="button" aria-label="Aumentar mapa">+</button></div></div>
   <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="stn"></g><g id="trs"></g></svg></div>
 </section>
@@ -494,7 +502,7 @@ function drawTrains(t){if(!G.P)return;let s='',lab='';const RI=routeInfo();TRS=[
  for(const l of L){const list=DATA()?liveTrains(l,t):simTrains(l,t);
   for(const tr of list){const i=Math.min(Math.floor(tr.p),l.st.length-2),f=tr.p-i,pt=along(pairPts(l.st[i],l.st[i+1]),f);
    const o=LANE[l.code],ang=pt.ang*180/Math.PI+(tr.dir?180:0),x=pt.x,y=pt.y+o;
-   const idx=TRS.push({l,x:tr})-1,n=tr.tr&&tr.tr.n,isSel=selTrain&&n===selTrain,mine=!!(sel&&HERO_N&&n===HERO_N);
+   const idx=TRS.push({l,x:tr,px:x,py:y})-1,n=tr.tr&&tr.tr.n,isSel=selTrain&&n===selTrain,mine=!!(sel&&HERO_N&&n===HERO_N);
    let op=lineOp(l,RI);if(sel&&HERO_N&&!mine&&!isSel)op*=.45;
    s+=`<g class="trn${mine?' mine':''}${isSel?' sel':''}" data-i="${idx}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(1.3)" opacity="${op}" style="--c:${l.color}">`
     +`<rect x="-16" y="-12" width="32" height="24" fill="transparent"/>`
@@ -506,12 +514,29 @@ function drawTrains(t){if(!G.P)return;let s='',lab='';const RI=routeInfo();TRS=[
    if(trHint&&(!hintAt||Math.abs(x-cx)<Math.abs(hintAt[0]-cx)))hintAt=[x,y]}}
  $('trs').innerHTML=s+lab;renderTrainInfo(t);
 }
-function renderTrainInfo(t){const el=$('traininfo');if(!el)return;let h='';
+let popKey='';
+function renderTrainInfo(t){const el=$('trpop');$('traininfo').hidden=true;
  const it=selTrain&&TRS.find(z=>z.x.tr&&z.x.tr.n===selTrain);
- if(it){const tr=it.x.tr,st=Object.entries(tr.at).map(([k,a])=>[k,a.t+tr.delay]).sort((a,b)=>a[1]-b[1]),nx=st.find(z=>z[1]>=t-0.3),dest=pretty(tr.d);
-  h=`<span class="code" style="background:${it.l.color}"></span><b>Comboio ${esc(tr.n)}</b> · para ${esc(dest)}${nx?` · ${nx[1]-t<0.6?'em':'próxima paragem:'} ${esc(ST[nx[0]][0])}${nx[1]-t<0.6?'':' às '+hm(nx[1])}`:''}<button class="x" aria-label="Fechar">✕</button>`}
- else if(selTrain)selTrain=null;
- if(el.innerHTML!==h)el.innerHTML=h;el.hidden=!h}
+ if(!it){if(selTrain)selTrain=null;if(!el.hidden){el.hidden=true;popKey=''}return}
+ const tr=it.x.tr,T=k=>tr.at[k]?tr.at[k].t+tr.delay:null,st=Object.keys(tr.at).map(k=>[k,T(k)]).sort((a,b)=>a[1]-b[1]);
+ const nx=st.find(z=>z[1]>=t-0.3),last=st[st.length-1],first=st[0][1];
+ const lastDay=DATA()&&!DATA().trains.some(o=>o!==tr&&!o.sup&&o.code===tr.code&&o.d===tr.d&&Math.min(...Object.values(o.at).map(a=>a.t))>first);
+ const mins=v=>{const w=v-t;return w<=0?'agora':Math.max(1,Math.ceil(w-1/60))+' min'};
+ const rows=[];
+ if(nx)rows.push(['Próxima',`${esc(ST[nx[0]][0])} · ${hm(nx[1])}`]);
+ if(sel&&tr.at[sel]){const v=T(sel);rows.push([esc(sn(sel)),v>=t-0.3?`${hm(v)} · <b>${mins(v)}</b>`:'já passou'])}
+ if(dst&&tr.at[dst]&&(!sel||!tr.at[sel]||T(dst)>T(sel)))rows.push([esc(sn(dst)),`chega ${hm(T(dst))}`]);
+ if(last&&(!dst||last[0]!==dst))rows.push(['Fim',`${esc(ST[last[0]]?ST[last[0]][0]:pretty(tr.d))} · ${hm(last[1])}`]);
+ const tags=(tr.code==='RG'?'<span class="tg">Regional</span>':'')+(lastDay?'<span class="tg">Último do dia</span>':'');
+ const h=`<div class="tph"><span class="code" style="background:${it.l.color}"></span><b>Para ${esc(pretty(tr.d))}</b><button class="x" aria-label="Fechar">✕</button></div><div class="tpn">Comboio ${esc(tr.n)}${tags}</div>`+rows.map(([a,b])=>`<div class="tpr"><span>${a}</span><span>${b}</span></div>`).join('');
+ if(popKey!==h){el.innerHTML=h;popKey=h}el.hidden=false;
+ /* posição: acompanha o comboio */
+ const sc=dia.parentNode,sec=el.parentNode.getBoundingClientRect(),sr=sc.getBoundingClientRect();
+ const px=sr.left-sec.left+it.px*Z-sc.scrollLeft,py=sr.top-sec.top+it.py*Z,w=el.offsetWidth,hh=el.offsetHeight;
+ const left=Math.max(8,Math.min(sec.width-w-8,px-w/2)),above=py-hh-18>0;
+ el.style.left=left+'px';el.style.top=(above?py-hh-16:py+16)+'px';el.classList.toggle('below',!above);el.style.setProperty('--ax',Math.max(14,Math.min(w-14,px-left))+'px');
+ if(px<-20||px>sec.width+20)el.style.visibility='hidden';else el.style.visibility=''}
+$('trpop').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null;drawTrains(curT())}});
 $('trs').addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(!g)return;if(trHint){trHint=false;try{localStorage.setItem('lds-trhint','1')}catch(_){}}const it=TRS[+g.dataset.i];if(!it||!it.x.tr)return;selTrain=selTrain===it.x.tr.n?null:it.x.tr.n;drawTrains(curT())});
 $('traininfo').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null;drawTrains(curT())}});
 let centered=false;const ro=new ResizeObserver(()=>{drawBase();drawTrains(curT());if(!centered){centered=true;requestAnimationFrame(()=>centerSel())}});ro.observe(dia.parentNode);
