@@ -34,7 +34,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 .clock,.dep .h,.nrow .t{font-family:Inter,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.beta{background:#ecebe6;color:#111;border-bottom:1px solid #d6d4cd;padding:9px max(4vw,16px);font-size:13px;line-height:1.45}.beta b{font-weight:800}
+.beta{background:#ecebe6;color:#111;border-bottom:1px solid #d6d4cd;padding:9px max(4vw,16px);font-size:13px;line-height:1.45}.beta b{font-weight:800}.tick{background:#121110;color:#ffb21a;border-top:1px solid #2a2825;border-bottom:0;padding:9px 0;overflow:hidden;white-space:nowrap;line-height:0}.tkw{display:block;color:inherit;overflow:hidden}.tkr{display:inline-flex;gap:0;will-change:transform;animation:tick var(--d,40s) linear infinite}.tkr svg{display:block;height:15px;width:auto;flex:none;padding-right:64px}.tick:hover .tkr{animation-play-state:paused}@keyframes tick{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--cw,50%)))}}@media(max-width:600px){.tkr svg{height:13px;padding-right:48px}.tick{padding:8px 0}}@media (prefers-reduced-motion:reduce){.tkr{animation:none}.tkw{overflow-x:auto}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -74,7 +74,7 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
   <button class="clock" id="clock" type="button" aria-live="off" title="Mudar entre 24 h e AM/PM"><svg id="led" aria-hidden="true"></svg><span class="vh" id="clocktxt">--:--</span></button>
 </header>
 <div id="avisos"></div>
-<div class="beta" role="note"><b>Versão de teste.</b> <span id="betatxt">Os horários são aproximados e ainda não mostramos atrasos.</span> Confirma no <a href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">site da CP</a> ou na estação.</div>
+<div class="beta tick" role="note"><span class="vh" id="betatxt">Versão de teste. Horário oficial da CP. Ainda não mostramos atrasos nem supressões.</span> <a class="vh" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Confirma no site da CP</a><a class="tkw" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="tkr" id="tkr"></span></a></div>
 
 <style>
 .wrap{display:block;max-width:760px}
@@ -279,6 +279,32 @@ body{padding-bottom:96px}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.col+.col{border-top:1px solid var(--hair)}
  body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}.statusbar{order:2}.routesec{order:3}.mapsec{order:4}.stinfo{order:5}.stpanel{order:6}main.wrap{order:7}#imnotfrom{order:8}.kofi{order:9}
  .wrap>.col:last-child{order:-1;border-top:0}.wrap>.col:first-child{border-top:1px solid var(--hair)}}
+/* desktop: mapa a toda a largura, partidas + estação em duas colunas */
+@media(min-width:1024px){
+ body{display:grid;grid-template-columns:minmax(24px,1fr) minmax(0,800px) minmax(0,460px) minmax(24px,1fr);column-gap:0;align-content:start}
+ body>.top,body>.beta{grid-column:1/-1}
+ body>.top{grid-row:1;padding-left:max(24px,calc((100vw - 1260px)/2));padding-right:max(24px,calc((100vw - 1260px)/2))}
+ body>.beta{grid-row:2}
+ body>.statusbar{grid-column:2/4;grid-row:3;max-width:none;padding-left:0;padding-right:0}
+ body>.routesec{grid-column:2/4;grid-row:4;max-width:none;padding:22px 0 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 32px}
+ body>.routesec .nearrow{grid-column:2;grid-row:1;margin:0}
+ body>.routesec .route{grid-column:1;grid-row:1;max-width:760px}
+ body>.routesec .routeact{grid-column:1/3}
+ body>.mapsec{grid-column:2/4;grid-row:5}
+ body>.mapsec .mapscroll{max-width:none}
+ body>.mapsec .maphead,body>.mapsec .traininfo{padding-left:0;padding-right:0;max-width:none}
+ body>main.wrap{grid-column:2/4;grid-row:6;max-width:none}
+ body:has(#stinfo:not([hidden]))>main.wrap{grid-column:2}
+ body>main.wrap .col{padding:24px 0 36px}
+ body:has(#stinfo:not([hidden]))>main.wrap .col{padding-right:40px}
+ body>.stinfo{grid-column:3;grid-row:6;align-self:start;max-width:none;padding:24px 0 0 32px;border-left:1px solid var(--hair);position:sticky;top:0}
+ body>.stpanel{grid-column:3;grid-row:7;align-self:start;margin:0 0 24px 32px;max-width:none}
+ body>.kofi{grid-column:2/4;grid-row:8;max-width:none;padding-left:0;padding-right:0}
+ body>#imnotfrom{grid-column:2/4}
+ body:not(:has(#stinfo:not([hidden]))) .board{max-width:760px}
+ .hero{padding:18px 22px 20px;border-radius:16px}.hero .h{font-size:34px}.hero .m svg{height:60px}
+ .dep{padding:14px 4px}.dep .d{font-size:17px}
+}
 </style>
 <section class="statusbar" aria-label="Estado da circulação"><h2>Estado da circulação</h2><ul class="status" id="status"></ul><p class="lineinfo" id="lineinfo" aria-live="polite"></p></section>
 <section class="routesec" aria-label="Percurso">
@@ -696,12 +722,27 @@ $('stn').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(
 
 
 /* ---------- relógio LED e padrão dos bancos ---------- */
-const F={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11111','00010','00100','00010','00001','10001','01110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],'6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100'],':':['0','0','1','0','1','0','0'],' ':['000','000','000','000','000','000','000'],"'":['1','1','0','0','0','0','0'],'?':['01110','10001','00001','00010','00100','00000','00100'],
+const F={F:['11111','10000','10000','11110','10000','10000','10000'],J:['00111','00010','00010','00010','00010','10010','01100'],K:['10001','10010','10100','11000','10100','10010','10001'],Q:['01110','10001','10001','10001','10101','10010','01101'],U:['10001','10001','10001','10001','10001','10001','01110'],W:['10001','10001','10001','10101','10101','10101','01010'],X:['10001','10001','01010','00100','01010','10001','10001'],Y:['10001','10001','01010','00100','00100','00100','00100'],Z:['11111','00001','00010','00100','01000','10000','11111'],'.':['0','0','0','0','0','0','1'],',':['00','00','00','00','00','01','10'],'-':['0000','0000','0000','1111','0000','0000','0000'],'/':['00001','00010','00010','00100','01000','01000','10000'],'·':['0','0','0','1','0','0','0'],'!':['1','1','1','1','1','0','1'],'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11111','00010','00100','00010','00001','10001','01110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],'6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100'],':':['0','0','1','0','1','0','0'],' ':['000','000','000','000','000','000','000'],"'":['1','1','0','0','0','0','0'],'?':['01110','10001','00001','00010','00100','00000','00100'],
 A:['01110','10001','10001','11111','10001','10001','10001'],B:['11110','10001','10001','11110','10001','10001','11110'],C:['01110','10001','10000','10000','10000','10001','01110'],D:['11110','10001','10001','10001','10001','10001','11110'],E:['11111','10000','10000','11110','10000','10000','11111'],G:['01110','10001','10000','10111','10001','10001','01111'],H:['10001','10001','10001','11111','10001','10001','10001'],I:['111','010','010','010','010','010','111'],M:['10001','11011','10101','10101','10001','10001','10001'],L:['10000','10000','10000','10000','10000','10000','11111'],N:['10001','10001','11001','10101','10011','10001','10001'],P:['11110','10001','10001','11110','10000','10000','10000'],O:['01110','10001','10001','10001','10001','10001','01110'],R:['11110','10001','10001','11110','10100','10010','10001'],S:['01111','10000','10000','01110','00001','00001','11110'],T:['11111','00100','00100','00100','00100','00100','00100'],V:['10001','10001','10001','10001','10001','01010','00100']};
 function ledSvg(txt){const P=6,R=2.7;let x=0,c='';
  for(const ch of txt){const g=F[ch]||F[' '];for(let cx=0;cx<g[0].length;cx++)for(let r=0;r<7;r++){if(g[r][cx]!=='1')continue;c+=`<circle cx="${(x+cx)*P+P/2}" cy="${r*P+P/2}" r="${R}"/>`}x+=g[0].length+1}
  return`<svg viewBox="0 0 ${(x-1)*P} ${7*P}" fill="currentColor" aria-hidden="true">${c}</svg>`}
 document.querySelectorAll('[data-led]').forEach(e=>e.innerHTML=ledSvg(e.dataset.led));
+const ACC={'Á':['A','00010','00100'],'À':['A','00100','00010'],'Â':['A','00100','01010'],'Ã':['A','01101','10110'],'É':['E','00010','00100'],'Ê':['E','00100','01010'],'Í':['I','010','100'],'Ó':['O','00010','00100'],'Ô':['O','00100','01010'],'Õ':['O','01101','10110'],'Ú':['U','00010','00100'],'Ç':['C']};
+function ledLine(txt){const P=6,R=2.7;let x=0,c='';const dot=(cx,r)=>c+=`<circle cx="${cx*P+P/2}" cy="${(r+2)*P+P/2}" r="${R}"/>`;
+ for(const ch0 of txt.toUpperCase()){const a=ACC[ch0],ch=a?a[0]:ch0,g=F[ch]||F[' '],w=g[0].length;
+  for(let cx=0;cx<w;cx++)for(let r=0;r<7;r++)if(g[r][cx]==='1')dot(x+cx,r);
+  if(a&&a[1]){const o=Math.floor((w-a[1].length)/2);[a[1],a[2]].forEach((row,i)=>{for(let k=0;k<row.length;k++)if(row[k]==='1')dot(x+o+k,i-2)})}
+  if(ch0==='Ç'){dot(x+2,7);dot(x+1,8)}
+  x+=w+1}
+ return`<svg viewBox="0 0 ${(x-1)*P} ${11*P}" fill="currentColor" aria-hidden="true">${c}</svg>`}
+function setTicker(msg){const t=$('tkr');if(!t)return;const m='VERSÃO DE TESTE · '+msg+' · CONFIRMA NO SITE DA CP OU NA ESTAÇÃO';
+ $('betatxt').textContent=m.charAt(0)+m.slice(1).toLowerCase();TKSV=ledLine(m);fillTicker()}
+let TKSV='';function fillTicker(){const t=$('tkr');if(!t||!TKSV)return;t.innerHTML=TKSV;const cw=t.firstChild.getBoundingClientRect().width||900;
+ t.innerHTML=TKSV.repeat(Math.ceil(innerWidth/cw)+1);t.style.setProperty('--cw',cw+'px');t.style.setProperty('--d',(cw/60)+'s')}
+addEventListener('resize',()=>{clearTimeout(fillTicker.t);fillTicker.t=setTimeout(fillTicker,200)});
+setTicker('HORÁRIOS APROXIMADOS · AINDA NÃO MOSTRAMOS ATRASOS');
+
 let ledLast='';
 let clk12=false;try{clk12=localStorage.getItem('lds-12h')==='1'}catch(e){}
 const h12=m=>{const h=Math.floor(m/60)%24,mm=String(Math.floor(m)%60).padStart(2,'0');return((h%12)||12)+':'+mm+(h<12?' AM':' PM')};
@@ -719,7 +760,7 @@ function buildSched(h){const now=new Date(),today=isoD(now),y=new Date(now);y.se
  (h.days[isoD(tm)]||[]).forEach(i=>{if(Math.min(...h.trips[i][3].map(x=>x[1]))<240)add(i,1440)});
  return trains.length?{trains,updated:Date.now(),day:today}:null}
 async function loadSched(){try{const r=await fetch('/horario.json',{cache:'no-cache'});if(!r.ok)return;HOR=await r.json();SCHED=buildSched(HOR);
- if(SCHED){renderInfo();$('betatxt').textContent='Horário oficial da CP. Ainda não mostramos atrasos nem supressões.';drawTrains(curT());renderList()}}catch(e){}}
+ if(SCHED){renderInfo();setTicker('HORÁRIO OFICIAL DA CP · AINDA NÃO MOSTRAMOS ATRASOS NEM SUPRESSÕES');drawTrains(curT());renderList()}}catch(e){}}
 setInterval(()=>{if(HOR&&(!SCHED||SCHED.day!==isoD(new Date()))){SCHED=buildSched(HOR)}},60000);
 loadSched();
 
