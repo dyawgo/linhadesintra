@@ -61,37 +61,93 @@ export default {
   },
 
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    if (url.hostname === 'imnotfrom.linhadesintra.pt') return Response.redirect('https://linhadesintra.pt/visit-sintra/', 301);
-    if (url.pathname === '/api/snapshot') {
-      const snap = await env.KV.get('snapshot');
-      return new Response(snap || '{"stations":{},"updated":0}', {
-        headers: {
-          'content-type': 'application/json; charset=utf-8',
-          'cache-control': 'public, max-age=30',
-          'access-control-allow-origin': '*',
-        },
-      });
-    }
-    if (url.pathname === '/api/status') {
-      return new Response((await env.KV.get('status')) || '{}', { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-    }
-    // Atualizar à mão (no máximo uma vez por minuto, para não sobrecarregar a IP)
-    if (url.pathname === '/api/refresh') {
-      const st = (await env.KV.get('status', 'json')) || {};
-      if (st.startedAt && Date.now() - st.startedAt < 60000) return new Response('já está a atualizar, tenta daqui a um minuto');
-      ctx.waitUntil(refresh(env));
-      return new Response('ok, a atualizar');
-    }
-    const m = url.pathname.match(/^\/estacao\/([a-z0-9-]+)\/?$/);
-    if (m) {
-      const key = Object.keys(ESTACOES).find(k => ESTACOES[k].s === m[1]);
-      if (key) return stationPage(request, env, key);
-      return Response.redirect(new URL('/', request.url), 302);
-    }
-    return env.ASSETS.fetch(request);
+    return withSecurity(await route(request, env, ctx));
   },
 };
+
+// ---------- segurança ----------
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "connect-src 'self' https://api.carrismetropolitana.pt https://routing.openstreetmap.de",
+  "frame-src https://ko-fi.com",
+  "manifest-src 'self'",
+  "worker-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
+].join('; ');
+const SEC = {
+  'content-security-policy': CSP,
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'geolocation=(self), camera=(), microphone=(), payment=(), usb=(), interest-cohort=()',
+  'cross-origin-opener-policy': 'same-origin',
+};
+function withSecurity(res) {
+  const r = new Response(res.body, res);
+  for (const [k, v] of Object.entries(SEC)) r.headers.set(k, v);
+  return r;
+}
+// Endpoints internos: só com a chave secreta REFRESH_KEY (Worker secret). Sem chave configurada, ficam fechados.
+async function authorized(request, env) {
+  const key = env.REFRESH_KEY;
+  if (!key) return false;
+  const got = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const a = new TextEncoder().encode(got), b = new TextEncoder().encode(key);
+  if (a.byteLength !== b.byteLength) return false;
+  return crypto.subtle.timingSafeEqual(a, b);
+}
+const notFound = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+
+async function route(request, env, ctx) {
+  const url = new URL(request.url);
+  // O endereço workers.dev não serve o site: vai sempre para o domínio principal
+  if (url.hostname.endsWith('.workers.dev')) return Response.redirect('https://linhadesintra.pt' + url.pathname + url.search, 301);
+  if (url.hostname === 'imnotfrom.linhadesintra.pt') return Response.redirect('https://linhadesintra.pt/visit-sintra/', 301);
+  if (url.pathname === '/api/snapshot') {
+    // cache na edge (30 s) para que pedidos repetidos não gastem leituras do KV
+    const cache = caches.default, ck = new Request('https://linhadesintra.pt/api/snapshot');
+    const hit = await cache.match(ck);
+    if (hit) return hit;
+    const snap = await env.KV.get('snapshot');
+    const res = new Response(snap || '{"stations":{},"updated":0}', {
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'public, max-age=30',
+        'access-control-allow-origin': '*',
+      },
+    });
+    ctx.waitUntil(cache.put(ck, res.clone()));
+    return res;
+  }
+  if (url.pathname === '/api/status') {
+    if (!(await authorized(request, env))) return notFound();
+    return new Response((await env.KV.get('status')) || '{}', { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+  // Atualizar à mão: só com chave, e no máximo uma vez por minuto (para não sobrecarregar a IP)
+  if (url.pathname === '/api/refresh') {
+    if (request.method !== 'POST' || !(await authorized(request, env))) return notFound();
+    const st = (await env.KV.get('status', 'json')) || {};
+    if (st.startedAt && Date.now() - st.startedAt < 60000) return new Response('já está a atualizar, tenta daqui a um minuto', { status: 429 });
+    ctx.waitUntil(refresh(env));
+    return new Response('ok, a atualizar');
+  }
+  const m = url.pathname.match(/^\/estacao\/([a-z0-9-]+)\/?$/);
+  if (m) {
+    const key = Object.keys(ESTACOES).find(k => ESTACOES[k].s === m[1]);
+    if (key) return stationPage(request, env, key);
+    return Response.redirect(new URL('/', request.url), 302);
+  }
+  return env.ASSETS.fetch(request);
+}
 
 async function refresh(env) {
   const status = { startedAt: Date.now(), errors: {} };

@@ -2,7 +2,8 @@ name = "linhadesintra"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
-workers_dev = true
+workers_dev = false
+preview_urls = false
 routes = [
   { pattern = "linhadesintra.pt/*", zone_name = "linhadesintra.pt" },
   { pattern = "www.linhadesintra.pt/*", zone_name = "linhadesintra.pt" },
