@@ -74,8 +74,8 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
   <button class="clock" id="clock" type="button" aria-live="off" title="Mudar entre 24 h e AM/PM"><svg id="led" aria-hidden="true"></svg><span class="vh" id="clocktxt">--:--</span></button>
   <button class="burger" id="burger" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </header>
-<div id="avisos"></div>
 <div class="beta tick" role="note"><span class="vh" id="betatxt">Versão de teste. Horário oficial da CP. Ainda não mostramos atrasos nem supressões.</span> <a class="vh" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Confirma no site da CP</a><a class="tkw" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="tkr" id="tkr"></span></a></div>
+<div id="avisos"></div>
 
 <style>
 .wrap{display:block;max-width:760px}
@@ -278,7 +278,7 @@ body{padding-bottom:96px}
 @media(max-width:600px){.dep{grid-template-columns:58px minmax(0,1fr) auto}.dep .s{grid-column:auto;text-align:right}.dep .d{font-size:16px}}
 
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.col+.col{border-top:1px solid var(--hair)}
- body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}.statusbar{order:2}.routesec{order:3}.mapsec{order:4}.stinfo{order:5}.stpanel{order:6}main.wrap{order:7}#imnotfrom{order:8}.kofi{order:9}
+ body{display:flex;flex-direction:column}.top{order:0}.beta{order:1}#avisos{order:1}.statusbar{order:2}.routesec{order:3}.mapsec{order:4}.stinfo{order:5}.stpanel{order:6}main.wrap{order:7}#imnotfrom{order:8}.kofi{order:9}
  .wrap>.col:last-child{order:-1;border-top:0}.wrap>.col:first-child{border-top:1px solid var(--hair)}}
 /* desktop: mapa a toda a largura, partidas à esquerda, estação à direita */
 .dephd,.deskpick,.deloc,.burger{display:none}
@@ -286,6 +286,7 @@ body{padding-bottom:96px}
  body{display:grid;grid-template-columns:minmax(24px,1fr) minmax(0,800px) minmax(0,460px) minmax(24px,1fr);align-content:start}
  body>.top,body>.beta{grid-column:1/-1}
  body>.top{grid-row:1;padding-left:max(24px,calc((100vw - 1260px)/2));padding-right:max(24px,calc((100vw - 1260px)/2))}
+ body>#avisos{grid-column:1/-1;grid-row:3}
  body>.beta{grid-row:2}
  .word{flex-direction:row;align-items:center;gap:14px}.ledw svg{height:18px}
  body>.top{padding-top:12px;padding-bottom:12px}
@@ -294,8 +295,8 @@ body{padding-bottom:96px}
  .fab{display:none}
  .mc{left:auto;right:max(24px,calc((100vw - 1260px)/2));top:64px;bottom:auto;width:380px;max-height:calc(100vh - 88px);border-radius:16px;padding:20px;margin:0;animation:fade .15s;box-shadow:0 18px 50px rgba(0,0,0,.25)}
  .menubg{background:rgba(0,0,0,.25)}.logo{width:38px}.brand{gap:12px}.clock svg{height:28px}
- body>.statusbar{grid-column:2/4;grid-row:3;max-width:none;padding:14px 0}
- body>.routesec{grid-column:2/4;grid-row:4;max-width:none;padding:26px 0 6px;display:flex;flex-direction:column;align-items:center;gap:10px}
+ body>.statusbar{grid-column:2/4;grid-row:4;max-width:none;padding:14px 0}
+ body>.routesec{grid-column:2/4;grid-row:5;max-width:none;padding:26px 0 6px;display:flex;flex-direction:column;align-items:center;gap:10px}
  body>.routesec .route{width:100%;max-width:760px}
  body>.routesec .nearrow{display:none}
  body>.routesec .routeact{text-align:center}
@@ -303,22 +304,22 @@ body{padding-bottom:96px}
  .pickw:has(.clr:not([hidden])) .deloc{display:none}
  body>.mapsec .mapscroll svg{margin:0 auto}
  body>.routesec .routeact:has([hidden]){display:none}
- body>.mapsec{grid-column:2/4;grid-row:5;padding:22px 0 24px}
+ body>.mapsec{grid-column:2/4;grid-row:6;padding:22px 0 24px}
  body>.mapsec .mapscroll{max-width:none}
  body>.mapsec .maphead,body>.mapsec .traininfo{padding-left:0;padding-right:0;max-width:none}
- body>main.wrap{grid-column:2;grid-row:6/9;align-self:start;max-width:none}
+ body>main.wrap{grid-column:2;grid-row:7/10;align-self:start;max-width:none}
  body>main.wrap .col{padding:28px 44px 40px 0}
- body>.stinfo{grid-column:3;grid-row:6;align-self:start;max-width:none;margin-top:28px;padding:20px 22px;background:var(--soft);border-radius:16px}
+ body>.stinfo{grid-column:3;grid-row:7;align-self:start;max-width:none;margin-top:28px;padding:20px 22px;background:var(--soft);border-radius:16px}
  body>.stinfo .stnm{font-size:14px;font-weight:700;color:var(--ink)}
- body>.stpanel{grid-column:3;grid-row:7;align-self:start;margin:12px 0 24px;max-width:none;background:var(--bg);border:1px solid var(--hair)}
- body>.deskpick{grid-column:3;grid-row:6;align-self:start;display:block;margin:28px 0 0;padding:22px 24px 24px;background:var(--soft);border-radius:16px}
+ body>.stpanel{grid-column:3;grid-row:8;align-self:start;margin:12px 0 24px;max-width:none;background:var(--bg);border:1px solid var(--hair)}
+ body>.deskpick{grid-column:3;grid-row:7;align-self:start;display:block;margin:28px 0 0;padding:22px 24px 24px;background:var(--soft);border-radius:16px}
  body:not(.nosel)>.deskpick{display:none}
  .deskpick h2{margin:0;color:var(--ink);font:800 22px/1.15 Inter,Helvetica,Arial,sans-serif;letter-spacing:-.01em}
  .deskpick p{margin:8px 0 16px;color:var(--mute);font-size:15px;line-height:1.45}
  .dpq{display:flex;flex-wrap:wrap;gap:8px}.dpq button,.dpa button{font:600 15px "Source Sans 3",sans-serif;border:1px solid var(--hair);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
  .dpq button:hover,.dpa button:hover{border-color:var(--ink)}
  .dpa{display:flex;gap:16px;margin-top:16px}.dpa button{border:0;background:none;padding:4px 0;text-decoration:underline;text-underline-offset:3px;border-radius:0}
- body>.kofi{grid-column:2/4;grid-row:9;max-width:none;padding-left:0;padding-right:0}
+ body>.kofi{grid-column:2/4;grid-row:10;max-width:none;padding-left:0;padding-right:0}
  body>#imnotfrom{grid-column:2/4}
  .hero{padding:20px 24px 22px;border-radius:16px}.hero .h{font-size:36px}.hero .m svg{height:62px}
  .dep,.dephd{grid-template-columns:72px minmax(0,1fr) auto}.dephd{display:grid;gap:2px 12px;padding:18px 4px 8px;border-bottom:2px solid var(--ink);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
