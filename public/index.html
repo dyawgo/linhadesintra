@@ -254,7 +254,7 @@ body{padding-bottom:96px}
 .dep .h{font-size:18px;font-weight:700}
 .dep .d{font-size:16px;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:0 2px}.dep .d .code{margin-right:8px}
 .dep .d small{flex-basis:100%;margin:2px 0 0 19px;font-size:12.5px}
-.dep .s svg{display:block;height:14px;width:auto;margin-left:auto}
+.dep .s svg{display:block;height:14px;width:auto;margin-left:auto}.dep .s.now svg{animation:blink 1s steps(1) infinite}
 .dep:first-of-type{border-top:0}.nowh{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}.nowhint{margin:12px 2px 0;font-size:13.5px;color:var(--mute)}
 .picker{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
 .picker[hidden]{display:none}
@@ -407,6 +407,7 @@ let sel='',svc=0,dst='';
 const nowLocal=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60+d.getMilliseconds()/60000};
 let aMin=nowLocal(),aReal=performance.now(),speed=1;
 const simT=()=>(aMin+(performance.now()-aReal)/60000*speed)%1440;
+const SVC=240; // 04:00: fronteira do dia de serviço
 let LIVE=null,SCHED=null,selLine=null;const DATA=()=>LIVE||SCHED;
 const curT=()=>(LIVE||SCHED)?nowLocal():simT();
 const setSpeed=s=>{aMin=simT();aReal=performance.now();speed=s;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===s))};
@@ -567,7 +568,7 @@ function renderTrainInfo(t){const el=$('trpop');$('traininfo').hidden=true;
  if(!it){if(selTrain)selTrain=null;if(!el.hidden){el.hidden=true;popKey=''}return}
  const tr=it.x.tr,T=k=>tr.at[k]?tr.at[k].t+tr.delay:null,st=Object.keys(tr.at).map(k=>[k,T(k)]).sort((a,b)=>a[1]-b[1]);
  const nx=st.find(z=>z[1]>=t-0.3),last=st[st.length-1],first=st[0][1];
- const lastDay=DATA()&&!DATA().trains.some(o=>o!==tr&&!o.sup&&o.code===tr.code&&o.d===tr.d&&Math.min(...Object.values(o.at).map(a=>a.t))>first);
+ const svEnd=first<SVC?SVC:SVC+1440,lastDay=DATA()&&!DATA().trains.some(o=>{if(o===tr||o.sup||o.code!==tr.code||o.d!==tr.d)return false;const f=Math.min(...Object.values(o.at).map(a=>a.t));return f>first&&f<svEnd});
  const mins=v=>{const w=v-t;return w<=0?'agora':Math.max(1,Math.ceil(w-1/60))+' min'};
  const rows=[];
  if(nx)rows.push(['Próxima',`${esc(ST[nx[0]][0])} · ${hm(nx[1])}`]);
@@ -640,7 +641,7 @@ function stationDeps(k,t){if(!HOR)return'';const d0=new Date(),y=new Date(d0),tm
   const m=seq[j][1]+off;if(m<t-0.5||m>t+360)continue;const nx=seq[j+1][0],dir=RANK[nx]>RANK[k]?'L':'S',last=seq[seq.length-1][0];
   out[dir].push({m,c,dest:ST[last]?sn(last):dn})}
  const blk=(title,a)=>{a.sort((x,y)=>x.m-y.m);if(!a.length)return'';return`<h3>${title}</h3>`+a.slice(0,3).map(r=>{const w=r.m-t,mm=Math.max(1,Math.ceil(w-1/60)),tc=w>20?' t-g':w>8?' t-a':' t-r';
-  return`<div class="dep"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.dest)}</span><span class="s${tc}" aria-label="${mm} min">${mm<100?ledSvg(w<=0?'0':mm+"'"):''}</span></div>`}).join('')};
+  return`<div class="dep"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.dest)}</span><span class="s${tc}${w<=0?' now':''}" aria-label="${w<=0?'A partir agora':mm+' min'}">${mm<100?ledSvg(w<=0?'AGORA':mm+"'"):''}</span></div>`}).join('')};
  const h=blk('Para Lisboa',out.L)+blk(out.S.slice().sort((x,y)=>x.m-y.m).slice(0,3).some(r=>r.dest==='Meleças')?'Para Sintra e Meleças':'Para Sintra',out.S);
  return h||'<p class="muted">Sem comboios nas próximas horas.</p>'}
 $('shI').addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(!b)return;shI=shI===b.dataset.si?'':b.dataset.si;renderSheet()});
@@ -851,20 +852,23 @@ async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=EST&&EST[k];if
 function lineDay(iso,code,ref,to){if(!HOR||!HOR.days[iso])return[];const out=[];
  for(const i of HOR.days[iso]){const[n,c,d,seq]=HOR.trips[i];if(c!==code)continue;const j=seq.findIndex(x=>x[0]===ref),e=seq.findIndex(x=>x[0]===to);if(j>=0&&e>j)out.push(seq[j][1])}
  return out.sort((a,b)=>a-b)}
-function renderLineInfo(t){const el=$('lineinfo');if(!el)return;const l=L.find(x=>x.code===selLine);
+// Dia de serviço: das 04:00 às 04:00 do dia seguinte (o último comboio pode sair depois da meia-noite)
+function svcDay(base,code,ref,to){const nx=new Date(base);nx.setDate(nx.getDate()+1);
+ return[...lineDay(isoD(base),code,ref,to).filter(m=>m>=SVC),...lineDay(isoD(nx),code,ref,to).filter(m=>m<SVC).map(m=>m+1440)].sort((a,b)=>a-b)}
+function renderLineInfo(t0){const el=$('lineinfo');if(!el)return;const l=L.find(x=>x.code===selLine);
  if(!l||!HOR){if(el.textContent)el.textContent='';return}
- const ref=l.st.includes(sel)?sel:l.st[0],d0=new Date(),tm=new Date(d0);tm.setDate(tm.getDate()+1);
+ const ref=l.st.includes(sel)?sel:l.st[0],d0=new Date(),late=t0<SVC,t=late?t0+1440:t0;if(late)d0.setDate(d0.getDate()-1);const tm=new Date(d0);tm.setDate(tm.getDate()+1);
  const endK=l.st[l.st.length-1],to=ref===endK?l.st[0]:endK;
- const today=lineDay(isoD(d0),l.code,ref,to),tomo=lineDay(isoD(tm),l.code,ref,to);
+ const today=svcDay(d0,l.code,ref,to),tomo=svcDay(tm,l.code,ref,to),nextDay=late?'primeiro às ':'amanhã às ';
  const parts=[sn(ref)+' → '+sn(to)];
- if(!today.length){parts.push('sem comboios hoje');if(tomo.length)parts.push('amanhã às '+hm(tomo[0]))}
+ if(!today.length){parts.push('sem comboios hoje');if(tomo.length)parts.push(nextDay+hm(tomo[0]))}
  else{const F=today[0],Z=today[today.length-1];
   if(t<F)parts.push('primeiro às '+hm(F));
-  else if(t>Z){parts.push('sem mais comboios hoje');if(tomo.length)parts.push('amanhã às '+hm(tomo[0]))}
+  else if(t>Z){parts.push('sem mais comboios hoje');if(tomo.length)parts.push(nextDay+hm(tomo[0]))}
   else{const nx=today.filter(x=>x>=t&&x<=t+120).slice(0,5);
    if(nx.length>=2){let g=(nx[nx.length-1]-nx[0])/(nx.length-1);g=g>=10?Math.round(g/5)*5:Math.round(g);parts.push(`de ${g} em ${g} min`)}else if(nx.length===1)parts.push('próximo às '+hm(nx[0]));
    if(t>=1140)parts.push('último às '+hm(Z));
-   if(t>=1320&&tomo.length)parts.push('amanhã às '+hm(tomo[0]))}}
+   if(t>=1320&&tomo.length)parts.push(nextDay+hm(tomo[0]))}}
  const txt=parts.join(' · ');if(el.textContent!==txt)el.textContent=txt}
 $('status').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;selLine=selLine===b.dataset.c?null:b.dataset.c;renderStatus(curT());drawBase();drawTrains(curT())});
 /* ---------- painéis ---------- */
@@ -881,12 +885,12 @@ function lineNow(t){if(!HOR)return'<p class="empty">A carregar o horário…</p>
  rows.sort((a,b)=>a.m-b.m);
  if(!rows.length)return'<p class="empty">Sem mais comboios hoje.</p>';
  return`<h3 class="nowh">Agora na linha</h3>`+rows.map(r=>{const w=r.m-t,mm=Math.max(1,Math.ceil(w-1/60)),tc=w>20?' t-g':w>8?' t-a':' t-r';
-  return`<div class="dep"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.from)} → ${esc(r.dest)}</span><span class="s${tc}" aria-label="${mm} min">${mm<100?ledSvg(w<=0?'0':mm+"'"):''}</span></div>`}).join('')
+  return`<div class="dep"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.from)} → ${esc(r.dest)}</span><span class="s${tc}${w<=0?' now':''}" aria-label="${w<=0?'A partir agora':mm+' min'}">${mm<100?ledSvg(w<=0?'AGORA':mm+"'"):''}</span></div>`}).join('')
   +`<p class="nowhint">Escolhe a tua estação para veres as partidas daí.</p>`}
 function renderList(){document.body.classList.toggle('nosel',!sel);
  if(!sel){HERO_N=null;const h=lineNow(curT());if($('list').innerHTML!==h)$('list').innerHTML=h;return}
  const t=curT(),rows=(DATA()?liveDeps(t):simDeps(t)).sort((a,b)=>a.wait-b.wait);
- const NB=t<180?180:1620,lastBy={};if(SCHED||LIVE)rows.forEach(r=>{if(!r.sup&&r.sched<NB&&(!(r.dest in lastBy)||r.sched>lastBy[r.dest]))lastBy[r.dest]=r.sched});
+ const NB=t<SVC?SVC:SVC+1440,lastBy={};if(SCHED||LIVE)rows.forEach(r=>{if(!r.sup&&r.sched<NB&&(!(r.dest in lastBy)||r.sched>lastBy[r.dest]))lastBy[r.dest]=r.sched});
  const isLast=r=>!r.sup&&r.sched<NB&&lastBy[r.dest]===r.sched;
  const warn=rows.filter(r=>isLast(r)&&r.wait<=60);
  const N=showAll?14:6,show=rows.slice(0,N);
@@ -896,7 +900,7 @@ function renderList(){document.body.classList.toggle('nosel',!sel);
  const hero=r=>{const m=mn(r),now=r.wait<=0;return`<div class="hero${r.sup?' sup':''}"><div><div class="k">Próximo${DATA()?' · comboio '+esc(r.n):''}</div><div class="h">${hm(r.sched)}</div><div class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>· ${sub(r)}</small>`:''}</div></div>`
   +`<div class="m${now?' now':''}${tone(r)}" role="img" aria-label="${now?'A chegar':'Parte em '+m+' minutos'}">${m<100?ledSvg(now?'AGORA':String(m)):''}${now||m>=100?'':'<span>MIN</span>'}</div></div>`};
  const OP=[1,.85,.72,.6,.5,.45];
- const row=(r,i)=>{const m=mn(r);return`<div class="dep${r.sup?' sup':''}" style="opacity:${OP[Math.min(i,OP.length-1)]}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>${sub(r)}</small>`:''}</span><span class="s${tone(r)}" aria-label="${m} min">${m<100?ledSvg(r.wait<=0?'0':m+"'"):''}</span></div>`};
+ const row=(r,i)=>{const m=mn(r);return`<div class="dep${r.sup?' sup':''}" style="opacity:${OP[Math.min(i,OP.length-1)]}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>${sub(r)}</small>`:''}</span><span class="s${tone(r)}${r.wait<=0?' now':''}" aria-label="${r.wait<=0?'A partir agora':m+' min'}">${m<100?ledSvg(r.wait<=0?'AGORA':m+"'"):''}</span></div>`};
   HERO_N=show.length&&DATA()?show[0].n:null;
  $('list').innerHTML=warn.map(r=>`<p class="lastwarn">Último comboio para ${esc(r.dest)} às ${hm(r.sched)}</p>`).join('')
   +(show.length?hero(show[0])+(show.length>1?'<div class="dephd" aria-hidden="true"><span>Hora</span><span>Destino</span><span>Faltam</span></div>':'')+show.slice(1).map(row).join('')+(rows.length>6?`<button class="more" id="more" aria-expanded="${showAll}" aria-label="${showAll?'Esconder':'Mostrar mais'} horários">${showAll?'▲':'▼'}</button>`:''):`<p class="empty">${!sel?'Escolhe a estação de onde partes.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`);

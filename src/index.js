@@ -111,6 +111,8 @@ async function route(request, env, ctx) {
   const url = new URL(request.url);
   // O endereço workers.dev não serve o site: vai sempre para o domínio principal
   if (url.hostname.endsWith('.workers.dev')) return Response.redirect('https://linhadesintra.pt' + url.pathname + url.search, 301);
+  // www → domínio principal (um só endereço para o Google)
+  if (url.hostname === 'www.linhadesintra.pt') return Response.redirect('https://linhadesintra.pt' + url.pathname + url.search, 301);
   if (url.hostname === 'imnotfrom.linhadesintra.pt') return Response.redirect('https://linhadesintra.pt/visit-sintra/', 301);
   if (url.pathname === '/api/snapshot') {
     // cache na edge (30 s) para que pedidos repetidos não gastem leituras do KV
