@@ -142,6 +142,9 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .lnbtn{display:flex;gap:6px;align-items:center;background:none;border:0;padding:4px 0;color:var(--ink);font:inherit;cursor:pointer;opacity:1}
 .dndg{position:fixed;left:0;top:0;z-index:90;pointer-events:none;background:var(--ink);color:var(--bg);font:600 14px "Source Sans 3",sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 body.dnd,body.dnd *{cursor:grabbing!important;user-select:none}body.dnd .pickw{outline:2px dashed var(--hair);outline-offset:2px;border-radius:12px}body.dnd .pickw.dz{outline:2px solid var(--ink)}
+.legw{display:flex;align-items:center;flex:none}.legt{display:flex;align-items:center;gap:4px;align-self:stretch;border:0;background:none;color:var(--mute);cursor:pointer;padding:0 6px;font-size:16px}
+.legt .ld{display:none;flex-direction:column;gap:5px}.legt .ld i{display:block;width:10px;height:4px;border-radius:2px}.legt:hover{color:var(--ink)}
+.legw.min .mleg{display:none}.legw.min .legt{padding-left:max(4vw,14px)}.legw.min .ld{display:flex}
 .mapwrap{display:flex;align-items:center;max-width:1240px}.mapwrap .mapscroll{flex:1;min-width:0}
 .mleg{list-style:none;margin:0;border-top:0;padding:0 10px 0 max(4vw,16px);display:flex;flex-direction:column;gap:2px;flex:none;border-right:1px solid var(--hair)}
 .mleg li{padding:0;border:0;display:block}.mleg .lnbtn{font-size:13px;white-space:nowrap;gap:8px;padding:5px 0;line-height:1.15;text-align:left}
@@ -366,7 +369,7 @@ body{padding-bottom:96px}
 <section class="mapsec" aria-label="Mapa da linha">
   <div class="traininfo" id="traininfo" hidden></div><div class="trpop" id="trpop" role="dialog" aria-live="polite" hidden></div>
   <div class="maphead"><p class="maphint" id="maphint" aria-live="polite"></p><div class="zoom" role="group" aria-label="Zoom do mapa"><button id="zOut" type="button" aria-label="Diminuir mapa">−</button><button id="zIn" type="button" aria-label="Aumentar mapa">+</button></div></div>
-  <div class="mapwrap"><ul class="status mleg" id="status" aria-label="Estado da circulação"></ul>
+  <div class="mapwrap"><div class="legw"><ul class="status mleg" id="status" aria-label="Estado da circulação"></ul><button type="button" class="legt" id="legT" aria-controls="status" aria-expanded="true" aria-label="Esconder linhas"><span class="ld" aria-hidden="true"><i style="background:#0079c2"></i><i style="background:#00a650"></i><i style="background:#f39700"></i></span><span class="lc" aria-hidden="true">‹</span></button></div>
   <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="stn"></g><g id="trs"></g></svg></div></div>
   <p class="lineinfo" id="lineinfo" aria-live="polite"></p>
 </section>
@@ -946,6 +949,10 @@ function renderLineInfo(t0){const el=$('lineinfo');if(!el)return;const l=L.find(
    if(t>=1140)parts.push('último às '+hm(Z));
    if(t>=1320&&tomo.length)parts.push(nextDay+hm(tomo[0]))}}
  const txt=parts.join(' · ');if(el.textContent!==txt)el.textContent=txt}
+// recolher/mostrar a legenda das linhas ao lado do mapa (fica guardado neste browser)
+(()=>{const w=$('legT').parentNode,set=m=>{w.classList.toggle('min',m);$('legT').setAttribute('aria-expanded',!m);$('legT').setAttribute('aria-label',m?'Mostrar linhas':'Esconder linhas');$('legT').querySelector('.lc').textContent=m?'›':'‹'};
+ let m=false;try{m=localStorage.getItem('lds-leg')==='0'}catch(e){}set(m);
+ $('legT').addEventListener('click',()=>{m=!m;set(m);try{localStorage.setItem('lds-leg',m?'0':'1')}catch(e){}})})();
 $('status').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;selLine=selLine===b.dataset.c?null:b.dataset.c;renderStatus(curT());drawBase();drawTrains(curT())});
 /* ---------- painéis ---------- */
 // ordem e nomes no mapa: de Sintra para Lisboa, como as linhas aparecem
