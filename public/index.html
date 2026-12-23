@@ -867,7 +867,7 @@ function metroHTML(k,D){return(METRO[k]||[]).map(([n,c])=>{const ln=D&&D.linhas&
   return head+`<ul class="tl">${warn}${rows||(warn?'':'<li class="muted">Sem tempos de espera neste momento</li>')}</ul>`}).join('')}
 async function loadMetro(k){clearTimeout(mtTimer);mtFor=k;let ok=false;
  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
-  const r=await fetch('/api/metro',{signal:ac.signal});clearTimeout(to);const D=r.ok?await r.json():null;if(mtFor!==k)return;ok=!!(D&&D.ok);const h=ok?metroHTML(k,D):'<p class="muted">Não foi possível obter os tempos do metro agora. A tentar de novo…</p>';
+  const r=await fetch('/api/metro',{signal:ac.signal,cache:'no-store'});clearTimeout(to);const D=r.ok?await r.json():null;if(mtFor!==k)return;ok=!!(D&&D.ok);const h=ok?metroHTML(k,D):'<p class="muted">Não foi possível obter os tempos do metro agora. A tentar de novo…</p>';
   document.querySelectorAll('.mtv').forEach(el=>el.innerHTML=h)}
  catch(_){if(mtFor===k)document.querySelectorAll('.mtv').forEach(el=>el.innerHTML='<p class="muted">Não foi possível obter os tempos do metro agora. A tentar de novo…</p>')}
  mtTimer=setTimeout(()=>{if(mtFor===k)loadMetro(k)},ok?30000:8000)}

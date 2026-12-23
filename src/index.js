@@ -148,8 +148,10 @@ async function mlRef(env) { // nomes das estações e destinos, guardados 1 dia
 // Próximos metros nas estações de ligação, com cache de 30 s na edge
 async function metroApi(env, ctx) {
   const cache = caches.default, ck = new Request('https://linhadesintra.pt/api/metro');
+  // ao browser vai sempre "no-store" (senão a cache do browser/Cloudflare pode servir tempos antigos); a cache de 30 s fica só na edge
+  const fresh = r => new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
   const hit = await cache.match(ck);
-  if (hit) return hit;
+  if (hit) return fresh(hit);
   let out;
   try {
     const ref = await mlRef(env);
@@ -180,9 +182,9 @@ async function metroApi(env, ctx) {
     for (const l of ['azul', 'amarela', 'verde', 'vermelha']) linhas[l] = { ok: (e[l + '_curta'] || '').trim() === 'normal', msg: (e[l] || '').trim() };
     out = { ok: true, at: Date.now(), st, linhas };
   } catch (err) { out = { ok: false }; }
-  const res = new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=30' } });
-  if (out.ok) ctx.waitUntil(cache.put(ck, res.clone()));
-  return res;
+  const body = JSON.stringify(out);
+  if (out.ok) ctx.waitUntil(cache.put(ck, new Response(body, { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=30' } })));
+  return fresh(new Response(body));
 }
 
 async function route(request, env, ctx) {
