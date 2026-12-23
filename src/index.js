@@ -151,7 +151,14 @@ async function route(request, env, ctx) {
   // TEMPORÁRIO: diagnóstico da API do Metro (só mostra estados e excertos, nunca as chaves)
   if (url.pathname === '/api/metro-diag') {
     const out = {};
-    try { for (const p of ['/infoEstacao/todos', '/tempoEspera/Estacao/todos', '/estadoLinha/todos']) { const r = await mlGet(env, p); out[p] = { status: r.status, sample: r.body.slice(0, 1500) }; } } catch (e) { out.error = String(e.message || e); }
+    try {
+      const names = /reboleira|zool|rossio|restaurad|entrecampos|areeiro|oriente/i;
+      const st = JSON.parse((await mlGet(env, '/infoEstacao/todos')).body).resposta.filter(x => names.test(x.stop_name)).map(x => [x.stop_id, x.stop_name, x.linha]);
+      out.stations = st;
+      out.destinos = JSON.parse((await mlGet(env, '/infoDestinos/todos')).body);
+      const ids = new Set(st.map(x => x[0]));
+      out.tempos = JSON.parse((await mlGet(env, '/tempoEspera/Estacao/todos')).body).resposta.filter(x => ids.has(x.stop_id));
+    } catch (e) { out.error = String(e.message || e); }
     return new Response(JSON.stringify(out, null, 1), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
   }
   if (url.pathname === '/api/status') {
