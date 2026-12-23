@@ -632,7 +632,8 @@ function renderSheet(){const k=shK;if(!k)return;
  const x=it.find(y=>y.i===shI),dd=$('shD');
  if(x){const D=detailBody(k,x);dd.hidden=false;dd.innerHTML=`<h3>${x.n}</h3>${D.body}${D.src}`;
   const btn=$('shI').querySelector(`[data-si="${shI}"]`),r=$('shI').getBoundingClientRect(),b=btn.getBoundingClientRect();dd.style.setProperty('--tip',Math.round(b.left-r.left+b.width/2)+'px');
-  if(x.i==='bus'&&EST[k].bus&&EST[k].bus.lines.length)loadArr(k);}else{dd.hidden=true;dd.innerHTML='';clearTimeout(arrTimer);arrFor=''}
+  if(x.i==='bus'&&EST[k].bus&&EST[k].bus.lines.length)loadArr(k);
+  if(x.i==='metro'&&x.on)loadMetro(k);}else{dd.hidden=true;dd.innerHTML='';clearTimeout(arrTimer);arrFor=''}
  const isDe=k===sel,isPara=k===dst;
  $('shB').innerHTML=`<button type="button" class="act${isDe?' on':''}" data-a="${isDe?'unde':'de'}">${isDe?ICO_X:ICO_DE}<span><small>${isDe?'Partida escolhida':'Partida'}</small>${isDe?'Tirar':'Partir daqui'}</span></button>`
   +`<button type="button" class="act${isPara?' on':''}" data-a="${isPara?'unpara':'para'}"${isDe?' disabled':''}>${isPara?ICO_X:ICO_PARA}<span><small>${isPara?'Destino escolhido':'Destino'}</small>${isPara?'Tirar':'Ir para aqui'}</span></button>`;
@@ -829,7 +830,7 @@ function detailBody(k,x){const e=EST&&EST[k];
  else if(x.i==='acc'){const A=e.acc;body=`<p>${!A?'Sem informação.':A.wc.includes('yes')?'Acessível a cadeira de rodas.':A.wc.includes('limited')?'Acessibilidade limitada.':A.wc.includes('no')?'Sem acesso para cadeira de rodas.':'Sem informação.'}</p>`}
  else if(x.i==='elev'){const n=e.acc?e.acc.lifts:0;body=`<p>${n?n+(n>1?' elevadores':' elevador')+' na estação.':'Sem elevadores registados.'}</p>`}
  else if(x.i==='bus'){const cm=e.bus&&e.bus.lines.length;body=cm?'<ul class="arrv" id="arrv"><li class="muted">A carregar…</li></ul>':x.on?'<p>Servida pela Carris. Ainda não temos os horários da Carris ao vivo.</p>':'<p class="muted">Sem paragens de autocarro perto.</p>'}
- else if(x.i==='metro'){body=x.on?`<div id="mtv">${metroHTML(k,null)}</div>`:'<p class="muted">Sem ligação ao metro.</p>'}
+ else if(x.i==='metro'){body=x.on?`<div class="mtv">${metroHTML(k,null)}</div>`:'<p class="muted">Sem ligação ao metro.</p>'}
  else if(x.i==='trem'){const OL={AP:['AP','Alfa Pendular'],IC:['IC','Intercidades'],IR:['IR','Inter-Regional'],R:['R','Regional'],U:['U','Urbanos da Azambuja']};
   const c=((HOR&&HOR.outras&&HOR.outras[k])||[]).map(z=>(k==='mel'||k==='cac')&&(z==='R'||z==='IR')?['O','Linha do Oeste'+(z==='IR'?' (Inter-Regional)':'')]:OL[z]).filter(Boolean);
   if(['cmp','str','ent','roa'].includes(k))c.push(['FT','Fertagus · Setúbal e Coina']);
@@ -857,9 +858,9 @@ function metroHTML(k,D){return(METRO[k]||[]).map(([n,c])=>{const ln=D&&D.linhas&
   return head+`<ul class="arrv">${warn}${rows||(warn?'':'<li class="muted">Sem tempos de espera neste momento</li>')}</ul>`}).join('')}
 async function loadMetro(k){clearTimeout(mtTimer);mtFor=k;let ok=false;
  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
-  const r=await fetch('/api/metro',{signal:ac.signal});clearTimeout(to);const D=r.ok?await r.json():null;if(mtFor!==k)return;const el=$('mtv');
-  ok=!!(D&&D.ok);if(el)el.innerHTML=ok?metroHTML(k,D):'<p class="muted">Não foi possível obter os tempos do metro agora. A tentar de novo…</p>'}
- catch(_){const el=$('mtv');if(mtFor===k&&el)el.innerHTML='<p class="muted">Não foi possível obter os tempos do metro agora. A tentar de novo…</p>'}
+  const r=await fetch('/api/metro',{signal:ac.signal});clearTimeout(to);const D=r.ok?await r.json():null;if(mtFor!==k)return;ok=!!(D&&D.ok);const h=ok?metroHTML(k,D):'<p class="muted">Não foi possível obter os tempos do metro agora. A tentar de novo…</p>';
+  document.querySelectorAll('.mtv').forEach(el=>el.innerHTML=h)}
+ catch(_){if(mtFor===k)document.querySelectorAll('.mtv').forEach(el=>el.innerHTML='<p class="muted">Não foi possível obter os tempos do metro agora. A tentar de novo…</p>')}
  mtTimer=setTimeout(()=>{if(mtFor===k)loadMetro(k)},ok?30000:8000)}
 async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=EST&&EST[k];if(!e)return;
  const ids=e.bus.stops.slice(0,3).map(x=>x[0]),LN={};e.bus.lines.forEach(l=>LN[l[0]]=l);
@@ -867,8 +868,8 @@ async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=EST&&EST[k];if
   if(arrFor!==k)return;const now=Date.now()/1000,seen=new Set(),out=[];
   res.flat().forEach(a=>{const t=a.estimated_arrival_unix||a.scheduled_arrival_unix;if(!t||t<now-30)return;const id=String(a.line_id||'').replace(/^\[.*?\]/,'');const key=id+'|'+(a.trip_id||a.scheduled_arrival_unix);if(seen.has(key))return;seen.add(key);out.push({id,hs:a.headsign||'',t,rt:!!a.estimated_arrival_unix})});
   out.sort((a,b)=>a.t-b.t);
-  const ul=$('arrv');if(ul)ul.innerHTML=out.slice(0,6).map(a=>{const l=LN[a.id]||[a.id,'','#666','#fff'];const m=Math.max(0,Math.round((a.t-now)/60));
-   return`<li><span class="bus" style="background:${l[2]};color:${l[3]}">${esc(a.id)}</span><span class="hs">${esc(a.hs)}</span><span class="w">${m<1?'agora':m+' min'}</span></li>`}).join('')||'<li class="muted">Sem autocarros nos próximos tempos</li>';
+  const AH=out.slice(0,6).map(a=>{const l=LN[a.id]||[a.id,'','#666','#fff'];const m=Math.max(0,Math.round((a.t-now)/60));
+   return`<li><span class="bus" style="background:${l[2]};color:${l[3]}">${esc(a.id)}</span><span class="hs">${esc(a.hs)}</span><span class="w">${m<1?'agora':m+' min'}</span></li>`}).join('')||'<li class="muted">Sem autocarros nos próximos tempos</li>';document.querySelectorAll('[id=arrv]').forEach(ul=>ul.innerHTML=AH);
  }catch(_){}
  arrTimer=setTimeout(()=>{if(arrFor===k)loadArr(k)},30000);}
 
