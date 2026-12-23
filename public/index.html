@@ -613,24 +613,20 @@ function renderTrainInfo(t){const el=$('trpop');$('traininfo').hidden=true;
  if(dst&&tr.at[dst]&&(!sel||!tr.at[sel]||T(dst)>T(sel)))rows.push([esc(sn(dst)),`chega ${hm(T(dst))}`]);
  if(last&&(!dst||last[0]!==dst))rows.push(['Fim',`${esc(ST[last[0]]?ST[last[0]][0]:pretty(tr.d))} · ${hm(last[1])}`]);
  const tags=(tr.code==='RG'?'<span class="tg">Regional</span>':'')+(lastDay?'<span class="tg">Último do dia</span>':'');
- const h=`<div class="tph"><span class="code" style="background:${it.l.color}"></span><b>Para ${esc(pretty(tr.d))}</b><button class="x" aria-label="Fechar">✕</button></div><div class="tpn">Comboio ${esc(tr.n)}${tags}</div>`+rows.map(([a,b])=>`<div class="tpr"><span>${a}</span><span>${b}</span></div>`).join('')
-  +`<button type="button" class="fol${FOLLOW?' on':''}" aria-pressed="${FOLLOW}">${FOLLOW?'● A seguir · parar':'Seguir este comboio'}</button>`;
+ const h=`<div class="tph"><span class="code" style="background:${it.l.color}"></span><b>Para ${esc(pretty(tr.d))}</b><button class="x" aria-label="Fechar">✕</button></div><div class="tpn">Comboio ${esc(tr.n)}${tags}</div>`+rows.map(([a,b])=>`<div class="tpr"><span>${a}</span><span>${b}</span></div>`).join('');
  if(popKey!==h){el.innerHTML=h;popKey=h}el.hidden=false;
- /* seguir: o mapa desliza para manter o comboio ao centro */
- if(FOLLOW){const sc0=dia.parentNode,tx=Math.max(0,it.px*Z-sc0.clientWidth/2),d=tx-sc0.scrollLeft;if(Math.abs(d)>1)sc0.scrollLeft+=Math.abs(d)>400?d:d*0.12}
+ /* escolhido na lista: o mapa centra-se uma vez no comboio */
+ if(FOLLOW){FOLLOW=false;const sc0=dia.parentNode;sc0.scrollLeft=Math.max(0,it.px*Z-sc0.clientWidth/2)}
  /* posição: acompanha o comboio */
  const sc=dia.parentNode,sec=el.parentNode.getBoundingClientRect(),sr=sc.getBoundingClientRect();
  const px=sr.left-sec.left+it.px*Z-sc.scrollLeft,py=sr.top-sec.top+it.py*Z,w=el.offsetWidth,hh=el.offsetHeight;
  const left=Math.max(8,Math.min(sec.width-w-8,px-w/2)),above=py-hh-18>0;
  el.style.left=left+'px';el.style.top=(above?py-hh-16:py+16)+'px';el.classList.toggle('below',!above);el.style.setProperty('--ax',Math.max(14,Math.min(w-14,px-left))+'px');
  if(px<-20||px>sec.width+20)el.style.visibility='hidden';else el.style.visibility=''}
-$('trpop').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null;FOLLOW=false;drawTrains(curT())}else if(e.target.closest('.fol')){FOLLOW=!FOLLOW;popKey='';drawTrains(curT())}});
-// mexer no mapa à mão deixa de seguir
-['wheel','touchstart'].forEach(ev=>dia.parentNode.addEventListener(ev,()=>{if(FOLLOW){FOLLOW=false;popKey='';drawTrains(curT())}},{passive:true}));
-dia.parentNode.addEventListener('pointerdown',e=>{if(FOLLOW&&e.pointerType==='mouse'&&!e.target.closest('#trs')){FOLLOW=false;popKey='';drawTrains(curT())}});
-// tocar num comboio da lista da estação: acende-o no mapa e segue-o
+$('trpop').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null;FOLLOW=false;drawTrains(curT())}});
+// tocar num comboio da lista da estação: acende-o no mapa e abre o cartão dele (o mapa centra-se nele uma vez)
 $('list').addEventListener('click',e=>{const r=e.target.closest('.hero[data-n],.dep[data-n]');if(!r||!r.dataset.n||e.target.closest('.more'))return;
- if(selTrain===r.dataset.n&&FOLLOW){selTrain=null;FOLLOW=false}else{selTrain=r.dataset.n;FOLLOW=true}popKey='';drawTrains(curT());
+ if(selTrain===r.dataset.n){selTrain=null;FOLLOW=false}else{selTrain=r.dataset.n;FOLLOW=true}popKey='';drawTrains(curT());
  const ms=$('dia').closest('.mapsec').getBoundingClientRect();if(FOLLOW&&(ms.bottom<60||ms.top>innerHeight-80))$('dia').closest('.mapsec').scrollIntoView({behavior:'smooth',block:'center'})});
 function pickTrain(g){if(trHint){trHint=false;try{localStorage.setItem('lds-trhint','1')}catch(_){}}const it=TRS[+g.dataset.i];if(!it||!it.x.tr)return;selTrain=selTrain===it.x.tr.n?null:it.x.tr.n;drawTrains(curT())}
 $('traininfo').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null;drawTrains(curT())}});
