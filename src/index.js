@@ -107,6 +107,24 @@ async function authorized(request, env) {
 }
 const notFound = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
 
+
+// ---------- Metro de Lisboa (API oficial EstadoServicoML, CC BY 4.0) ----------
+const ML = 'https://api.metrolisboa.pt:8243';
+async function mlToken(env) {
+  const c = await env.KV.get('ml_token', 'json');
+  if (c && c.exp > Date.now() + 60000) return c.t;
+  const r = await fetch(ML + '/token', { method: 'POST', headers: { authorization: 'Basic ' + btoa(env.ML_KEY + ':' + env.ML_SECRET), 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' });
+  if (!r.ok) throw new Error('token ' + r.status);
+  const j = await r.json();
+  await env.KV.put('ml_token', JSON.stringify({ t: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 }), { expirationTtl: Math.max(120, (j.expires_in || 3600)) });
+  return j.access_token;
+}
+async function mlGet(env, path) {
+  const tk = await mlToken(env);
+  const r = await fetch(ML + '/estadoServicoML/1.0.1' + path, { headers: { authorization: 'Bearer ' + tk, accept: 'application/json' } });
+  return { status: r.status, body: await r.text() };
+}
+
 async function route(request, env, ctx) {
   const url = new URL(request.url);
   // O endereço workers.dev não serve o site: vai sempre para o domínio principal
@@ -129,6 +147,12 @@ async function route(request, env, ctx) {
     });
     ctx.waitUntil(cache.put(ck, res.clone()));
     return res;
+  }
+  // TEMPORÁRIO: diagnóstico da API do Metro (só mostra estados e excertos, nunca as chaves)
+  if (url.pathname === '/api/metro-diag') {
+    const out = {};
+    try { for (const p of ['/infoEstacao/todos', '/tempoEspera/Estacao/todos', '/estadoLinha/todos']) { const r = await mlGet(env, p); out[p] = { status: r.status, sample: r.body.slice(0, 1500) }; } } catch (e) { out.error = String(e.message || e); }
+    return new Response(JSON.stringify(out, null, 1), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
   }
   if (url.pathname === '/api/status') {
     if (!(await authorized(request, env))) return notFound();
