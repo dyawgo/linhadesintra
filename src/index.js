@@ -125,6 +125,51 @@ async function mlGet(env, path) {
   return { status: r.status, body: await r.text() };
 }
 
+
+// Estações do metro junto à Linha de Sintra (nome no Metro → é mostrado no site com o mesmo nome)
+const ML_ST = ['Restauradores', 'Rossio', 'Jardim Zoológico', 'Entre Campos', 'Areeiro', 'Roma', 'Oriente', 'Reboleira'];
+async function mlRef(env) { // nomes das estações e destinos, guardados 1 dia
+  const c = await env.KV.get('ml_ref', 'json');
+  if (c && c.at > Date.now() - 86400000) return c;
+  const st = JSON.parse((await mlGet(env, '/infoEstacao/todos')).body).resposta;
+  const ds = JSON.parse((await mlGet(env, '/infoDestinos/todos')).body).resposta;
+  const ref = { at: Date.now(), ids: {}, dest: {} };
+  for (const x of st) if (ML_ST.includes(x.stop_name)) ref.ids[x.stop_id] = x.stop_name;
+  for (const d of ds) ref.dest[d.id_destino] = d.nome_destino;
+  await env.KV.put('ml_ref', JSON.stringify(ref));
+  return ref;
+}
+// Próximos metros nas estações de ligação, com cache de 30 s na edge
+async function metroApi(env, ctx) {
+  const cache = caches.default, ck = new Request('https://linhadesintra.pt/api/metro');
+  const hit = await cache.match(ck);
+  if (hit) return hit;
+  let out;
+  try {
+    const ref = await mlRef(env);
+    const [te, el] = await Promise.all([mlGet(env, '/tempoEspera/Estacao/todos'), mlGet(env, '/estadoLinha/todos')]);
+    const rows = JSON.parse(te.body).resposta || [];
+    const newest = rows.reduce((m, r) => (r.hora > m ? r.hora : m), '');
+    const ts = h => Date.UTC(+h.slice(0, 4), +h.slice(4, 6) - 1, +h.slice(6, 8), +h.slice(8, 10), +h.slice(10, 12), +h.slice(12, 14));
+    const st = {};
+    for (const r of rows) {
+      const nm = ref.ids[r.stop_id];
+      if (!nm || !newest || ts(newest) - ts(r.hora) > 300000) continue; // ignora cais sem dados recentes
+      const s = [r.tempoChegada1, r.tempoChegada2, r.tempoChegada3].map(Number).filter(n => Number.isFinite(n) && n >= 0);
+      if (!s.length || r.sairServico == 1) continue;
+      const lag = Math.round((ts(newest) - ts(r.hora)) / 1000); // segundos que este cais está atrás do dado mais recente
+      (st[nm] = st[nm] || []).push({ d: ref.dest[r.destino] || '', s: s.map(x => Math.max(0, x - lag)) });
+    }
+    const e = JSON.parse(el.body).resposta || {};
+    const linhas = {};
+    for (const l of ['azul', 'amarela', 'verde', 'vermelha']) linhas[l] = { ok: (e[l + '_curta'] || '').trim() === 'normal', msg: (e[l] || '').trim() };
+    out = { ok: true, at: Date.now(), st, linhas };
+  } catch (err) { out = { ok: false }; }
+  const res = new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=30' } });
+  if (out.ok) ctx.waitUntil(cache.put(ck, res.clone()));
+  return res;
+}
+
 async function route(request, env, ctx) {
   const url = new URL(request.url);
   // O endereço workers.dev não serve o site: vai sempre para o domínio principal
@@ -148,19 +193,7 @@ async function route(request, env, ctx) {
     ctx.waitUntil(cache.put(ck, res.clone()));
     return res;
   }
-  // TEMPORÁRIO: diagnóstico da API do Metro (só mostra estados e excertos, nunca as chaves)
-  if (url.pathname === '/api/metro-diag') {
-    const out = {};
-    try {
-      const names = /reboleira|zool|rossio|restaurad|entrecampos|areeiro|oriente/i;
-      const st = JSON.parse((await mlGet(env, '/infoEstacao/todos')).body).resposta.filter(x => names.test(x.stop_name)).map(x => [x.stop_id, x.stop_name, x.linha]);
-      out.stations = st;
-      out.destinos = JSON.parse((await mlGet(env, '/infoDestinos/todos')).body);
-      const ids = new Set(st.map(x => x[0]));
-      out.tempos = JSON.parse((await mlGet(env, '/tempoEspera/Estacao/todos')).body).resposta.filter(x => ids.has(x.stop_id));
-    } catch (e) { out.error = String(e.message || e); }
-    return new Response(JSON.stringify(out, null, 1), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-  }
+  if (url.pathname === '/api/metro') return metroApi(env, ctx);
   if (url.pathname === '/api/status') {
     if (!(await authorized(request, env))) return notFound();
     return new Response((await env.KV.get('status')) || '{}', { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
