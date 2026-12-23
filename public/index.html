@@ -627,7 +627,7 @@ $('trpop').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null
 // tocar num comboio da lista da estação: acende-o no mapa e abre o cartão dele (o mapa centra-se nele uma vez)
 $('list').addEventListener('click',e=>{const r=e.target.closest('.hero[data-n],.dep[data-n]');if(!r||!r.dataset.n||e.target.closest('.more'))return;
  if(selTrain===r.dataset.n){selTrain=null;FOLLOW=false}else{selTrain=r.dataset.n;FOLLOW=true}popKey='';drawTrains(curT());
- const ms=$('dia').closest('.mapsec').getBoundingClientRect();if(FOLLOW&&(ms.bottom<60||ms.top>innerHeight-80))$('dia').closest('.mapsec').scrollIntoView({behavior:'smooth',block:'center'})});
+ const ms=$('dia').closest('.mapsec').getBoundingClientRect();if(selTrain&&(ms.bottom<60||ms.top>innerHeight-80))$('dia').closest('.mapsec').scrollIntoView({behavior:'smooth',block:'center'})});
 function pickTrain(g){if(trHint){trHint=false;try{localStorage.setItem('lds-trhint','1')}catch(_){}}const it=TRS[+g.dataset.i];if(!it||!it.x.tr)return;selTrain=selTrain===it.x.tr.n?null:it.x.tr.n;drawTrains(curT())}
 $('traininfo').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null;drawTrains(curT())}});
 let centered=false,roW=0;const ro=new ResizeObserver(()=>{const w=dia.parentNode.clientWidth;if(w===roW)return;roW=w;drawBase();drawTrains(curT());if(!centered){centered=true;requestAnimationFrame(()=>centerSel())}});ro.observe(dia.parentNode);
