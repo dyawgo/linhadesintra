@@ -1,0 +1,26 @@
+name: Horário planeado da Carris
+on:
+  schedule:
+    - cron: '37 3 * * *'   # todos os dias às ~03:37 UTC
+  workflow_dispatch:
+  push:
+    paths: ['scripts/build_carris.py', '.github/workflows/carris.yml']
+permissions:
+  contents: write
+concurrency: { group: dados, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descarregar GTFS da Carris
+        run: curl -sSfL --retry 3 -o carris.zip https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS
+      - name: Gerar carris.json
+        run: python3 scripts/build_carris.py carris.zip public/estacoes.json public/carris.json
+      - name: Publicar se mudou
+        run: |
+          git config user.name "linhadesintra-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git pull --rebase -q
+          git add public/carris.json
+          git diff --cached --quiet || (git commit -m "Horário planeado da Carris atualizado" && git push)
