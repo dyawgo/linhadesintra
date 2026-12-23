@@ -263,6 +263,7 @@ body{padding-bottom:96px}
 .picker .x{min-width:44px;min-height:44px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}
 .picker .pbody{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;max-width:640px;width:100%;margin:0 auto;padding-bottom:30px}
 .picker input{display:block;width:calc(100% - 40px);margin:0 20px 14px;height:46px;border-radius:10px;border:1px solid var(--hair);background:var(--soft);color:var(--ink);padding:0 14px;font:16px "Source Sans 3",sans-serif}
+.picker .pkq{max-width:640px;width:100%;margin:0 auto}.picker .pkq input{-webkit-appearance:none;appearance:none;font:16px "Source Sans 3",sans-serif;padding:0 14px;box-sizing:border-box;width:calc(100% - 40px)}
 .picker h3{margin:0;padding:4px 20px 8px;font-size:12px;font-weight:500;color:var(--mute)}
 .pnear{display:flex;gap:8px;padding:0 20px 16px}.pnear button{flex:1;border:0;border-radius:10px;background:var(--soft);color:var(--ink);padding:10px 12px;text-align:left;font:inherit;cursor:pointer}.pnear b{display:block;font-size:15px}.pnear span{display:flex;gap:5px;align-items:center;font-size:12.5px;color:var(--mute)}
 .pnear .loc{flex:none;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
@@ -370,6 +371,7 @@ body{padding-bottom:96px}
 <div class="sheet" id="sheet" hidden><div class="sheetbg" id="sheetBg"></div><div class="sheetc" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab" aria-hidden="true"></div><div class="shhd"><h2 id="shT"></h2><button class="x" id="shX" type="button" aria-label="Fechar">✕</button></div><div class="shi" id="shI" role="group" aria-label="Na estação"></div><div class="stpanel shd" id="shD" hidden></div><div class="shdeps" id="shDeps" hidden></div><div class="shbtns" id="shB"></div></div></div>
 <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pkT" hidden>
   <div class="phd"><h2 id="pkT">De onde partes?</h2><button class="x" id="pkX" type="button" aria-label="Fechar">✕</button></div>
+  <div class="pkq"><input id="pkQ" type="search" placeholder="Escreve o nome da estação" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Procurar estação"></div>
   <div class="pbody"><div id="pkTop"></div><ul class="plist" id="pkL"></ul></div>
 </div>
 <footer class="kofi"><span id="don" class="don"><span id="donT">Não perdeste o comboio? Ajuda este projeto a continuar.</span> <a id="donL" href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">Fazer um donativo</a></span>
@@ -720,10 +722,12 @@ const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let pkMode='de',NEAR=null;
 const getRec=()=>{try{return JSON.parse(localStorage.getItem('lds-rec')||'[]').filter(k=>ST[k])}catch(e){return[]}};
 const addRec=k=>{try{localStorage.setItem('lds-rec',JSON.stringify([k,...getRec().filter(x=>x!==k)].slice(0,4)))}catch(e){}};
-function openPicker(m){pkMode=m;$('pkT').textContent=m==='de'?'De onde partes?':'Para onde vais?';renderPicker();$('picker').hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>$('pkX').focus(),30)}
+function openPicker(m){pkMode=m;$('pkT').textContent=m==='de'?'De onde partes?':'Para onde vais?';$('pkQ').value='';renderPicker();$('picker').hidden=false;document.documentElement.style.overflow='hidden';$('pkQ').focus()}
+$('pkQ').addEventListener('input',renderPicker);
+$('pkQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('pkL').querySelector('button[data-k]:not([disabled])');if(b&&$('pkQ').value.trim())choose(b.dataset.k)}});
 function closePicker(){$('picker').hidden=true;document.documentElement.style.overflow='';const f=$(pkMode==='de'?'deBtn':'paraBtn');setTimeout(()=>f.focus({preventScroll:true}),0)}
 function choose(k){if(k!=='*')addRec(k);closePicker();if(pkMode==='de'){panelOpen=false;pick(k)}else pickDst(k==='*'?'':k)}
-function renderPicker(){const q='',cur=pkMode==='de'?sel:dst;
+function renderPicker(){const q=norm(($('pkQ').value||'').trim()),cur=pkMode==='de'?sel:dst;
  let top='';
  if(!q){
   if(NEAR)top+=`<h3>Estações mais próximas</h3><div class="pnear">${NEAR.slice(0,2).map(n=>`<button data-k="${n.k}"><b>${esc(ST[n.k][0])}</b><span>${WALK}perto de ti</span></button>`).join('')}</div>`;
@@ -731,9 +735,11 @@ function renderPicker(){const q='',cur=pkMode==='de'?sel:dst;
   
  }
  $('pkTop').innerHTML=top;
- const ks=ORDER.filter(k=>!q||norm(ST[k][0]).includes(q));
+ // 0: começa pelo texto · 1: uma palavra começa pelo texto · 2: contém o texto
+ const rank=k=>{const n=norm(ST[k][0]);return n.startsWith(q)?0:n.split(/[\s\-–—/]+/).some(w=>w.startsWith(q))?1:n.includes(q)?2:9};
+ const ks=q?ORDER.filter(k=>rank(k)<9).sort((a,b)=>rank(a)-rank(b)):ORDER;
  const any=pkMode==='para'&&!q?`<li><button class="any${!dst?' cur':''}" data-k="*">Qualquer destino</button></li>`:'';
- $('pkL').innerHTML=any+ks.map((k,i)=>`<li class="${(k==='ros'||k==='ori'||k==='mel'||i===ks.length-1?'end ':'')+(i===0||k==='str'||k==='mel'?'start':'')}"><button data-k="${k}" style="--c:${LC(k)}" class="${k===cur?'cur':''}"${pkMode==='para'&&k===sel?' disabled':''}>${esc(ST[k][0])}</button></li>`).join('')||'<li class="muted" style="padding:12px 20px">Nenhuma estação com esse nome.</li>';
+ $('pkL').innerHTML=any+ks.map((k,i)=>`<li class="${q?'start end':(k==='ros'||k==='ori'||k==='mel'||i===ks.length-1?'end ':'')+(i===0||k==='str'||k==='mel'?'start':'')}"><button data-k="${k}" style="--c:${LC(k)}" class="${k===cur?'cur':''}"${pkMode==='para'&&k===sel?' disabled':''}>${esc(ST[k][0])}</button></li>`).join('')||'<li class="muted" style="padding:12px 20px">Nenhuma estação com esse nome.</li>';
  const lb=$('pkLoc');if(lb)lb.onclick=()=>{lb.textContent='A procurar…';locate(false,true)}}
 $('picker').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&!b.disabled)choose(b.dataset.k)});
 
