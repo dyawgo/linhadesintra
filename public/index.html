@@ -145,6 +145,9 @@ body.dnd,body.dnd *{cursor:grabbing!important;user-select:none}body.dnd .pickw{o
 .legw{display:flex;align-items:center;flex:none}.legt{display:flex;align-items:center;gap:4px;align-self:stretch;border:0;background:none;color:var(--mute);cursor:pointer;padding:0 6px;font-size:16px}
 .legt .ld{display:none;flex-direction:column;gap:5px}.legt .ld i{display:block;width:10px;height:4px;border-radius:2px}.legt:hover{color:var(--ink)}
 .legw.min .mleg{display:none}.legw.min .legt{padding-left:max(4vw,14px)}.legw.min .ld{display:flex}
+/* toques longos não selecionam texto nem abrem o menu do sistema nas zonas de toque (mapa, percurso, listas, fichas) */
+.top,.beta,.routesec,.mapsec,#list,.stinfo,.stpanel,#sheet,.picker,.fab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .mapwrap{display:flex;align-items:center;max-width:1240px}.mapwrap .mapscroll{flex:1;min-width:0}
 .mleg{list-style:none;margin:0;border-top:0;padding:0 10px 0 max(4vw,16px);display:flex;flex-direction:column;gap:2px;flex:none;border-right:1px solid var(--hair)}
 .mleg li{padding:0;border:0;display:block}.mleg .lnbtn{font-size:13px;white-space:nowrap;gap:8px;padding:5px 0;line-height:1.15;text-align:left}
