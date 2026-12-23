@@ -34,7 +34,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 .clock,.dep .h,.nrow .t{font-family:Inter,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.beta{background:#ecebe6;color:#111;border-bottom:1px solid #d6d4cd;padding:9px max(4vw,16px);font-size:13px;line-height:1.45}.beta b{font-weight:800}.tick{background:#121110;color:#ffb21a;border-top:1px solid #2a2825;border-bottom:0;padding:9px 0;overflow:hidden;white-space:nowrap;line-height:0}.tkw{display:block;color:inherit;overflow:hidden}.tkr{display:inline-flex;gap:0;will-change:transform;animation:tick var(--d,40s) linear infinite}.tkr svg{display:block;height:15px;width:auto;flex:none;padding-right:64px}.tick:hover .tkr{animation-play-state:paused}@keyframes tick{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--cw,50%)))}}@media(max-width:600px){.tkr svg{height:13px;padding-right:48px}.tick{padding:8px 0}}@media (prefers-reduced-motion:reduce){.tkr{animation:none}.tkw{overflow-x:auto}}
+.beta{background:#ecebe6;color:#111;border-bottom:1px solid #d6d4cd;padding:9px max(4vw,16px);font-size:13px;line-height:1.45}.beta b{font-weight:800}.tkav{color:#ff3b3b}.tku,.tkav{display:inline-flex;flex:none}.tick{background:#121110;color:#ffb21a;border-top:1px solid #2a2825;border-bottom:0;padding:9px 0;overflow:hidden;white-space:nowrap;line-height:0}.tkw{display:block;color:inherit;overflow:hidden}.tkr{display:inline-flex;gap:0;will-change:transform;animation:tick var(--d,40s) linear infinite}.tkr svg{display:block;height:15px;width:auto;flex:none;padding-right:64px}.tick:hover .tkr{animation-play-state:paused}@keyframes tick{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--cw,50%)))}}@media(max-width:600px){.tkr svg{height:13px;padding-right:48px}.tick{padding:8px 0}}@media (prefers-reduced-motion:reduce){.tkr{animation:none}.tkw{overflow-x:auto}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -826,8 +826,13 @@ function ledLine(txt){const P=6,R=2.7;let x=0,c='';const dot=(cx,r)=>c+=`<circle
   if(ch0==='Ç'){dot(x+2,7);dot(x+1,8)}
   x+=w+1}
  return`<svg viewBox="0 0 ${(x-1)*P} ${11*P}" fill="currentColor" aria-hidden="true">${c}</svg>`}
-function setTicker(msg){const t=$('tkr');if(!t)return;const m='VERSÃO DE TESTE · '+msg+' · CONFIRMA NO SITE DA CP OU NA ESTAÇÃO';
- $('betatxt').textContent=m.charAt(0)+m.slice(1).toLowerCase();TKSV=ledLine(m);fillTicker()}
+// avisos (ex.: greve) entram no próprio ticker, a vermelho, e o ticker passa a levar ao aviso
+let TKMSG='',TKAV=null;
+function setTicker(msg){const t=$('tkr');if(!t)return;if(msg)TKMSG=msg;const m='VERSÃO DE TESTE · '+TKMSG+' · CONFIRMA NO SITE DA CP OU NA ESTAÇÃO';
+ const av=TKAV?TKAV.texto.toUpperCase()+(TKAV.link?' · SAIBA MAIS':''):'';
+ $('betatxt').textContent=(TKAV?TKAV.texto+'. ':'')+m.charAt(0)+m.slice(1).toLowerCase();
+ TKSV=`<span class="tku">${av?`<span class="tkav">${ledLine(av)}</span>`:''}${ledLine(m)}</span>`;
+ const w=document.querySelector('.tkw');if(w)w.href=TKAV&&TKAV.link?TKAV.link:'https://www.cp.pt/pt/pesquisa-estacao';fillTicker()}
 let TKSV='';function fillTicker(){const t=$('tkr');if(!t||!TKSV)return;t.innerHTML=TKSV;const cw=t.firstChild.getBoundingClientRect().width||900;
  t.innerHTML=TKSV.repeat(Math.ceil(innerWidth/cw)+1);t.style.setProperty('--cw',cw+'px');t.style.setProperty('--d',(cw/60)+'s')}
 addEventListener('resize',()=>{clearTimeout(fillTicker.t);fillTicker.t=setTimeout(fillTicker,200)});
@@ -1054,7 +1059,8 @@ const SLUG={"sin": "sintra", "pos": "portela-de-sintra", "alg": "algueirao-mem-m
 function syncURL(){$('share').hidden=!sel}
 $('share').addEventListener('click',async()=>{const url=location.origin+'/?de='+SLUG[sel]+(dst?'&para='+SLUG[dst]:'');const title=dst?`Comboios ${ST[sel][0]} → ${ST[dst][0]}`:`Comboios em ${ST[sel][0]}`;
  try{if(navigator.share){await navigator.share({title,url});return}await navigator.clipboard.writeText(url);$('share').textContent='Link copiado';setTimeout(()=>$('share').textContent='Partilhar',2000)}catch(_){}});
-fetch('/avisos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{const hoje=isoD(new Date());$('avisos').innerHTML=(a||[]).filter(x=>!x.ate||x.ate>=hoje).map(x=>`<div class="aviso" role="alert">${esc(x.texto)}${x.link?` <a href="${x.link}" target="_blank" rel="noopener">Saber mais</a>`:''}</div>`).join('')}).catch(()=>{});
+fetch('/avisos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{const hoje=isoD(new Date()),v=(a||[]).filter(x=>!x.ate||x.ate>=hoje);TKAV=v[0]||null;
+ $('avisos').innerHTML=TKAV&&TKAV.link?`<a class="vh" href="${esc(TKAV.link)}" target="_blank" rel="noopener">${esc(TKAV.texto)}: saiba mais</a>`:'';setTicker()}).catch(()=>{});
 pick(sel);renderStatus(curT());requestAnimationFrame(frame);
 /* atrasos ao vivo desligados até haver fonte autorizada (ver wrangler.toml) */
 }
