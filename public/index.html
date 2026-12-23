@@ -855,10 +855,12 @@ function metroHTML(k,D){return(METRO[k]||[]).map(([n,c])=>{const ln=D&&D.linhas&
    return`<li><span class="hs">→ ${esc(d.d)}</span><span class="w">${m.map((x,i)=>i===0&&x<1?'agora':x+(i===m.length-1?' min':'')).join(' · ')}</span></li>`}).join('');
   const warn=ln&&!ln.ok&&ln.msg?`<li class="muted">${esc(ln.msg)}</li>`:'';
   return head+`<ul class="arrv">${warn}${rows||(warn?'':'<li class="muted">Sem tempos de espera neste momento</li>')}</ul>`}).join('')}
-async function loadMetro(k){clearTimeout(mtTimer);mtFor=k;
- try{const r=await fetch('/api/metro');const D=r.ok?await r.json():null;if(mtFor!==k)return;const el=$('mtv');
-  if(el)el.innerHTML=D&&D.ok?metroHTML(k,D):'<p class="muted">Não foi possível obter os tempos do metro agora.</p>'}catch(_){}
- mtTimer=setTimeout(()=>{if(mtFor===k)loadMetro(k)},30000)}
+async function loadMetro(k){clearTimeout(mtTimer);mtFor=k;let ok=false;
+ try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
+  const r=await fetch('/api/metro',{signal:ac.signal});clearTimeout(to);const D=r.ok?await r.json():null;if(mtFor!==k)return;const el=$('mtv');
+  ok=!!(D&&D.ok);if(el)el.innerHTML=ok?metroHTML(k,D):'<p class="muted">Não foi possível obter os tempos do metro agora. A tentar de novo…</p>'}
+ catch(_){const el=$('mtv');if(mtFor===k&&el)el.innerHTML='<p class="muted">Não foi possível obter os tempos do metro agora. A tentar de novo…</p>'}
+ mtTimer=setTimeout(()=>{if(mtFor===k)loadMetro(k)},ok?30000:8000)}
 async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=EST&&EST[k];if(!e)return;
  const ids=e.bus.stops.slice(0,3).map(x=>x[0]),LN={};e.bus.lines.forEach(l=>LN[l[0]]=l);
  try{const res=await Promise.all(ids.map(id=>fetch('https://api.carrismetropolitana.pt/v2/arrivals/by_stop/'+id).then(r=>r.ok?r.json():[]).catch(()=>[])));
