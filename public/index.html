@@ -735,8 +735,8 @@ function renderPicker(){const q=norm(($('pkQ').value||'').trim()),cur=pkMode==='
   
  }
  $('pkTop').innerHTML=top;
- // 0: começa pelo texto · 1: uma palavra começa pelo texto · 2: contém o texto
- const rank=k=>{const n=norm(ST[k][0]);return n.startsWith(q)?0:n.split(/[\s\-–—/]+/).some(w=>w.startsWith(q))?1:n.includes(q)?2:9};
+ // 0: o nome começa pelo texto · 1: uma das palavras começa pelo texto (ex.: "cac" → Agualva-Cacém)
+ const rank=k=>{const n=norm(ST[k][0]);return n.startsWith(q)?0:n.split(/[\s\-–—/]+/).some(w=>w.startsWith(q))?1:9};
  const ks=q?ORDER.filter(k=>rank(k)<9).sort((a,b)=>rank(a)-rank(b)):ORDER;
  const any=pkMode==='para'&&!q?`<li><button class="any${!dst?' cur':''}" data-k="*">Qualquer destino</button></li>`:'';
  $('pkL').innerHTML=any+ks.map((k,i)=>`<li class="${q?'start end':(k==='ros'||k==='ori'||k==='mel'||i===ks.length-1?'end ':'')+(i===0||k==='str'||k==='mel'?'start':'')}"><button data-k="${k}" style="--c:${LC(k)}" class="${k===cur?'cur':''}"${pkMode==='para'&&k===sel?' disabled':''}>${esc(ST[k][0])}</button></li>`).join('')||'<li class="muted" style="padding:12px 20px">Nenhuma estação com esse nome.</li>';
