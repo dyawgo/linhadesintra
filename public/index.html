@@ -92,7 +92,12 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
 .stgrid ul{list-style:none;margin:0;padding:0}.stgrid li{display:flex;gap:8px;align-items:center;font-size:15px;padding:3px 0}
 .dot{width:11px;height:11px;border-radius:50%;flex:none}
 .buses{display:flex;flex-wrap:wrap;gap:5px}.bus{font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px;line-height:1.3}
-.mth{display:flex;align-items:center;gap:8px;margin:16px 0 2px;font-weight:600;font-size:14px}.mth:first-child{margin-top:0}.arrv li{justify-content:space-between}.arrv .w{white-space:nowrap;font-variant-numeric:tabular-nums}.arrv .hs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mth{display:flex;align-items:center;gap:8px;margin:16px 0 2px;font-weight:600;font-size:14px}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--hair)}.tl li:last-child{border-bottom:0}
+.tl .hs{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.tl .sub{display:block;font-size:12px;color:var(--mute);white-space:normal}.tl .sub.late{color:#f39700}
+.tl .w{text-align:right}.tl .w svg{display:block;height:12px;width:auto;margin-left:auto}.tl .w.now svg{animation:blink 1s steps(1) infinite}
+.tl .nx{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:5px;font-size:11px;color:var(--mute)}.tl .nx svg{height:8px;width:auto}
+.tl .muted{display:block;border:0}.tl li.m{grid-template-columns:minmax(0,1fr) auto}.mth:first-child{margin-top:0}.arrv li{justify-content:space-between}.arrv .w{white-space:nowrap;font-variant-numeric:tabular-nums}.arrv .hs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .muted{color:var(--mute);font-size:14px}
 .stpanel .close{display:block;margin:14px auto 0;width:56px;height:30px;border:1px solid var(--hair);border-radius:15px;background:none;color:var(--mute);font-size:12px;cursor:pointer}.stpanel .close:hover{color:var(--ink);border-color:var(--mute)}
 .traininfo{max-width:1240px;padding:0 max(4vw,16px) 10px;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.traininfo .x{margin-left:auto;background:none;border:0;color:var(--mute);font-size:16px;cursor:pointer;padding:4px 8px}.trn{cursor:pointer}
@@ -632,7 +637,7 @@ function renderSheet(){const k=shK;if(!k)return;
  const x=it.find(y=>y.i===shI),dd=$('shD');
  if(x){const D=detailBody(k,x);dd.hidden=false;dd.innerHTML=`<h3>${x.n}</h3>${D.body}${D.src}`;
   const btn=$('shI').querySelector(`[data-si="${shI}"]`),r=$('shI').getBoundingClientRect(),b=btn.getBoundingClientRect();dd.style.setProperty('--tip',Math.round(b.left-r.left+b.width/2)+'px');
-  if(x.i==='bus'&&EST[k].bus&&EST[k].bus.lines.length)loadArr(k);
+  if(x.i==='bus'&&x.on)loadArr(k);
   if(x.i==='metro'&&x.on)loadMetro(k);}else{dd.hidden=true;dd.innerHTML='';clearTimeout(arrTimer);arrFor=''}
  const isDe=k===sel,isPara=k===dst;
  $('shB').innerHTML=`<button type="button" class="act${isDe?' on':''}" data-a="${isDe?'unde':'de'}">${isDe?ICO_X:ICO_DE}<span><small>${isDe?'Partida escolhida':'Partida'}</small>${isDe?'Tirar':'Partir daqui'}</span></button>`
@@ -708,7 +713,7 @@ function infoItems(k){const e=EST&&EST[k];if(!e)return[];const P=e.park||[],A=e.
   {i:'park',n:'Estacionamento',on:P.length>0,svg:parkP('')},
   {i:'acc',n:'Acessibilidade',on:!!A&&(A.wc.includes('yes')||A.wc.includes('limited')),svg:plate('acc')},
   {i:'elev',n:'Elevadores',on:!!A&&A.lifts>0,svg:plate('elev')},
-  {i:'bus',n:'Autocarros',on:!!(e.bus&&e.bus.lines.length)||['ben','ros','ent'].includes(k),svg:plate('bus')},
+  {i:'bus',n:'Autocarros',on:!!(e.bus&&e.bus.lines.length)||CARRIS_ST.includes(k),svg:plate('bus')},
   {i:'metro',n:'Metro',on:mc.length>0,svg:metroP(mc[0]||'#8c8c8c')},
   {i:'trem',n:'Outros comboios',on:otherLines(k),svg:plate('trem')}]}
 let infoSt='de';const infoK=()=>infoSt==='para'&&dst?dst:sel;
@@ -805,6 +810,8 @@ setInterval(()=>{if(HOR&&(!SCHED||SCHED.day!==isoD(new Date()))){SCHED=buildSche
 loadSched();
 
 /* ---------- painel da estação ---------- */
+// estações com paragens da Carris (Lisboa) por perto: horário planeado em /carris.json
+const CARRIS_ST=['reb','dam','ben','cmp','ros','str','ent','roa','ori'];let CARRIS=null;
 let EST=null,arrTimer=null,arrFor='',panelOpen=true,showAll=false,infoKey='';
 const estReady=fetch('/estacoes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){EST=j.st;renderPanel()}}).catch(()=>{});
 const hav=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
@@ -829,13 +836,13 @@ function detailBody(k,x){const e=EST&&EST[k];
   body=P.length?`<p>${P.length>1?P.length+' parques':'Um parque'} perto da estação, o mais próximo a ${P[0].d} m.</p>`:'<p class="muted">Sem parques registados até 450 m da estação.</p>'}
  else if(x.i==='acc'){const A=e.acc;body=`<p>${!A?'Sem informação.':A.wc.includes('yes')?'Acessível a cadeira de rodas.':A.wc.includes('limited')?'Acessibilidade limitada.':A.wc.includes('no')?'Sem acesso para cadeira de rodas.':'Sem informação.'}</p>`}
  else if(x.i==='elev'){const n=e.acc?e.acc.lifts:0;body=`<p>${n?n+(n>1?' elevadores':' elevador')+' na estação.':'Sem elevadores registados.'}</p>`}
- else if(x.i==='bus'){const cm=e.bus&&e.bus.lines.length;body=cm?'<ul class="arrv" id="arrv"><li class="muted">A carregar…</li></ul>':x.on?'<p>Servida pela Carris. Ainda não temos os horários da Carris ao vivo.</p>':'<p class="muted">Sem paragens de autocarro perto.</p>'}
+ else if(x.i==='bus'){body=x.on?'<ul class="tl" id="arrv"><li class="muted">A carregar…</li></ul>':'<p class="muted">Sem paragens de autocarro perto.</p>'}
  else if(x.i==='metro'){body=x.on?`<div class="mtv">${metroHTML(k,null)}</div>`:'<p class="muted">Sem ligação ao metro.</p>'}
  else if(x.i==='trem'){const OL={AP:['AP','Alfa Pendular'],IC:['IC','Intercidades'],IR:['IR','Inter-Regional'],R:['R','Regional'],U:['U','Urbanos da Azambuja']};
   const c=((HOR&&HOR.outras&&HOR.outras[k])||[]).map(z=>(k==='mel'||k==='cac')&&(z==='R'||z==='IR')?['O','Linha do Oeste'+(z==='IR'?' (Inter-Regional)':'')]:OL[z]).filter(Boolean);
   if(['cmp','str','ent','roa'].includes(k))c.push(['FT','Fertagus · Setúbal e Coina']);
   body=c.length?`<ul>${li(c.map(([a,n])=>`<span class="chip">${a}</span>${esc(n)}`))}</ul>`:'<p class="muted">Só a Linha de Sintra.</p>'}
- const src=['park','acc','elev'].includes(x.i)?'<p class="src">Fonte: OpenStreetMap</p>':x.i==='bus'&&e.bus&&e.bus.lines.length?'<p class="src">Ao vivo · Carris Metropolitana</p>':x.i==='metro'&&x.on?'<p class="src">Ao vivo · Metropolitano de Lisboa</p>':'';
+ const src=['park','acc','elev'].includes(x.i)?'<p class="src">Fonte: OpenStreetMap</p>':x.i==='bus'&&x.on?`<p class="src">${[e.bus&&e.bus.lines.length?'Ao vivo · Carris Metropolitana':'',CARRIS_ST.includes(k)?'Horário planeado · Carris':''].filter(Boolean).join(' · ')}</p>`:x.i==='metro'&&x.on?'<p class="src">Ao vivo · Metropolitano de Lisboa</p>':'';
  return{body,src}}
 function renderPanel(){const k=infoK(),e=EST&&EST[k],el=$('stpanel');if(!el)return;renderInfo();
  const x=infoItems(k).find(y=>y.i===infoKey);el.hidden=!x;if(!x){clearTimeout(arrTimer);arrFor='';el.innerHTML='';return}
@@ -844,33 +851,46 @@ function renderPanel(){const k=infoK(),e=EST&&EST[k],el=$('stpanel');if(!el)retu
  const D=detailBody(k,x),body=D.body,src=D.src;
  el.style.setProperty('--tip',tip+'px');
  el.innerHTML=`<h3>${x.n}</h3>${body}${src}`;
- if(x.i==='bus'&&e.bus&&e.bus.lines.length)loadArr(k);else{clearTimeout(arrTimer);arrFor=''}
+ if(x.i==='bus'&&x.on)loadArr(k);else{clearTimeout(arrTimer);arrFor=''}
  if(x.i==='metro'&&x.on)loadMetro(k);else{clearTimeout(mtTimer);mtFor=''}}
 // Metro ao vivo (API oficial do Metropolitano de Lisboa, servida pelo nosso servidor com cache)
 let mtTimer=null,mtFor='';
 function metroHTML(k,D){return(METRO[k]||[]).map(([n,c])=>{const ln=D&&D.linhas&&D.linhas[c.toLowerCase()];
   const head=`<p class="mth"><span class="dot" style="background:${MC[c]}"></span>Linha ${c} · ${esc(n)}</p>`;
-  if(!D)return head+'<ul class="arrv"><li class="muted">A carregar…</li></ul>';
+  if(!D)return head+'<ul class="tl"><li class="muted">A carregar…</li></ul>';
   const ago=(Date.now()-(D.at||Date.now()))/1000,dirs=(D.st&&D.st[n])||[];
-  const rows=dirs.map(d=>{const m=d.s.map(x=>Math.round((x-ago)/60)).filter(x=>x>=0).slice(0,3);if(!m.length)return'';
-   return`<li><span class="hs">→ ${esc(d.d)}</span><span class="w">${m.map((x,i)=>i===0&&x<1?'agora':x+(i===m.length-1?' min':'')).join(' · ')}</span></li>`}).join('');
+  const rows=dirs.map(d=>{const m=d.s.map(x=>Math.round((x-ago)/60)).filter(x=>x>=0);if(!m.length)return'';
+   const sub=d.slow?`<span class="sub late">Espera acima do normal${d.iv?` (costuma ser ${Math.round(d.iv/60)} min)`:''}</span>`:'';
+   const nx=m[1]!=null?`<span class="nx">depois ${ledSvg(m[1]+"'")}</span>`:'';
+   return`<li class="m"><span class="hs">→ ${esc(d.d)}${sub}</span><span>${ledMin(m[0])}${nx}</span></li>`}).join('');
   const warn=ln&&!ln.ok&&ln.msg?`<li class="muted">${esc(ln.msg)}</li>`:'';
-  return head+`<ul class="arrv">${warn}${rows||(warn?'':'<li class="muted">Sem tempos de espera neste momento</li>')}</ul>`}).join('')}
+  return head+`<ul class="tl">${warn}${rows||(warn?'':'<li class="muted">Sem tempos de espera neste momento</li>')}</ul>`}).join('')}
 async function loadMetro(k){clearTimeout(mtTimer);mtFor=k;let ok=false;
  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
   const r=await fetch('/api/metro',{signal:ac.signal});clearTimeout(to);const D=r.ok?await r.json():null;if(mtFor!==k)return;ok=!!(D&&D.ok);const h=ok?metroHTML(k,D):'<p class="muted">Não foi possível obter os tempos do metro agora. A tentar de novo…</p>';
   document.querySelectorAll('.mtv').forEach(el=>el.innerHTML=h)}
  catch(_){if(mtFor===k)document.querySelectorAll('.mtv').forEach(el=>el.innerHTML='<p class="muted">Não foi possível obter os tempos do metro agora. A tentar de novo…</p>')}
  mtTimer=setTimeout(()=>{if(mtFor===k)loadMetro(k)},ok?30000:8000)}
-async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=EST&&EST[k];if(!e)return;
- const ids=e.bus.stops.slice(0,3).map(x=>x[0]),LN={};e.bus.lines.forEach(l=>LN[l[0]]=l);
- try{const res=await Promise.all(ids.map(id=>fetch('https://api.carrismetropolitana.pt/v2/arrivals/by_stop/'+id).then(r=>r.ok?r.json():[]).catch(()=>[])));
-  if(arrFor!==k)return;const now=Date.now()/1000,seen=new Set(),out=[];
-  res.flat().forEach(a=>{const t=a.estimated_arrival_unix||a.scheduled_arrival_unix;if(!t||t<now-30)return;const id=String(a.line_id||'').replace(/^\[.*?\]/,'');const key=id+'|'+(a.trip_id||a.scheduled_arrival_unix);if(seen.has(key))return;seen.add(key);out.push({id,hs:a.headsign||'',t,rt:!!a.estimated_arrival_unix})});
-  out.sort((a,b)=>a.t-b.t);
-  const AH=out.slice(0,6).map(a=>{const l=LN[a.id]||[a.id,'','#666','#fff'];const m=Math.max(0,Math.round((a.t-now)/60));
-   return`<li><span class="bus" style="background:${l[2]};color:${l[3]}">${esc(a.id)}</span><span class="hs">${esc(a.hs)}</span><span class="w">${m<1?'agora':m+' min'}</span></li>`}).join('')||'<li class="muted">Sem autocarros nos próximos tempos</li>';document.querySelectorAll('[id=arrv]').forEach(ul=>ul.innerHTML=AH);
- }catch(_){}
+// minutos em LED, ao estilo dos comboios: AGORA a piscar quando está a chegar
+const toneM=m=>m>20?' t-g':m>8?' t-a':' t-r';
+const ledMin=m=>`<span class="w${m<1?' now':''}${toneM(m)}" aria-label="${m<1?'agora':m+' min'}">${ledSvg(m<1?'AGORA':m+"'")}</span>`;
+async function loadArr(k){clearTimeout(arrTimer);arrFor=k;const e=(EST&&EST[k])||{},out=[],now=Date.now()/1000;
+ const cm=e.bus&&e.bus.lines.length,LN={};if(cm)e.bus.lines.forEach(l=>LN[l[0]]=l);
+ // Carris Metropolitana: ao vivo (com atraso, comparando a hora prevista com a hora estimada)
+ if(cm){const ids=e.bus.stops.slice(0,3).map(x=>x[0]);
+  const res=await Promise.all(ids.map(id=>fetch('https://api.carrismetropolitana.pt/v2/arrivals/by_stop/'+id).then(r=>r.ok?r.json():[]).catch(()=>[])));
+  const seen=new Set();res.flat().forEach(a=>{const t=a.estimated_arrival_unix||a.scheduled_arrival_unix;if(!t||t<now-30)return;const id=String(a.line_id||'').replace(/^\[.*?\]/,'');const key=id+'|'+(a.trip_id||a.scheduled_arrival_unix);if(seen.has(key))return;seen.add(key);
+   const l=LN[id]||[id,'','#666','#fff'];const late=a.estimated_arrival_unix&&a.scheduled_arrival_unix?Math.round((a.estimated_arrival_unix-a.scheduled_arrival_unix)/60):0;
+   out.push({id,bg:l[2],fg:l[3],hs:a.headsign||'',t,sub:late>=2?`<span class="sub late">+${late} min</span>`:''})})}
+ // Carris (Lisboa): horário planeado
+ if(CARRIS_ST.includes(k)){if(!CARRIS)CARRIS=await fetch('/carris.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{st:{}}).catch(()=>({st:{}}));
+  const c=CARRIS.st&&CARRIS.st[k];if(c){const d0=new Date();d0.setHours(0,0,0,0);
+   for(const off of[-1,0,1]){const d=new Date(d0);d.setDate(d.getDate()+off);const list=c.days[isoD(d)]||[],base=d.getTime()/1000;
+    for(const[m,ln,hs]of list){const t=base+m*60;if(t<now-30||t>now+90*60)continue;const col=c.lines[ln]||['#ffd400','#000'];out.push({id:ln,bg:col[0],fg:col[1],hs,t,sub:'<span class="sub">horário</span>'})}}}}
+ if(arrFor!==k)return;out.sort((a,b)=>a.t-b.t);
+ const AH=out.slice(0,8).map(a=>{const m=Math.max(0,Math.round((a.t-now)/60));
+  return`<li><span class="bus" style="background:${a.bg};color:${a.fg}">${esc(a.id)}</span><span class="hs">${esc(a.hs)}${a.sub}</span>${ledMin(m)}</li>`}).join('')||'<li class="muted">Sem autocarros nos próximos 90 minutos</li>';
+ document.querySelectorAll('[id=arrv]').forEach(ul=>ul.innerHTML=AH);
  arrTimer=setTimeout(()=>{if(arrFor===k)loadArr(k)},30000);}
 
 /* ---------- informação da linha (do horário oficial) ---------- */

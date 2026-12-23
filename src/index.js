@@ -129,14 +129,20 @@ async function mlGet(env, path) {
 // Estações do metro junto à Linha de Sintra (nome no Metro → é mostrado no site com o mesmo nome)
 const ML_ST = ['Restauradores', 'Rossio', 'Jardim Zoológico', 'Entre Campos', 'Areeiro', 'Roma', 'Oriente', 'Reboleira'];
 async function mlRef(env) { // nomes das estações e destinos, guardados 1 dia
-  const c = await env.KV.get('ml_ref', 'json');
+  const c = await env.KV.get('ml_ref2', 'json');
   if (c && c.at > Date.now() - 86400000) return c;
   const st = JSON.parse((await mlGet(env, '/infoEstacao/todos')).body).resposta;
   const ds = JSON.parse((await mlGet(env, '/infoDestinos/todos')).body).resposta;
-  const ref = { at: Date.now(), ids: {}, dest: {} };
-  for (const x of st) if (ML_ST.includes(x.stop_name)) ref.ids[x.stop_id] = x.stop_name;
+  const ref = { at: Date.now(), ids: {}, line: {}, dest: {}, iv: {} };
+  for (const x of st) if (ML_ST.includes(x.stop_name)) { ref.ids[x.stop_id] = x.stop_name; ref.line[x.stop_id] = (x.linha || '').replace(/[\[\]\s]/g, '').split(',')[0]; }
+  // intervalos previstos por linha (S = dias úteis, F = fins de semana e feriados), em segundos
+  for (const ln of [...new Set(Object.values(ref.line))]) for (const d of ['S', 'F']) {
+    try { const rs = JSON.parse((await mlGet(env, '/infoIntervalos/' + ln + '/' + d)).body).resposta;
+      if (Array.isArray(rs)) ref.iv[ln + d] = rs.map(r => { const [m, s2] = r.Intervalo.split(':').map(Number); return [r.HoraInicio.slice(0, 5), r.HoraFim.slice(0, 5), m * 60 + s2]; });
+    } catch (_) {}
+  }
   for (const d of ds) ref.dest[d.id_destino] = d.nome_destino;
-  await env.KV.put('ml_ref', JSON.stringify(ref));
+  await env.KV.put('ml_ref2', JSON.stringify(ref));
   return ref;
 }
 // Próximos metros nas estações de ligação, com cache de 30 s na edge
@@ -152,13 +158,22 @@ async function metroApi(env, ctx) {
     const newest = rows.reduce((m, r) => (r.hora > m ? r.hora : m), '');
     const ts = h => Date.UTC(+h.slice(0, 4), +h.slice(4, 6) - 1, +h.slice(6, 8), +h.slice(8, 10), +h.slice(10, 12), +h.slice(12, 14));
     const st = {};
+    // dia e hora em Lisboa, para saber o intervalo previsto
+    const lx = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Lisbon' }));
+    const md = String(lx.getMonth() + 1).padStart(2, '0') + '-' + String(lx.getDate()).padStart(2, '0');
+    const FER = ['01-01', '04-25', '05-01', '06-10', '08-15', '10-05', '11-01', '12-01', '12-08', '12-25'];
+    const dt = lx.getDay() === 0 || lx.getDay() === 6 || FER.includes(md) ? 'F' : 'S';
+    const hhmm = String(lx.getHours()).padStart(2, '0') + ':' + String(lx.getMinutes()).padStart(2, '0');
+    const ivNow = ln => { const t = ref.iv[ln + dt]; if (!t) return 0; const x = t.find(([a, b]) => hhmm >= a && hhmm <= b); return x ? x[2] : 0; };
     for (const r of rows) {
       const nm = ref.ids[r.stop_id];
       if (!nm || !newest || ts(newest) - ts(r.hora) > 300000) continue; // ignora cais sem dados recentes
       const s = [r.tempoChegada1, r.tempoChegada2, r.tempoChegada3].map(Number).filter(n => Number.isFinite(n) && n >= 0);
       if (!s.length || r.sairServico == 1) continue;
       const lag = Math.round((ts(newest) - ts(r.hora)) / 1000); // segundos que este cais está atrás do dado mais recente
-      (st[nm] = st[nm] || []).push({ d: ref.dest[r.destino] || '', s: s.map(x => Math.max(0, x - lag)) });
+      const ss = s.map(x => Math.max(0, x - lag)), iv = ivNow(ref.line[r.stop_id]);
+      // "acima do normal": o próximo demora bastante mais do que o intervalo previsto para esta hora
+      (st[nm] = st[nm] || []).push({ d: ref.dest[r.destino] || '', s: ss, iv, slow: iv > 0 && ss[0] > iv * 1.5 + 60 });
     }
     const e = JSON.parse(el.body).resposta || {};
     const linhas = {};
@@ -192,11 +207,6 @@ async function route(request, env, ctx) {
     });
     ctx.waitUntil(cache.put(ck, res.clone()));
     return res;
-  }
-  if (url.pathname === '/api/metro-diag2') { // TEMPORÁRIO
-    const out = {};
-    for (const q of ['/infoIntervalos/Azul/S/15', '/infoIntervalos/Azul/U/15', '/infoIntervalos/azul/1/15', '/infoIntervalos/Azul/1/15', '/infoIntervalos/Azul/S', '/infoIntervalos/Amarela/S/15:00']) { try { const r = await mlGet(env, q); out[q] = [r.status, r.body.slice(0, 600)]; } catch (e) { out[q] = String(e); } }
-    return new Response(JSON.stringify(out, null, 1), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
   }
   if (url.pathname === '/api/metro') return metroApi(env, ctx);
   if (url.pathname === '/api/status') {
