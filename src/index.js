@@ -193,6 +193,11 @@ async function route(request, env, ctx) {
     ctx.waitUntil(cache.put(ck, res.clone()));
     return res;
   }
+  if (url.pathname === '/api/metro-diag2') { // TEMPORÁRIO
+    const out = {};
+    for (const q of ['/infoIntervalos/Azul/S/15', '/infoIntervalos/Azul/U/15', '/infoIntervalos/azul/1/15', '/infoIntervalos/Azul/1/15', '/infoIntervalos/Azul/S', '/infoIntervalos/Amarela/S/15:00']) { try { const r = await mlGet(env, q); out[q] = [r.status, r.body.slice(0, 600)]; } catch (e) { out[q] = String(e); } }
+    return new Response(JSON.stringify(out, null, 1), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  }
   if (url.pathname === '/api/metro') return metroApi(env, ctx);
   if (url.pathname === '/api/status') {
     if (!(await authorized(request, env))) return notFound();
