@@ -967,7 +967,7 @@ function lineNow(t){if(!HOR)return'<p class="empty">A carregar o horário…</p>
  if(!rows.length)return'<p class="empty">Sem mais comboios hoje.</p>';
  return`<h3 class="nowh">Agora na linha</h3>`+rows.map(r=>{const w=r.m-t,mm=Math.max(1,Math.ceil(w-1/60)),tc=w>20?' t-g':w>8?' t-a':' t-r';
   const open=OPEN_LN===r.from,sub=(x,j)=>{const ww=x.m-t,m2=Math.max(1,Math.ceil(ww-1/60)),t2=ww>20?' t-g':ww>8?' t-a':' t-r';
-   return`<div class="dep nx nx${j+1}" data-key="${esc(x.from+x.m)}" data-v="${m2}"><span class="h">${hm(x.m)}</span><span class="d">${j===0?'depois':'e a seguir'}</span><span class="s${t2}" aria-label="${m2} min">${m2<100?ledSvg(m2+"'"):''}</span></div>`};
+   return`<div class="dep nx nx${j+1}" data-key="${esc(x.from+x.m)}" data-v="${m2}"><span class="h">${hm(x.m)}</span><span class="d"></span><span class="s${t2}" aria-label="${m2} min">${m2<100?ledSvg(m2+"'"):''}</span></div>`};
   return`<div class="dep ln${open?' open':''}" role="button" tabindex="0" aria-expanded="${open}" data-ln="${esc(r.from)}" data-key="${esc(r.from+r.m)}" data-v="${w<=0?'A':mm}"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.from)} → ${esc(r.dest)}<span class="chev" aria-hidden="true">▾</span></span><span class="s${tc}${w<=0?' now':''}" aria-label="${w<=0?'A partir agora':mm+' min'}">${mm<100?ledSvg(w<=0?'AGORA':mm+"'"):''}</span></div>`
    +(open?(r.more.length?r.more.map(sub).join(''):'<p class="nxempty">Não há mais comboios hoje para este destino.</p>'):'')}).join('')
   +`<p class="nowhint">Escolhe a tua estação para veres as partidas daí.</p>`}
