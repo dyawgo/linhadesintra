@@ -118,6 +118,17 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .arr{display:block;font-size:13px;color:var(--ink);margin-top:3px;font-weight:500}
 .board{border-top:2px solid var(--ink)}
 .dep{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--hair)}
+#list{position:relative}.dep,.hero{position:relative}
+.tpg{position:absolute;left:0;bottom:-1px;height:2px;width:calc(var(--p)*100%);background:var(--c);opacity:.7;border-radius:1px;transition:width 1s linear}
+.in{animation:rin .45s cubic-bezier(.2,.8,.2,1) both}@keyframes rin{from{opacity:0;transform:translateY(14px)}}
+.out{animation:rout .5s cubic-bezier(.4,0,.6,1) both}@keyframes rout{to{opacity:0;transform:translateY(-18px)}}
+.tick .s svg,.tick .m svg{animation:flick .35s steps(3)}@keyframes flick{0%{opacity:.2}50%{opacity:1}75%{opacity:.4}100%{opacity:1}}
+.dep.ln{cursor:pointer}.dep.ln .chev{display:inline-block;margin-left:8px;font-size:11px;color:var(--mute);transition:transform .2s}.dep.ln.open .chev{transform:rotate(180deg)}.dep.ln.open{border-bottom-color:transparent}
+.dep.nx{padding:6px 0 6px 0;border-bottom:0;opacity:.85}.dep.nx .d{color:var(--mute);font-size:13px}#list .dep.nx1 .h{font-size:15px}#list .dep.nx1 .s svg{height:11px}
+#list .dep.nx2{opacity:.6}#list .dep.nx2 .h{font-size:13px}#list .dep.nx2 .s svg{height:9px}
+@media(min-width:1024px){#list .dep.nx1 .h{font-size:17px}#list .dep.nx1 .s svg{height:15px}#list .dep.nx2 .h{font-size:14px}#list .dep.nx2 .s svg{height:11px}}.dep.nx2,.nxempty{border-bottom:1px solid var(--hair);padding-bottom:12px}.nxempty{margin:0;padding:8px 0 12px;font-size:13px;color:var(--mute)}
+.dep.hov,.hero.hov{box-shadow:inset 3px 0 0 var(--ink)}
+@media(prefers-reduced-motion:reduce){.in,.out,.tick .s svg,.tick .m svg{animation:none}}
 .dep .h{font-size:24px;font-weight:500;line-height:1;white-space:nowrap}
 .dep .d{font-size:17px;font-weight:700;line-height:1.25}
 .dep .d small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:3px}
@@ -129,13 +140,21 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .statusbar .status li{display:flex;gap:6px;align-items:center;padding:0;border:0;font-size:14px;white-space:nowrap}
 @media(max-width:600px){.statusbar{padding:10px 16px;gap:0}.statusbar h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.statusbar .status{flex-wrap:nowrap;justify-content:space-between;width:100%;gap:8px}.statusbar .status li{font-size:12.5px;gap:5px}.statusbar .bar{width:9px;height:9px}}
 .lnbtn{display:flex;gap:6px;align-items:center;background:none;border:0;padding:4px 0;color:var(--ink);font:inherit;cursor:pointer;opacity:1}
+.dndg{position:fixed;left:0;top:0;z-index:90;pointer-events:none;background:var(--ink);color:var(--bg);font:600 14px "Source Sans 3",sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+body.dnd,body.dnd *{cursor:grabbing!important;user-select:none}body.dnd .pickw{outline:2px dashed var(--hair);outline-offset:2px;border-radius:12px}body.dnd .pickw.dz{outline:2px solid var(--ink)}
+.mapwrap{display:flex;align-items:center;max-width:1240px}.mapwrap .mapscroll{flex:1;min-width:0}
+.mleg{list-style:none;margin:0;border-top:0;padding:0 10px 0 max(4vw,16px);display:flex;flex-direction:column;gap:2px;flex:none;border-right:1px solid var(--hair)}
+.mleg li{padding:0;border:0;display:block}.mleg .lnbtn{font-size:13px;white-space:nowrap;gap:8px;padding:5px 0;line-height:1.15;text-align:left}
+.mleg .bar{width:14px;height:4px;border-radius:2px;flex:none}.mleg .st-ok,.mleg .st-late{display:block;font-size:11px}
+.mapsec .lineinfo{padding:6px max(4vw,16px) 0;margin:0;font-size:13px;color:var(--mute);max-width:1240px;min-height:0}.mapsec .lineinfo:empty{display:none}
+@media(max-width:600px){.mleg{padding:0 8px 0 14px}.mleg .lnbtn{font-size:12px;gap:6px}.mleg .bar{width:10px}}
 .status:has(.on) .lnbtn:not(.on){opacity:.4}.lnbtn.on span:last-child{font-weight:700}
 .lineinfo{flex-basis:100%;margin:0;font-size:14px;color:var(--ink)}.lineinfo:empty{display:none}
 .more{display:block;margin:12px auto 0;width:56px;height:30px;border:1px solid var(--hair);border-radius:15px;background:none;color:var(--mute);font-size:12px;cursor:pointer}.more:hover{color:var(--ink);border-color:var(--mute)}
 .alts{font-size:14px}.alts button{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .kofi{max-width:1240px;padding:28px max(4vw,16px) 40px;border-top:1px solid var(--hair);font-size:15px;color:var(--mute)}.kofi a{color:var(--ink);font-weight:600}.about{font-size:12.5px;line-height:1.6;margin:14px 0 0;max-width:760px}.about summary{cursor:pointer;font-size:13px;color:var(--mute);list-style:none}.about summary::-webkit-details-marker{display:none}.about summary::after{content:" ▾"}.about[open] summary::after{content:" ▴"}.about p{margin:8px 0 0}.about a{color:inherit;font-weight:400}
 .aviso{background:var(--late);color:#fff;padding:10px max(4vw,16px);font-size:14px;font-weight:500}.aviso a{color:#fff}.about strong{font-weight:600;color:var(--mute)}
-.nearrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;min-height:24px}
+.nearrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;min-height:24px}.routesec .nearrow{display:none}
 .locate{background:none;border:0;padding:0;color:var(--ink);font:500 14px "Source Sans 3",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .near{font-size:14px;color:var(--ink)}
 .last{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--late);margin-left:6px}
@@ -333,7 +352,6 @@ body{padding-bottom:96px}
  .nowh{font-size:14px}
 }
 </style>
-<section class="statusbar" aria-label="Estado da circulação"><h2>Estado da circulação</h2><ul class="status" id="status"></ul><p class="lineinfo" id="lineinfo" aria-live="polite"></p></section>
 <section class="routesec" aria-label="Percurso">
     <div class="nearrow"><button id="locate" class="locate" type="button"><svg class="walk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.4" cy="3.6" r="2.2" fill="currentColor"/><path d="M12.6 7.4L11 13.6M11 13.6L8.6 21M11 13.6l3.2 3.2 1.4 4.2M12.4 8.2L9 11.4M12.6 8.6l3.4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Estações mais próximas</button><span id="near" class="near" aria-live="polite"></span></div>
     <div class="route">
@@ -348,7 +366,9 @@ body{padding-bottom:96px}
 <section class="mapsec" aria-label="Mapa da linha">
   <div class="traininfo" id="traininfo" hidden></div><div class="trpop" id="trpop" role="dialog" aria-live="polite" hidden></div>
   <div class="maphead"><p class="maphint" id="maphint" aria-live="polite"></p><div class="zoom" role="group" aria-label="Zoom do mapa"><button id="zOut" type="button" aria-label="Diminuir mapa">−</button><button id="zIn" type="button" aria-label="Aumentar mapa">+</button></div></div>
-  <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="stn"></g><g id="trs"></g></svg></div>
+  <div class="mapwrap"><ul class="status mleg" id="status" aria-label="Estado da circulação"></ul>
+  <div class="mapscroll"><svg id="dia" role="img" aria-label="Mapa da Linha de Sintra com o próximo comboio em cada sentido"><g id="base"></g><g id="stn"></g><g id="trs"></g></svg></div></div>
+  <p class="lineinfo" id="lineinfo" aria-live="polite"></p>
 </section>
 <div class="stinfo" id="stinfo" role="group" aria-label="Na estação" hidden></div>
 <section class="stpanel" id="stpanel" aria-live="polite"></section>
@@ -499,7 +519,8 @@ function liveDeps(t){
   const wait=a.t+tr.delay-t;
   if(tr.sup?a.t<t-1:wait<=-1)continue;
   const bk=dst||TERM[tr.d]||tr.dk;
-  rows.push({sched:a.t,delay:tr.delay,sup:tr.sup,code:tr.code,dest:pretty(tr.d),n:tr.n,wait,arr:b?b.t+tr.delay:null,arrName:b&&bk?ST[bk][0]:null});
+  const o=Math.min(...Object.values(tr.at).map(x=>x.t));
+  rows.push({sched:a.t,delay:tr.delay,sup:tr.sup,code:tr.code,dest:pretty(tr.d),n:tr.n,o,wait,arr:b?b.t+tr.delay:null,arrName:b&&bk?ST[bk][0]:null});
  }
  return rows;
 }
@@ -550,7 +571,7 @@ function pickOne(list,l){const si=l.st.indexOf(sel),out=[];
   out.push(b||c[0])}
  return out}
 let TRS=[],selTrain=null;
-let HERO_N=null,trHint=(()=>{try{return!localStorage.getItem('lds-trhint')}catch(e){return false}})();
+let HOV_N=null,HERO_N=null,trHint=(()=>{try{return!localStorage.getItem('lds-trhint')}catch(e){return false}})();
 const TRAIN='<path class="tb" d="M-11 -4.6H4.5C9 -4.6 11.8 -2.2 11.8 0C11.8 2.2 9 4.6 4.5 4.6H-11A1.6 1.6 0 0 1 -12.6 3V-3A1.6 1.6 0 0 1 -11 -4.6Z"/><rect x="4.6" y="-2.6" width="4.4" height="5.2" rx="1.6" class="tw"/>';
 function drawTrains(t){if(!G.P)return;let s='',lab='';const RI=routeInfo();TRS=[];
  if(!$('trdefs')){dia.insertAdjacentHTML('afterbegin','<defs id="trdefs">'+L.map(l=>`<linearGradient id="trl-${l.code}" x1="0" x2="1"><stop offset="0" stop-color="${l.color}" stop-opacity="0"/><stop offset="1" stop-color="${l.color}" stop-opacity=".55"/></linearGradient>`).join('')+'</defs>')}
@@ -558,9 +579,9 @@ function drawTrains(t){if(!G.P)return;let s='',lab='';const RI=routeInfo();TRS=[
  for(const l of L){const list=DATA()?liveTrains(l,t):simTrains(l,t);
   for(const tr of list){const i=Math.min(Math.floor(tr.p),l.st.length-2),f=tr.p-i,pt=along(pairPts(l.st[i],l.st[i+1]),f);
    const o=LANE[l.code],ang=pt.ang*180/Math.PI+(tr.dir?180:0),x=pt.x,y=pt.y+o;
-   const idx=TRS.push({l,x:tr,px:x,py:y})-1,n=tr.tr&&tr.tr.n,isSel=selTrain&&n===selTrain,mine=!!(sel&&HERO_N&&n===HERO_N);
-   let op=lineOp(l,RI);if(sel&&HERO_N&&!mine&&!isSel)op*=.45;
-   s+=`<g class="trn${mine?' mine':''}${isSel?' sel':''}" data-i="${idx}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(1.3)" opacity="${op}" style="--c:${l.color}">`
+   const idx=TRS.push({l,x:tr,px:x,py:y})-1,n=tr.tr&&tr.tr.n,isSel=selTrain&&n===selTrain,mine=!!(sel&&HERO_N&&n===HERO_N),hov=!!(HOV_N&&n===HOV_N);
+   let op=lineOp(l,RI);if(sel&&HERO_N&&!mine&&!isSel)op*=.45;if(hov)op=1;
+   s+=`<g class="trn${mine||hov?' mine':''}${isSel?' sel':''}" data-i="${idx}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(1.3)" opacity="${op}" style="--c:${l.color}">`
     +`<rect x="-16" y="-12" width="32" height="24" fill="transparent"/>`
     +`<rect x="-34" y="-2" width="22" height="4" rx="2" fill="url(#trl-${l.code})"/>`
     +(mine?`<circle r="13" class="ring"/>`:'')
@@ -613,6 +634,16 @@ $('sel').addEventListener('change',e=>{panelOpen=false;pick(e.target.value)});
 $('dst').addEventListener('change',e=>pickDst(e.target.value));
 $('swap').addEventListener('click',()=>{panelOpen=false;if(!dst)return;const a=sel,b=dst;dst=a;$('dst').value=a;try{localStorage.setItem('lds-dst',a)}catch(e){}pick(b)});
 let shK='';
+// passar o rato numa linha da lista acende o comboio no mapa
+$('list').addEventListener('mouseover',e=>{const r=e.target.closest('[data-n]');const n=r&&r.dataset.n||null;if(n===HOV_N)return;HOV_N=n;$('list').querySelectorAll('.hov').forEach(x=>x.classList.remove('hov'));if(r&&n)r.classList.add('hov');drawTrains(curT())});
+$('list').addEventListener('mouseleave',()=>{if(!HOV_N)return;HOV_N=null;$('list').querySelectorAll('.hov').forEach(x=>x.classList.remove('hov'));drawTrains(curT())});
+// arrastar uma estação do mapa para o De ou o Para (rato)
+(()=>{let k=null,x0=0,y0=0,gh=null;const zones=()=>[[$('deBtn').closest('.pickw'),'de'],[$('paraBtn').closest('.pickw'),'para']];
+ $('stn').addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;const g=e.target.closest('[data-k]');if(!g)return;k=g.dataset.k;x0=e.clientX;y0=e.clientY});
+ addEventListener('pointermove',e=>{if(!k)return;if(!gh){if(Math.hypot(e.clientX-x0,e.clientY-y0)<8)return;gh=document.createElement('div');gh.className='dndg';gh.textContent=ST[k][0];document.body.appendChild(gh);document.body.classList.add('dnd')}
+  gh.style.transform=`translate(${e.clientX+12}px,${e.clientY+12}px)`;for(const[z]of zones())z.classList.toggle('dz',(()=>{const r=z.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom})())});
+ addEventListener('pointerup',e=>{if(!k)return;const kk=k;k=null;if(!gh)return;gh.remove();gh=null;document.body.classList.remove('dnd');
+  for(const[z,m]of zones()){const r=z.getBoundingClientRect(),hit=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;z.classList.remove('dz');if(hit){if(m==='de'){panelOpen=false;pick(kk)}else pickDst(kk)}}})})();
 $('stn').addEventListener('click',e=>{if(e.detail)return;const g=e.target.closest('[data-k]');if(g)openSheet(g.dataset.k,false)});
 /* toques no mapa: decididos no pointerup (os comboios são redesenhados a cada frame, o 'click' perdia-se).
    Comboio em cima de uma estação: na linha ganha o comboio, no nome/zona da estação ganha a estação. */
@@ -917,23 +948,42 @@ function renderLineInfo(t0){const el=$('lineinfo');if(!el)return;const l=L.find(
  const txt=parts.join(' · ');if(el.textContent!==txt)el.textContent=txt}
 $('status').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;selLine=selLine===b.dataset.c?null:b.dataset.c;renderStatus(curT());drawBase();drawTrains(curT())});
 /* ---------- painéis ---------- */
-function renderStatus(t){
- if(!LIVE){const h=L.map(l=>`<li><button class="lnbtn${selLine===l.code?' on':''}" data-c="${l.code}" aria-pressed="${selLine===l.code}"><span class="bar" style="background:${l.color}"></span><span>${l.name}</span></button></li>`).join('');if($('status').innerHTML!==h)$('status').innerHTML=h;renderLineInfo(t);return}
- $('status').innerHTML=liveStatus(t).map(({l,mx,sup})=>`<li><span class="bar" style="background:${l.color}"></span><span>${l.name}</span>${sup?`<span class="st-late">${sup} ${sup>1?'supressões':'supressão'}</span>`:mx>=4?`<span class="st-late">Atrasos até ${mx} min</span>`:`<span class="st-ok">Circulação normal</span>`}</li>`).join('');
-}
+// ordem e nomes no mapa: de Sintra para Lisboa, como as linhas aparecem
+const LEG=[['LO','Sintra – Oriente'],['LS','Sintra – Rossio'],['LM','Meleças – Rossio']];
+function renderStatus(t){const LS=LIVE?liveStatus(t):null;
+ const h=LEG.map(([c,nm])=>{const l=L.find(x=>x.code===c);if(!l)return'';const st=LS&&LS.find(x=>x.l===l);
+  const tag=st?(st.sup?`<span class="st-late">${st.sup} ${st.sup>1?'supressões':'supressão'}</span>`:st.mx>=4?`<span class="st-late">Atrasos até ${st.mx} min</span>`:`<span class="st-ok">Normal</span>`):'';
+  return`<li><button class="lnbtn${selLine===c?' on':''}" data-c="${c}" aria-pressed="${selLine===c}"><span class="bar" style="background:${l.color}"></span><span>${nm}${tag}</span></button></li>`}).join('');
+ if($('status').innerHTML!==h)$('status').innerHTML=h;renderLineInfo(t)}
 function lineNow(t){if(!HOR)return'<p class="empty">A carregar o horário…</p>';
  const days=[[isoD(new Date()),0]],y=new Date();y.setDate(y.getDate()-1);days.push([isoD(y),-1440]);
  const rows=[];
- for(const k of['sin','ros','ori','mel']){let best=null;
-  for(const[iso,off]of days)for(const i of(HOR.days[iso]||[])){const[n,c,d,seq]=HOR.trips[i];if(seq[0][0]!==k||c==='RG')continue;const m=seq[0][1]+off;if(m<t-0.5)continue;if(!best||m<best.m){const last=seq[seq.length-1][0];best={m,c,dest:ST[last]?sn(last):d,from:sn(k)}}}
-  if(best)rows.push(best)}
+ for(const k of['sin','ros','ori','mel']){const all=[];
+  for(const[iso,off]of days)for(const i of(HOR.days[iso]||[])){const[n,c,d,seq]=HOR.trips[i];if(seq[0][0]!==k||c==='RG')continue;const m=seq[0][1]+off;if(m<t-0.5)continue;const last=seq[seq.length-1][0];all.push({m,c,dest:ST[last]?sn(last):d,from:sn(k)})}
+  all.sort((a,b)=>a.m-b.m);const best=all[0];
+  // os seguintes da mesma origem e para o mesmo destino, para abrir ao tocar
+  if(best){best.more=all.filter(x=>x!==best&&x.c===best.c&&x.dest===best.dest).slice(0,2);rows.push(best)}}
  rows.sort((a,b)=>a.m-b.m);
  if(!rows.length)return'<p class="empty">Sem mais comboios hoje.</p>';
  return`<h3 class="nowh">Agora na linha</h3>`+rows.map(r=>{const w=r.m-t,mm=Math.max(1,Math.ceil(w-1/60)),tc=w>20?' t-g':w>8?' t-a':' t-r';
-  return`<div class="dep"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.from)} → ${esc(r.dest)}</span><span class="s${tc}${w<=0?' now':''}" aria-label="${w<=0?'A partir agora':mm+' min'}">${mm<100?ledSvg(w<=0?'AGORA':mm+"'"):''}</span></div>`}).join('')
+  const open=OPEN_LN===r.from,sub=(x,j)=>{const ww=x.m-t,m2=Math.max(1,Math.ceil(ww-1/60)),t2=ww>20?' t-g':ww>8?' t-a':' t-r';
+   return`<div class="dep nx nx${j+1}" data-key="${esc(x.from+x.m)}" data-v="${m2}"><span class="h">${hm(x.m)}</span><span class="d">${j===0?'depois':'e a seguir'}</span><span class="s${t2}" aria-label="${m2} min">${m2<100?ledSvg(m2+"'"):''}</span></div>`};
+  return`<div class="dep ln${open?' open':''}" role="button" tabindex="0" aria-expanded="${open}" data-ln="${esc(r.from)}" data-key="${esc(r.from+r.m)}" data-v="${w<=0?'A':mm}"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.from)} → ${esc(r.dest)}<span class="chev" aria-hidden="true">▾</span></span><span class="s${tc}${w<=0?' now':''}" aria-label="${w<=0?'A partir agora':mm+' min'}">${mm<100?ledSvg(w<=0?'AGORA':mm+"'"):''}</span></div>`
+   +(open?(r.more.length?r.more.map(sub).join(''):'<p class="nxempty">Não há mais comboios hoje para este destino.</p>'):'')}).join('')
   +`<p class="nowhint">Escolhe a tua estação para veres as partidas daí.</p>`}
+// troca o conteúdo da lista com animação: comboios novos entram por baixo, os que partem saem para cima, os minutos "piscam" ao mudar
+let LKEYS=null,OPEN_LN=null;
+$('list').addEventListener('click',e=>{const r=e.target.closest('.dep.ln');if(!r)return;OPEN_LN=OPEN_LN===r.dataset.ln?null:r.dataset.ln;renderList()});
+$('list').addEventListener('keydown',e=>{const r=e.target.closest('.dep.ln');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
+function setList(h){const el=$('list');if(el.innerHTML===h)return;
+ const old={};el.querySelectorAll('[data-key]:not(.out)').forEach(x=>{old[x.dataset.key]={v:x.dataset.v,r:x.getBoundingClientRect(),n:x}});
+ const er=el.getBoundingClientRect();el.innerHTML=h;const first=LKEYS===null,now={};
+ el.querySelectorAll('[data-key]').forEach(x=>{const k=x.dataset.key;now[k]=1;const o=old[k];
+  if(!o){if(!first)x.classList.add('in')}else if(o.v!==x.dataset.v)x.classList.add('tick');if(HOV_N&&x.dataset.n===HOV_N)x.classList.add('hov')});
+ if(!first&&!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const k in old)if(!now[k]){const o=old[k],g=o.n.cloneNode(true);g.classList.remove('in','tick');g.classList.add('out');g.style.cssText+=`;position:absolute;left:${o.r.left-er.left}px;top:${o.r.top-er.top}px;width:${o.r.width}px;pointer-events:none`;el.appendChild(g);setTimeout(()=>g.remove(),600)}
+ LKEYS=now}
 function renderList(){document.body.classList.toggle('nosel',!sel);
- if(!sel){HERO_N=null;const h=lineNow(curT());if($('list').innerHTML!==h)$('list').innerHTML=h;return}
+ if(!sel){HERO_N=null;setList(lineNow(curT()));return}
  const t=curT(),rows=(DATA()?liveDeps(t):simDeps(t)).sort((a,b)=>a.wait-b.wait);
  const NB=t<SVC?SVC:SVC+1440,lastBy={};if(SCHED||LIVE)rows.forEach(r=>{if(!r.sup&&r.sched<NB&&(!(r.dest in lastBy)||r.sched>lastBy[r.dest]))lastBy[r.dest]=r.sched});
  const isLast=r=>!r.sup&&r.sched<NB&&lastBy[r.dest]===r.sched;
@@ -942,13 +992,15 @@ function renderList(){document.body.classList.toggle('nosel',!sel);
  const mn=r=>Math.max(1,Math.ceil(r.wait-1/60));const tone=r=>r.sup?'':r.wait>20?' t-g':r.wait>8?' t-a':' t-r';
  const arr=r=>r.sup||r.arr===null?'':`chega ${hm(r.arr)}`;
  const sub=r=>[r.code==='RG'?'Regional':'',arr(r),r.sup?'não se realiza':!LIVE?'':r.delay?`+${r.delay} min`:''].filter(Boolean).join(' · ');
- const hero=r=>{const m=mn(r),now=r.wait<=0;return`<div class="hero${r.sup?' sup':''}"><div><div class="k">Próximo${DATA()?' · comboio '+esc(r.n):''}</div><div class="h">${hm(r.sched)}</div><div class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>· ${sub(r)}</small>`:''}</div></div>`
+ const pg=r=>{if(r.sup||r.o==null)return'';const span=r.sched-r.o;if(span<=0||t<=r.o)return'';return`<span class="tpg" style="--p:${Math.min(1,(t-r.o)/span).toFixed(3)};--c:${CC[r.code]}" aria-hidden="true"></span>`};
+ const key=r=>esc(String(r.n||r.code+r.sched));
+ const hero=r=>{const m=mn(r),now=r.wait<=0;return`<div class="hero${r.sup?' sup':''}" data-key="${key(r)}" data-n="${esc(String(r.n||''))}" data-v="${now?'A':m}">${pg(r)}<div><div class="k">Próximo${DATA()?' · comboio '+esc(r.n):''}</div><div class="h">${hm(r.sched)}</div><div class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>· ${sub(r)}</small>`:''}</div></div>`
   +`<div class="m${now?' now':''}${tone(r)}" role="img" aria-label="${now?'A chegar':'Parte em '+m+' minutos'}">${m<100?ledSvg(now?'AGORA':String(m)):''}${now||m>=100?'':'<span>MIN</span>'}</div></div>`};
  const OP=[1,.85,.72,.6,.5,.45];
- const row=(r,i)=>{const m=mn(r);return`<div class="dep${r.sup?' sup':''}" style="opacity:${OP[Math.min(i,OP.length-1)]}"><span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>${sub(r)}</small>`:''}</span><span class="s${tone(r)}${r.wait<=0?' now':''}" aria-label="${r.wait<=0?'A partir agora':m+' min'}">${m<100?ledSvg(r.wait<=0?'AGORA':m+"'"):''}</span></div>`};
+ const row=(r,i)=>{const m=mn(r);return`<div class="dep${r.sup?' sup':''}" data-key="${key(r)}" data-n="${esc(String(r.n||''))}" data-v="${r.wait<=0?'A':m}" style="opacity:${OP[Math.min(i,OP.length-1)]}">${pg(r)}<span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>${sub(r)}</small>`:''}</span><span class="s${tone(r)}${r.wait<=0?' now':''}" aria-label="${r.wait<=0?'A partir agora':m+' min'}">${m<100?ledSvg(r.wait<=0?'AGORA':m+"'"):''}</span></div>`};
   HERO_N=show.length&&DATA()?show[0].n:null;
- $('list').innerHTML=warn.map(r=>`<p class="lastwarn">Último comboio para ${esc(r.dest)} às ${hm(r.sched)}</p>`).join('')
-  +(show.length?hero(show[0])+(show.length>1?'<div class="dephd" aria-hidden="true"><span>Hora</span><span>Destino</span><span>Faltam</span></div>':'')+show.slice(1).map(row).join('')+(rows.length>6?`<button class="more" id="more" aria-expanded="${showAll}" aria-label="${showAll?'Esconder':'Mostrar mais'} horários">${showAll?'▲':'▼'}</button>`:''):`<p class="empty">${!sel?'Escolhe a estação de onde partes.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`);
+ setList(warn.map(r=>`<p class="lastwarn">Último comboio para ${esc(r.dest)} às ${hm(r.sched)}</p>`).join('')
+  +(show.length?hero(show[0])+(show.length>1?'<div class="dephd" aria-hidden="true"><span>Hora</span><span>Destino</span><span>Faltam</span></div>':'')+show.slice(1).map(row).join('')+(rows.length>6?`<button class="more" id="more" aria-expanded="${showAll}" aria-label="${showAll?'Esconder':'Mostrar mais'} horários">${showAll?'▲':'▼'}</button>`:''):`<p class="empty">${!sel?'Escolhe a estação de onde partes.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`));
  const mb=$('more');if(mb)mb.onclick=()=>{showAll=!showAll;renderList()};
 }
 (()=>{const Q=['sin','cac','mas','ama','ben','ros','ori'];$('dpq').innerHTML=Q.map(k=>`<button type="button" data-k="${k}">${esc(ST[k][0])}</button>`).join('');
