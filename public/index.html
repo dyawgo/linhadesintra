@@ -928,7 +928,7 @@ async function loadMetro(k){clearTimeout(mtTimer);mtFor=k;let ok=false;
 let FERT=null,otTimer=null;
 async function loadOther(k){clearTimeout(otTimer);const out=[],now=Date.now()/1000,d0=new Date();d0.setHours(0,0,0,0);
  for(const off of[-1,0,1]){const d=new Date(d0);d.setDate(d.getDate()+off);const iso=isoD(d),base=d.getTime()/1000;
-  for(const[m,dest]of((HOR&&HOR.udep&&HOR.udep[k]&&HOR.udep[k][iso])||[])){const t=base+m*60;if(t>=now-30&&t<=now+90*60)out.push({c:'U',hs:dest,t})}}
+  for(const[m,dest]of((HOR&&HOR.udep&&HOR.udep[k]&&HOR.udep[k][iso])||[])){const t=base+m*60;if(t>=now-30&&t<=now+90*60)out.push({c:'U',hs:dest.replace(/Alcantara\s*-\s*Terra/i,'Alcântara-Terra'),t})}}
  if(['cmp','str','ent','roa'].includes(k)){if(!FERT)FERT=await fetch('/fertagus.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{st:{}}).catch(()=>({st:{}}));
   const f=FERT.st&&FERT.st[k];if(f)for(const off of[-1,0,1]){const d=new Date(d0);d.setDate(d.getDate()+off);const base=d.getTime()/1000;
    for(const[m,,hs]of(f.days[isoD(d)]||[])){const t=base+m*60;if(t>=now-30&&t<=now+90*60)out.push({c:'FT',hs,t})}}}
