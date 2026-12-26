@@ -25,6 +25,7 @@ jobs:
         run: |
           git config user.name "linhadesintra-bot"
           git config user.email "actions@users.noreply.github.com"
-          git pull --rebase -q
           git add public/carris.json public/fertagus.json
-          git diff --cached --quiet || (git commit -m "Horário planeado da Carris atualizado" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Horário planeado da Carris e da Fertagus atualizado"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
