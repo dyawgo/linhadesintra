@@ -1,4 +1,4 @@
-name: Horário planeado da Carris
+name: Horário planeado da Carris e da Fertagus
 on:
   schedule:
     - cron: '37 3 * * *'   # todos os dias às ~03:37 UTC
@@ -17,10 +17,14 @@ jobs:
         run: curl -sSfL --retry 3 -o carris.zip https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS
       - name: Gerar carris.json
         run: python3 scripts/build_carris.py carris.zip public/estacoes.json public/carris.json
+      - name: Horário da Fertagus (GTFS oficial)
+        run: |
+          curl -sSfL --retry 3 -o fertagus.zip https://www.fertagus.pt/GTFSTMLzip/Fertagus_GTFS.zip
+          python3 scripts/build_carris.py fertagus.zip public/estacoes.json public/fertagus.json
       - name: Publicar se mudou
         run: |
           git config user.name "linhadesintra-bot"
           git config user.email "actions@users.noreply.github.com"
           git pull --rebase -q
-          git add public/carris.json
+          git add public/carris.json public/fertagus.json
           git diff --cached --quiet || (git commit -m "Horário planeado da Carris atualizado" && git push)

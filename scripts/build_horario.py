@@ -87,9 +87,26 @@ def main(src, out):
         label = (r.get('route_long_name') or r.get('route_short_name') or '').strip()
         for k in ks: outras.setdefault(k, {}).setdefault(label, 0); outras[k][label] += 1
     print('outras linhas:', json.dumps({k: v for k, v in outras.items()}, ensure_ascii=False))
+    # partidas planeadas dos Urbanos da Azambuja (comboios urbanos que não passam no tronco da Linha de Sintra), hoje e nos 2 dias seguintes
+    udep = {}
+    for d in dates[1:4]:
+        iso = d.isoformat()
+        for tid, lst in st.items():
+            t = trips.get(tid)
+            if not t or t['service_id'] not in active[d]: continue
+            ks = {k for _, k, _ in lst}; num = t.get('trip_short_name') or ''
+            if (ks & TRUNK) or not (num.isdigit() and 16000 <= int(num) < 20000): continue
+            lst2 = sorted(lst); lastk = sid.get(last[tid][1])
+            dest = stopname.get(last[tid][1], '') or t.get('trip_headsign') or ''
+            for seq, k, m in lst2:
+                if seq == last[tid][0]: continue  # termina aqui: não é partida
+                udep.setdefault(k, {}).setdefault(iso, []).append([m, dest])
+    for k in udep:
+        for iso in udep[k]: udep[k][iso].sort()
+    print('urbanos azambuja:', {k: sum(len(v) for v in d.values()) for k, d in udep.items()})
     print('routes exemplo:', list(routes.values())[:5])
     data = {'gen': dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), 'source': 'CP – Comboios de Portugal (GTFS público)',
-            'stations': found, 'trips': out_trips, 'days': days, 'outras': {k: sorted(v, key=lambda x: -v[x]) for k, v in outras.items()}}
+            'stations': found, 'trips': out_trips, 'days': days, 'outras': {k: sorted(v, key=lambda x: -v[x]) for k, v in outras.items()}, 'udep': udep}
     with open(out, 'w') as f: json.dump(data, f, ensure_ascii=False, separators=(',',':'))
     print('estações:', json.dumps(found, ensure_ascii=False))
     print('comboios:', len(out_trips), {d: len(v) for d,v in list(days.items())[:3]})
