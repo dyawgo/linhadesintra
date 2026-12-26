@@ -890,9 +890,9 @@ function detailBody(k,x){const e=EST&&EST[k];
  else if(x.i==='metro'){body=x.on?`<div class="mtv">${metroHTML(k,null)}</div>`:'<p class="muted">Sem ligação ao metro.</p>'}
  else if(x.i==='trem'){const OL={AP:['AP','Alfa Pendular'],IC:['IC','Intercidades'],IR:['IR','Inter-Regional'],R:['R','Regional'],U:['U','Urbanos da Azambuja']};
   const c=((HOR&&HOR.outras&&HOR.outras[k])||[]).map(z=>(k==='mel'||k==='cac')&&(z==='R'||z==='IR')?['O','Linha do Oeste'+(z==='IR'?' (Inter-Regional)':'')]:OL[z]).filter(Boolean);
-  if(['cmp','str','ent','roa'].includes(k))c.push(['FT','Fertagus · Setúbal e Coina']);
+  if(['cmp','str','ent','roa'].includes(k))c.push(['Fertagus','Setúbal e Coina']);
   // Urbanos da Azambuja e Fertagus: próximas partidas pelo horário planeado; o resto fica como lista
-  const live=c.filter(([a])=>a==='U'||a==='FT'),rest=c.filter(([a])=>a!=='U'&&a!=='FT');
+  const live=c.filter(([a])=>a==='U'||a==='Fertagus'),rest=c.filter(([a])=>a!=='U'&&a!=='Fertagus');
   body=(live.length?`<ul class="tl" id="otrv"><li class="muted">A carregar…</li></ul>`:'')+(rest.length?`<ul>${li(rest.map(([a,n])=>`<span class="chip">${a}</span>${esc(n)}`))}</ul>`:'')||'<p class="muted">Só a Linha de Sintra.</p>'}
  if(x.i==='trem'&&body.includes('otrv'))setTimeout(()=>loadOther(k),0);
  const src=x.i==='trem'&&body.includes('otrv')?'<p class="src">Horário planeado · CP e Fertagus · <a href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">CP</a> · <a href="https://www.fertagus.pt/pt/horarios/fertagus" target="_blank" rel="noopener">Fertagus</a></p>':['park','acc','elev'].includes(x.i)?'<p class="src">Fonte: OpenStreetMap</p>':x.i==='bus'&&x.on?`<p class="src">${[e.bus&&e.bus.lines.length?'Ao vivo · Carris Metropolitana':'',CARRIS_ST.includes(k)?'Horário planeado · Carris':''].filter(Boolean).join(' · ')}</p>`:x.i==='metro'&&x.on?'<p class="src">Ao vivo · Metropolitano de Lisboa</p>':'';
@@ -931,7 +931,7 @@ async function loadOther(k){clearTimeout(otTimer);const out=[],now=Date.now()/10
   for(const[m,dest]of((HOR&&HOR.udep&&HOR.udep[k]&&HOR.udep[k][iso])||[])){const t=base+m*60;if(t>=now-30&&t<=now+90*60)out.push({c:'U',hs:dest.replace(/Alcantara\s*-\s*Terra/i,'Alcântara-Terra'),t})}}
  if(['cmp','str','ent','roa'].includes(k)){if(!FERT)FERT=await fetch('/fertagus.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{st:{}}).catch(()=>({st:{}}));
   const f=FERT.st&&FERT.st[k];if(f)for(const off of[-1,0,1]){const d=new Date(d0);d.setDate(d.getDate()+off);const base=d.getTime()/1000;
-   for(const[m,,hs]of(f.days[isoD(d)]||[])){const t=base+m*60;if(t>=now-30&&t<=now+90*60)out.push({c:'FT',hs,t})}}}
+   for(const[m,,hs]of(f.days[isoD(d)]||[])){const t=base+m*60;if(t>=now-30&&t<=now+90*60)out.push({c:'Fertagus',hs,t})}}}
  out.sort((a,b)=>a.t-b.t);
  const h=out.slice(0,8).map(a=>{const m=Math.max(0,Math.round((a.t-now)/60));return`<li><span class="chip">${a.c}</span><span class="hs">${esc(a.hs)}<span class="sub">${hm(Math.round((a.t-d0.getTime()/1000)/60)%1440)} · horário</span></span>${ledMin(m)}</li>`}).join('')||'<li class="muted">Sem partidas nos próximos 90 minutos</li>';
  document.querySelectorAll('[id=otrv]').forEach(ul=>ul.innerHTML=h);
