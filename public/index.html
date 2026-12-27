@@ -247,7 +247,7 @@ body{padding-bottom:96px}
 .stinfo{display:flex;align-items:center;justify-content:space-between;gap:6px;max-width:560px;padding:12px max(4vw,16px)}
 .stinfo[hidden]{display:none}
 .stinfo{flex-direction:column;align-items:stretch;gap:6px}.stinfo .stnm{font-size:12.5px;color:var(--mute)}.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}.seg button{border:0;background:none;color:var(--mute);font:600 13.5px "Source Sans 3",sans-serif;padding:6px 14px;border-radius:999px;cursor:pointer;min-height:32px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.stinfo .pis{display:flex;justify-content:space-between;gap:6px}
-.maphint{margin:0;padding:0 max(4vw,16px) 6px;font-size:13px;color:var(--mute);max-width:1240px}.maphint:empty{display:none}
+.maphint{margin:0;padding:0 max(4vw,16px) 6px;font-size:13px;color:var(--mute);max-width:1240px;display:flex!important;align-items:center}.maphint .li{display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-left:1px solid var(--hair)}.maphint .li:first-child{padding-left:0;border-left:0}.maphint small{font:700 10.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.maphint .stico{width:9px;height:15px}.maphint .trico{width:24px;height:11px}.maphint:empty{display:none}
 
 .stinfo .pi{flex:1;max-width:64px;height:52px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .stinfo .pi .pg{width:38px;height:38px}.stinfo .pi .pg.pk{width:auto;height:44px}
@@ -288,7 +288,7 @@ body{padding-bottom:96px}
 .dep .d{font-size:16px;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:0 2px}.dep .d .code{margin-right:8px}
 .dep .d small{flex-basis:100%;margin:2px 0 0 19px;font-size:12.5px}
 .dep .s svg{display:block;height:14px;width:auto;margin-left:auto}.dep .s.now svg{animation:blink 1s steps(1) infinite}
-.dep:first-of-type{border-top:0}.nowh{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}.nowhint{margin:12px 2px 0;font-size:13.5px;color:var(--mute)}
+.dep:first-of-type{border-top:0}.nowh{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}.nowhint{margin:12px 2px 0;font-size:13.5px;color:var(--mute)}.cta0{display:flex;gap:8px;margin:16px 0 10px}.cta0b{flex:1;min-height:52px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font:700 17px "Source Sans 3",sans-serif;cursor:pointer}.cta0l{flex:none;width:52px;min-height:52px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}.cta0l svg{width:24px;height:24px}.cta0q{display:flex;flex-wrap:wrap;gap:8px}.cta0q button{border:1px solid var(--hair);background:none;color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px "Source Sans 3",sans-serif;cursor:pointer}
 .picker{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
 .picker[hidden]{display:none}
 .picker .phd{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 8px 20px;max-width:640px;width:100%;margin:0 auto}
@@ -629,7 +629,7 @@ $('trpop').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null
 $('list').addEventListener('click',e=>{const r=e.target.closest('.hero[data-n],.dep[data-n]');if(!r||!r.dataset.n||e.target.closest('.more'))return;
  if(selTrain===r.dataset.n){selTrain=null;FOLLOW=false}else{selTrain=r.dataset.n;FOLLOW=true}popKey='';drawTrains(curT());
  const ms=$('dia').closest('.mapsec').getBoundingClientRect();if(selTrain&&(ms.bottom<60||ms.top>innerHeight-80))$('dia').closest('.mapsec').scrollIntoView({behavior:'smooth',block:'center'})});
-function pickTrain(g){if(trHint){trHint=false;try{localStorage.setItem('lds-trhint','1')}catch(_){}}const it=TRS[+g.dataset.i];if(!it||!it.x.tr)return;selTrain=selTrain===it.x.tr.n?null:it.x.tr.n;drawTrains(curT())}
+function pickTrain(g){hintSeen();if(trHint){trHint=false;try{localStorage.setItem('lds-trhint','1')}catch(_){}}const it=TRS[+g.dataset.i];if(!it||!it.x.tr)return;selTrain=selTrain===it.x.tr.n?null:it.x.tr.n;drawTrains(curT())}
 $('traininfo').addEventListener('click',e=>{if(e.target.closest('.x')){selTrain=null;drawTrains(curT())}});
 let centered=false,roW=0;const ro=new ResizeObserver(()=>{const w=dia.parentNode.clientWidth;if(w===roW)return;roW=w;drawBase();drawTrains(curT());if(!centered){centered=true;requestAnimationFrame(()=>centerSel())}});ro.observe(dia.parentNode);
 
@@ -642,7 +642,7 @@ function centerSel(){const m=dia.parentNode,p=G.P&&G.P[sel];if(p&&m.scrollWidth>
 function pick(k){if(k!==sel){infoKey='';infoSt='de'}sel=k;$('sel').value=k;if(k&&dst===k){dst='';$('dst').value=''}try{localStorage.setItem('lds-st',k)}catch(e){}showAll=false;drawBase();centerSel();renderList();renderPanel();updRoute();if(typeof syncURL==='function')syncURL()}
 function pickDst(k){if(k!==dst){infoSt='de';infoKey=''}dst=k===sel?'':k;$('dst').value=dst;try{localStorage.setItem('lds-dst',dst)}catch(e){}drawBase();drawTrains(curT());renderList();updRoute();renderPanel();if(typeof syncURL==='function')syncURL()}
 const SHORT={mas:'Massamá',cac:'Cacém',alg:'Algueirão',mel:'Meleças',dam:'Damaia',que:'Queluz',pos:'Portela',mab:'Monte Abraão'},sn=k=>SHORT[k]||ST[k][0];
-function updRoute(){const mh=$('maphint');if(mh)mh.innerHTML=`Toca numa estação ou num comboio <svg class="trico" viewBox="-14 -6 28 12" aria-hidden="true"><g fill="var(--ink)"><path d="M-11 -4.6H4.5C9 -4.6 11.8 -2.2 11.8 0C11.8 2.2 9 4.6 4.5 4.6H-11A1.6 1.6 0 0 1 -12.6 3V-3A1.6 1.6 0 0 1 -11 -4.6Z"/></g></svg>`;$('deClr').hidden=!sel;$('paraClr').hidden=!dst;$('clrAll').hidden=!(sel&&dst);$('deNm').textContent=sel?sn(sel):'Escolher';$('deNm').classList.toggle('long',!!sel&&sn(sel).length>9);$('deBtn').classList.toggle('empty',!sel);
+function updRoute(){const mh=$('maphint');if(mh){let seen=false;try{seen=!!localStorage.getItem('lds-maphint')}catch(e){}const h=seen?'':`<span class="li"><small>Toca</small><svg class="stico" viewBox="0 0 10 16" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="13" rx="3.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.2"/></svg><small>Estação</small></span><span class="li"><svg class="trico" viewBox="-14 -6 28 12" aria-hidden="true"><path fill="var(--ink)" d="M-11 -4.6H4.5C9 -4.6 11.8 -2.2 11.8 0C11.8 2.2 9 4.6 4.5 4.6H-11A1.6 1.6 0 0 1 -12.6 3V-3A1.6 1.6 0 0 1 -11 -4.6Z"/></svg><small>Comboio</small></span>`;if(mh.innerHTML!==h)mh.innerHTML=h}$('deClr').hidden=!sel;$('paraClr').hidden=!dst;$('clrAll').hidden=!(sel&&dst);$('deNm').textContent=sel?sn(sel):'Escolher';$('deNm').classList.toggle('long',!!sel&&sn(sel).length>9);$('deBtn').classList.toggle('empty',!sel);
  $('paraNm').textContent=dst?sn(dst):'Qualquer';$('paraNm').classList.toggle('long',!!dst&&sn(dst).length>9);$('paraBtn').classList.toggle('empty',!dst);$('swap').disabled=!sel||!dst;
  $('deBtn').setAttribute('aria-label','De: '+(sel?ST[sel][0]:'escolher estação'));$('paraBtn').setAttribute('aria-label','Para: '+(dst?ST[dst][0]:'qualquer destino'));renderNear();renderInfo()}
 $('sel').addEventListener('change',e=>{panelOpen=false;pick(e.target.value)});
@@ -677,7 +677,8 @@ const ICO_DE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12
 const ICO_PARA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg>';
 const ICO_X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 let shInfo=false;
-let shOpenAt=0;function openSheet(k,info){shOpenAt=performance.now();shK=k;shI='';shInfo=!!info;if(infoKey){infoKey='';renderPanel()}renderSheet();$('sheet').hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{const f=$('shB').querySelector('button');if(f)f.focus({preventScroll:true})},30)}
+function hintSeen(){try{if(localStorage.getItem('lds-maphint'))return;localStorage.setItem('lds-maphint','1')}catch(e){return}const mh=$('maphint');if(mh)mh.innerHTML=''}
+let shOpenAt=0;function openSheet(k,info){hintSeen();shOpenAt=performance.now();shK=k;shI='';shInfo=!!info;if(infoKey){infoKey='';renderPanel()}renderSheet();$('sheet').hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{const f=$('shB').querySelector('button');if(f)f.focus({preventScroll:true})},30)}
 function renderSheet(){const k=shK;if(!k)return;
  const dots=L.filter(l=>l.st.includes(k)).map(l=>`<span class="code" style="background:${l.color}" title="${esc(l.name||'')}"></span>`).join('');
  $('shT').innerHTML=`${esc(ST[k][0])}<span class="shl">${dots}</span>`;
@@ -1019,10 +1020,13 @@ function lineNow(t){if(!HOR)return'<p class="empty">A carregar o horário…</p>
    return`<div class="dep nx nx${j+1}" data-key="${esc(x.from+x.m)}" data-v="${m2}"><span class="h">${hm(x.m)}</span><span class="d"></span><span class="s${t2}" aria-label="${m2} min">${m2<100?ledSvg(m2+"'"):''}</span></div>`};
   return`<div class="dep ln${open?' open':''}" role="button" tabindex="0" aria-expanded="${open}" data-ln="${esc(r.from)}" data-key="${esc(r.from+r.m)}" data-v="${w<=0?'A':mm}"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.from)} → ${esc(r.dest)}<span class="chev" aria-hidden="true">▾</span></span><span class="s${tc}${w<=0?' now':''}" aria-label="${w<=0?'A partir agora':mm+' min'}">${mm<100?ledSvg(w<=0?'AGORA':mm+"'"):''}</span></div>`
    +(open?(r.more.length?r.more.map(sub).join(''):'<p class="nxempty">Não há mais comboios hoje para este destino.</p>'):'')}).join('')
-  +`<p class="nowhint">Escolhe a tua estação para veres as partidas daí.</p>`}
+  +pickCTA()}
+function pickCTA(){const rec=getRec(),ks=(rec.length?rec:['cac','alg','mas','pos']).filter(k=>ST[k]).slice(0,4);
+ return`<div class="cta0"><button type="button" class="cta0b" data-cta="pick">Escolher estação</button><button type="button" class="cta0l" data-cta="loc" aria-label="Estação mais perto de mim"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div class="cta0q">${ks.map(k=>`<button type="button" data-cta="st" data-k="${k}">${esc(sn(k))}</button>`).join('')}</div>`}
 // troca o conteúdo da lista com animação: comboios novos entram por baixo, os que partem saem para cima, os minutos "piscam" ao mudar
 let LKEYS=null,OPEN_LN=null;
 $('list').addEventListener('click',e=>{const r=e.target.closest('.dep.ln');if(!r)return;OPEN_LN=OPEN_LN===r.dataset.ln?null:r.dataset.ln;renderList()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-cta]');if(!b)return;const a=b.dataset.cta;if(a==='pick')openPicker('de');else if(a==='loc')$('deLoc').click();else if(a==='st'){addRec(b.dataset.k);panelOpen=false;pick(b.dataset.k)}});
 $('list').addEventListener('keydown',e=>{const r=e.target.closest('.dep.ln');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
 function setList(h){const el=$('list');if(el.innerHTML===h)return;
  const old={};el.querySelectorAll('[data-key]:not(.out)').forEach(x=>{old[x.dataset.key]={v:x.dataset.v,r:x.getBoundingClientRect(),n:x}});
