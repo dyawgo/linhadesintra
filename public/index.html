@@ -123,13 +123,13 @@ select{width:100%;font:500 17px "Source Sans 3",sans-serif;min-height:48px;margi
 .tpg{position:absolute;left:0;bottom:-1px;height:2px;width:calc(var(--p)*100%);background:var(--c);opacity:.7;border-radius:1px;transition:width 1s linear}
 .in{animation:rin .45s cubic-bezier(.2,.8,.2,1) both}@keyframes rin{from{opacity:0;transform:translateY(14px)}}
 .out{animation:rout .5s cubic-bezier(.4,0,.6,1) both}@keyframes rout{to{opacity:0;transform:translateY(-18px)}}
-.tick .s svg,.tick .m svg{animation:flick .35s steps(3)}@keyframes flick{0%{opacity:.2}50%{opacity:1}75%{opacity:.4}100%{opacity:1}}
+.upd .s svg,.upd .m svg{animation:flick .35s steps(3)}@keyframes flick{0%{opacity:.2}50%{opacity:1}75%{opacity:.4}100%{opacity:1}}
 .dep.ln{cursor:pointer}.dep.ln .chev{display:inline-block;margin-left:8px;font-size:11px;color:var(--mute);transition:transform .2s}.dep.ln.open .chev{transform:rotate(180deg)}.dep.ln.open{border-bottom-color:transparent}
 .dep.nx{padding:6px 0 6px 0;border-bottom:0;opacity:.85}.dep.nx .d{color:var(--mute);font-size:13px}#list .dep.nx1 .h{font-size:15px}#list .dep.nx1 .s svg{height:11px}
 #list .dep.nx2{opacity:.6}#list .dep.nx2 .h{font-size:13px}#list .dep.nx2 .s svg{height:9px}
 @media(min-width:1024px){#list .dep.nx1 .h{font-size:17px}#list .dep.nx1 .s svg{height:15px}#list .dep.nx2 .h{font-size:14px}#list .dep.nx2 .s svg{height:11px}}.dep.nx2,.nxempty{border-bottom:1px solid var(--hair);padding-bottom:12px}.nxempty{margin:0;padding:8px 0 12px;font-size:13px;color:var(--mute)}
 .dep.hov,.hero.hov{box-shadow:inset 3px 0 0 var(--ink)}
-@media(prefers-reduced-motion:reduce){.in,.out,.tick .s svg,.tick .m svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.in,.out,.upd .s svg,.upd .m svg{animation:none}}
 .dep .h{font-size:24px;font-weight:500;line-height:1;white-space:nowrap}
 .dep .d{font-size:17px;font-weight:700;line-height:1.25}
 .dep .d small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:3px}
@@ -153,7 +153,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .mleg{list-style:none;margin:0;border-top:0;padding:0 10px 0 max(4vw,16px);display:flex;flex-direction:column;gap:2px;flex:none;border-right:1px solid var(--hair)}
 .mleg li{padding:0;border:0;display:block}.mleg .lnbtn{font-size:13px;white-space:nowrap;gap:8px;padding:5px 0;line-height:1.15;text-align:left}
 .mleg .bar{width:14px;height:4px;border-radius:2px;flex:none}.mleg .st-ok,.mleg .st-late{display:block;font-size:11px}
-.mapsec .lineinfo{padding:6px max(4vw,16px) 0;margin:0;font-size:13px;color:var(--mute);max-width:1240px;min-height:0}.mapsec .lineinfo:empty{display:none}
+.mapsec .lineinfo{padding:6px max(4vw,16px) 0;margin:0;font-size:13px;color:var(--mute);max-width:1240px;min-height:0;display:flex;flex-wrap:wrap;align-items:baseline;row-gap:4px}.lineinfo .li{display:inline-flex;align-items:baseline;gap:6px;padding:0 12px;border-left:1px solid var(--hair);white-space:nowrap}.lineinfo .li:first-child{padding-left:0;border-left:0}.lineinfo small{font:700 10.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.lineinfo b{font:700 16px/1.2 "Source Sans 3",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.lineinfo b.lt{color:#ff3b3b}.mapsec .lineinfo:empty{display:none}
 @media(max-width:600px){.mleg{padding:0 8px 0 14px}.mleg .lnbtn{font-size:12px;gap:6px}.mleg .bar{width:10px}}
 .status:has(.on) .lnbtn:not(.on){opacity:.4}.lnbtn.on span:last-child{font-weight:700}
 .lineinfo{flex-basis:100%;margin:0;font-size:14px;color:var(--ink)}.lineinfo:empty{display:none}
@@ -978,19 +978,19 @@ function lineDay(iso,code,ref,to){if(!HOR||!HOR.days[iso])return[];const out=[];
 function svcDay(base,code,ref,to){const nx=new Date(base);nx.setDate(nx.getDate()+1);
  return[...lineDay(isoD(base),code,ref,to).filter(m=>m>=SVC),...lineDay(isoD(nx),code,ref,to).filter(m=>m<SVC).map(m=>m+1440)].sort((a,b)=>a-b)}
 function renderLineInfo(t0){const el=$('lineinfo');if(!el)return;const l=L.find(x=>x.code===selLine);
- if(!l||!HOR){if(el.textContent)el.textContent='';return}
+ if(!l||!HOR){if(el.innerHTML)el.innerHTML='';return}
  const ref=l.st.includes(sel)?sel:l.st[0],d0=new Date(),late=t0<SVC,t=late?t0+1440:t0;if(late)d0.setDate(d0.getDate()-1);const tm=new Date(d0);tm.setDate(tm.getDate()+1);
  const endK=l.st[l.st.length-1],to=ref===endK?l.st[0]:endK;
  const today=svcDay(d0,l.code,ref,to),tomo=svcDay(tm,l.code,ref,to),nextDay=late?'primeiro às ':'amanhã às ';
- const parts=[];
- if(!today.length){parts.push('sem comboios hoje');if(tomo.length)parts.push(nextDay+hm(tomo[0]))}
+ const parts=[],P=(k,v,c)=>parts.push(`<span class="li"><small>${k}</small><b${c?' class="'+c+'"':''}>${v}</b></span>`);
+ if(!today.length){P('Hoje','sem comboios');if(tomo.length)P(late?'Primeiro':'Amanhã',hm(tomo[0]))}
  else{const F=today[0],Z=today[today.length-1];
-  if(t<F)parts.push('primeiro às '+hm(F));
-  else if(t>Z){parts.push('sem mais comboios hoje');if(tomo.length)parts.push(nextDay+hm(tomo[0]))}
+  if(t<F){P('Primeiro',hm(F));P('Último',hm(Z))}
+  else if(t>Z){P('Hoje','já não há');if(tomo.length)P(late?'Primeiro':'Amanhã',hm(tomo[0]))}
   else{const nx=today.filter(x=>x>=t&&x<=t+120).slice(0,5);
-   if(nx.length>=2){let g=(nx[nx.length-1]-nx[0])/(nx.length-1);g=g>=10?Math.round(g/5)*5:Math.round(g);parts.push(`De ${g} em ${g} min`)}else if(nx.length===1)parts.push('Próximo às '+hm(nx[0]));
-   parts.push('primeiro às '+hm(F),'último às '+hm(Z))}}
- let txt=parts.join(' · ');txt=txt.charAt(0).toUpperCase()+txt.slice(1);if(el.textContent!==txt)el.textContent=txt}
+   if(nx.length>=2){let g=(nx[nx.length-1]-nx[0])/(nx.length-1);g=g>=10?Math.round(g/5)*5:Math.round(g);P('A cada',g+' min')}else if(nx.length===1)P('Próximo',hm(nx[0]));
+   P('Primeiro',hm(F));P('Último',hm(Z),Z-t<=60?'lt':'')}}
+ const h=parts.join('');if(el.innerHTML!==h)el.innerHTML=h}
 // recolher/mostrar a legenda das linhas ao lado do mapa (fica guardado neste browser)
 (()=>{const w=$('legT').parentNode,set=m=>{w.classList.toggle('min',m);$('legT').setAttribute('aria-expanded',!m);$('legT').setAttribute('aria-label',m?'Mostrar linhas':'Esconder linhas');$('legT').querySelector('.lc').textContent=m?'›':'‹'};
  let m=false;try{m=localStorage.getItem('lds-leg')==='0'}catch(e){}set(m);
@@ -1028,8 +1028,8 @@ function setList(h){const el=$('list');if(el.innerHTML===h)return;
  const old={};el.querySelectorAll('[data-key]:not(.out)').forEach(x=>{old[x.dataset.key]={v:x.dataset.v,r:x.getBoundingClientRect(),n:x}});
  const er=el.getBoundingClientRect();el.innerHTML=h;const first=LKEYS===null,now={};
  el.querySelectorAll('[data-key]').forEach(x=>{const k=x.dataset.key;now[k]=1;const o=old[k];
-  if(!o){if(!first)x.classList.add('in')}else if(o.v!==x.dataset.v)x.classList.add('tick');if(HOV_N&&x.dataset.n===HOV_N)x.classList.add('hov')});
- if(!first&&!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const k in old)if(!now[k]){const o=old[k],g=o.n.cloneNode(true);g.classList.remove('in','tick');g.classList.add('out');g.style.cssText+=`;position:absolute;left:${o.r.left-er.left}px;top:${o.r.top-er.top}px;width:${o.r.width}px;pointer-events:none`;el.appendChild(g);setTimeout(()=>g.remove(),600)}
+  if(!o){if(!first)x.classList.add('in')}else if(o.v!==x.dataset.v)x.classList.add('upd');if(HOV_N&&x.dataset.n===HOV_N)x.classList.add('hov')});
+ if(!first&&!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const k in old)if(!now[k]){const o=old[k],g=o.n.cloneNode(true);g.classList.remove('in','upd');g.classList.add('out');g.style.cssText+=`;position:absolute;left:${o.r.left-er.left}px;top:${o.r.top-er.top}px;width:${o.r.width}px;pointer-events:none`;el.appendChild(g);setTimeout(()=>g.remove(),600)}
  LKEYS=now}
 function renderList(){document.body.classList.toggle('nosel',!sel);
  if(!sel){HERO_N=null;setList(lineNow(curT()));return}
