@@ -42,7 +42,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3
 <body>
 <style>
 .top{--gold:#ecebe6;--band:#121110;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:20px max(4vw,16px);background:var(--band);color:#f4efe2}
-.brand{display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:16px}.brand{cursor:pointer;-webkit-tap-highlight-color:transparent}.brand:active{opacity:.7}
 .logo{width:62px;height:auto;flex:none}
 .word{margin:0;line-height:0;color:var(--gold);display:flex;flex-direction:column;gap:7px}.ledw svg{display:block;height:27px;width:auto}.ledn svg{display:block;height:15px;width:auto}
 .w1,.w2{display:block;font:800 27px/0.98 Inter,Helvetica,Arial,sans-serif;letter-spacing:-.01em;text-transform:uppercase}
@@ -66,7 +66,7 @@ body:not(.visit) #imnotfrom{display:none}
 button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #0079c2;outline-offset:2px}
 </style>
 <header class="top">
-  <div class="brand">
+  <div class="brand" id="brand" role="link" tabindex="0" aria-label="Linha de Sintra: atualizar">
     <svg class="logo" viewBox="-4 -16 260 224" aria-hidden="true"><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--gold)" stroke-width="50" stroke-linejoin="round"></path><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--band)" stroke-width="30" stroke-linejoin="round"></path><path d="M25 11V144A36 36 0 0 0 61 180H95" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--gold)" stroke-width="50" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--band)" stroke-width="30" stroke-linejoin="round"></path><path d="M227 36H151A36 36 0 0 0 151 108H171A36 36 0 0 1 171 180H115" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linejoin="round"></path></svg>
     <h1 class="word"><span class="vh">Linha de Sintra</span><span class="ledw" data-led="LINHA DE" aria-hidden="true"></span><span class="ledw" data-led="SINTRA" aria-hidden="true"></span></h1>
   </div>
@@ -670,6 +670,8 @@ $('stn').addEventListener('click',e=>{if(e.detail)return;const g=e.target.closes
    if(Math.abs(y-sy)>11){openSheet(sg.dataset.k,false);return}pickTrain(tg);return}
   if(tg){pickTrain(tg);return}if(sg){openSheet(sg.dataset.k,false);return}
   const m=dia.getScreenCTM();if(!m||!G.P)return;let bk=null,bd=34;for(const k in G.P){const[x,y]=G.P[k],d=Math.hypot(m.a*x+m.e-e.clientX,m.d*y+m.f-e.clientY);if(d<bd){bd=d;bk=k}}if(bk)openSheet(bk,false)})})();
+// tocar no logo atualiza o site (e volta à página inicial)
+(()=>{const b=$('brand'),go=()=>location.assign('/');b.addEventListener('click',go);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})();
 let shI='';
 const ICO_DE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>';
 const ICO_PARA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg>';
