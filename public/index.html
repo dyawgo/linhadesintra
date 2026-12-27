@@ -190,7 +190,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #trs .trlab rect{fill:var(--ink)}#trs .trlab text{fill:var(--bg);font:700 9.5px Inter,sans-serif}#trs .trlab{pointer-events:none}
 #trs .trlab.hint rect{fill:var(--soft);stroke:var(--hair)}#trs .trlab.hint text{fill:var(--ink);font-weight:600}
 
-.shdeps{border-top:1px solid var(--hair);padding-top:12px}.shdeps h3{margin:8px 0 2px;font-size:13px;font-weight:600;color:var(--mute)}.shdeps .dep{padding:10px 2px}.shdeps .dep:first-of-type{border-top:0}.shdeps[hidden],.shbtns[hidden]{display:none}
+.shdeps{border-top:1px solid var(--hair);padding-top:6px;margin:12px 0 12px}.shdeps h3{margin:8px 0 2px;font-size:13px;font-weight:600;color:var(--mute)}.shdeps .dep{padding:10px 2px}.shdeps .dep:first-of-type{border-top:0}.shdeps[hidden],.shbtns[hidden]{display:none}
 .kofiw{border-radius:14px;overflow:hidden;background:#fff;margin:4px 0 10px}.kofiw iframe{display:block;width:100%;height:640px;border:0;background:#fff}
 .kofialt{font-size:13.5px;color:var(--mute)}.kofialt a{color:var(--ink)}
 .fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;z-index:70;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -227,14 +227,14 @@ body{padding-bottom:96px}
 .sheetc .x{min-width:44px;min-height:44px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--hair);margin:-6px auto 10px}
 .shhd h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.shl{display:inline-flex;gap:4px}.shl .code{margin:0}
-.shi{display:flex;justify-content:space-between;gap:6px;margin:2px 0 12px}
+.shi{display:flex;justify-content:space-between;gap:6px;margin:0 0 12px;padding-top:4px}
 .shi .pi{flex:1;max-width:64px;height:52px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .shi .pi .pg{width:38px;height:38px}.shi .pi .pg.pk{width:auto;height:44px}.shi .pi.no .pg{opacity:.35}.shi .pi.cur{background:var(--soft);box-shadow:inset 0 -3px 0 var(--ink)}
 .stpanel.shd{margin:0 0 14px;max-width:none}
-.shbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--hair);padding-top:14px}
-.shbtns .act{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font:700 16px/1.2 "Source Sans 3",sans-serif;text-align:left;cursor:pointer}
+.shbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}
+.shbtns .act{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:700 15px/1.2 "Source Sans 3",sans-serif;text-align:left;cursor:pointer}
 .shbtns .act+.act{background:var(--soft);color:var(--ink)}
-.shbtns .act svg{width:24px;height:24px;flex:none}.shbtns .act small{display:block;font-weight:500;font-size:12px;opacity:.7}
+.shbtns .act{gap:8px}.shbtns .act svg{width:20px;height:20px;flex:none}.shbtns .act small{display:block;font-weight:500;font-size:12px;opacity:.7}
 .shbtns .act.on{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .shbtns .act:disabled{opacity:.35;cursor:default}
 @media(max-width:374px){.shbtns .act{gap:8px;padding:10px;font-size:15px}.shi .pi .pg{width:32px;height:32px}.shi .pi .pg.pk{height:38px}}
@@ -402,7 +402,7 @@ body{padding-bottom:96px}
  <div class="mv" id="mvApo" hidden><button type="button" class="back" data-v="mvMain">‹ Menu</button><h2>Apoiar</h2><p>Este site é grátis e não tem anúncios. Se te dá jeito no dia a dia, um donativo ajuda a mantê-lo e a melhorá-lo.</p><div class="kofiw"><iframe id="kofiF" title="Fazer um donativo pelo Ko-fi" data-src="https://ko-fi.com/linhadesintra/?hidefeed=true&amp;widget=true&amp;embed=true" loading="lazy"></iframe></div><p class="kofialt">Não abre? <a href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">Doar no site do Ko-fi</a></p></div>
  <div class="mv" id="mvSob" hidden><button type="button" class="back" data-v="mvMain">‹ Menu</button><h2>Sobre</h2><p>O Linha de Sintra mostra os próximos comboios em cada estação da linha, de Sintra ao Rossio e ao Oriente, e de Meleças ao Rossio.</p><p>Os horários vêm do horário oficial da CP e são atualizados todos os dias. Ainda não mostramos atrasos nem supressões.</p><p>Estacionamento, acessibilidade e elevadores: OpenStreetMap. Autocarros ao vivo: Carris Metropolitana.</p></div>
 </div></div>
-<div class="sheet" id="sheet" hidden><div class="sheetbg" id="sheetBg"></div><div class="sheetc" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab" aria-hidden="true"></div><div class="shhd"><h2 id="shT"></h2><button class="x" id="shX" type="button" aria-label="Fechar">✕</button></div><div class="shi" id="shI" role="group" aria-label="Na estação"></div><div class="stpanel shd" id="shD" hidden></div><div class="shdeps" id="shDeps" hidden></div><div class="shbtns" id="shB"></div></div></div>
+<div class="sheet" id="sheet" hidden><div class="sheetbg" id="sheetBg"></div><div class="sheetc" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab" aria-hidden="true"></div><div class="shhd"><h2 id="shT"></h2><button class="x" id="shX" type="button" aria-label="Fechar">✕</button></div><div class="shbtns" id="shB"></div><div class="shdeps" id="shDeps" hidden></div><div class="shi" id="shI" role="group" aria-label="Na estação"></div><div class="stpanel shd" id="shD" hidden></div></div></div>
 <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pkT" hidden>
   <div class="phd"><h2 id="pkT">De onde partes?</h2><button class="x" id="pkX" type="button" aria-label="Fechar">✕</button></div>
   <div class="pkq"><input id="pkQ" type="search" placeholder="Escreve o nome da estação" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Procurar estação"></div>
@@ -686,9 +686,9 @@ function renderSheet(){const k=shK;if(!k)return;
   if(x.i==='bus'&&x.on)loadArr(k);
   if(x.i==='metro'&&x.on)loadMetro(k);}else{dd.hidden=true;dd.innerHTML='';clearTimeout(arrTimer);arrFor=''}
  const isDe=k===sel,isPara=k===dst;
- $('shB').innerHTML=`<button type="button" class="act${isDe?' on':''}" data-a="${isDe?'unde':'de'}">${isDe?ICO_X:ICO_DE}<span><small>${isDe?'Partida escolhida':'Partida'}</small>${isDe?'Tirar':'Partir daqui'}</span></button>`
-  +`<button type="button" class="act${isPara?' on':''}" data-a="${isPara?'unpara':'para'}"${isDe?' disabled':''}>${isPara?ICO_X:ICO_PARA}<span><small>${isPara?'Destino escolhido':'Destino'}</small>${isPara?'Tirar':'Ir para aqui'}</span></button>`;
- $('shB').hidden=shInfo;const sd=$('shDeps');sd.hidden=!shInfo;if(shInfo)sd.innerHTML=stationDeps(k,curT())}
+ $('shB').innerHTML=`<button type="button" class="act${isDe?' on':''}" data-a="${isDe?'unde':'de'}">${isDe?ICO_X:ICO_DE}<span>${isDe?'Tirar partida':'Partir daqui'}</span></button>`
+  +`<button type="button" class="act${isPara?' on':''}" data-a="${isPara?'unpara':'para'}"${isDe?' disabled':''}>${isPara?ICO_X:ICO_PARA}<span>${isPara?'Tirar destino':'Ir para aqui'}</span></button>`;
+ const sd=$('shDeps');sd.hidden=false;sd.innerHTML=stationDeps(k,curT())}
 const RANK={sin:0,pos:1,alg:2,mer:3,rio:4,mel:4,cac:5,mas:6,mab:7,que:8,ama:9,reb:10,dam:11,ben:12,cmp:13,ros:14,str:13,ent:14,roa:15,ori:16};
 function stationDeps(k,t){if(!HOR)return'';const d0=new Date(),y=new Date(d0),tm=new Date(d0);y.setDate(y.getDate()-1);tm.setDate(tm.getDate()+1);
  const out={L:[],S:[]};
@@ -700,7 +700,7 @@ function stationDeps(k,t){if(!HOR)return'';const d0=new Date(),y=new Date(d0),tm
  const h=blk('Para Lisboa',out.L)+blk(out.S.slice().sort((x,y)=>x.m-y.m).slice(0,3).some(r=>r.dest==='Meleças')?'Para Sintra e Meleças':'Para Sintra',out.S);
  return h||'<p class="muted">Sem comboios nas próximas horas.</p>'}
 $('shI').addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(!b)return;shI=shI===b.dataset.si?'':b.dataset.si;renderSheet()});
-setInterval(()=>{if(!$('sheet').hidden&&shInfo&&!shI)$('shDeps').innerHTML=stationDeps(shK,curT())},20000);
+setInterval(()=>{if(!$('sheet').hidden)$('shDeps').innerHTML=stationDeps(shK,curT())},20000);
 function closeSheet(){$('sheet').hidden=true;document.documentElement.style.overflow='';shI='';clearTimeout(arrTimer);arrFor='';const g=$('stn').querySelector(`[data-k="${shK}"]`);if(g)g.focus({preventScroll:true})}
 $('shB').hidden=false;
 $('shB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,k=shK;closeSheet();
