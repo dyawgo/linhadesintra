@@ -615,7 +615,7 @@ function renderTrainInfo(t){const el=$('trpop');$('traininfo').hidden=true;
  if(dst&&tr.at[dst]&&(!sel||!tr.at[sel]||T(dst)>T(sel)))rows.push([esc(sn(dst)),`chega ${hm(T(dst))}`]);
  if(last&&(!dst||last[0]!==dst))rows.push(['Fim',`${esc(ST[last[0]]?ST[last[0]][0]:pretty(tr.d))} · ${hm(last[1])}`]);
  const tags=(tr.code==='RG'?'<span class="tg">Regional</span>':'')+(lastDay?'<span class="tg">Último do dia</span>':'');
- const h=`<div class="tph"><span class="code" style="background:${it.l.color}"></span><b>Para ${esc(pretty(tr.d))}</b><button class="x" aria-label="Fechar">✕</button></div><div class="tpn">Comboio ${esc(tr.n)}${tags}</div>`+rows.map(([a,b])=>`<div class="tpr"><span>${a}</span><span>${b}</span></div>`).join('')+cpTrain(tr.n,'Atraso e lotação ao vivo');
+ const h=`<div class="tph"><span class="code" style="background:${it.l.color}"></span><b>Para ${esc(pretty(tr.d))}</b><button class="x" aria-label="Fechar">✕</button></div><div class="tpn">Comboio ${esc(tr.n)}${tags}</div>`+rows.map(([a,b])=>`<div class="tpr"><span>${a}</span><span>${b}</span></div>`).join('')+cpTrain(tr.n,'Ver se vem atrasado · CP');
  if(popKey!==h){el.innerHTML=h;popKey=h}el.hidden=false;
  /* escolhido na lista: o mapa centra-se uma vez no comboio */
  if(FOLLOW){FOLLOW=false;const sc0=dia.parentNode;sc0.scrollLeft=Math.max(0,it.px*Z-sc0.clientWidth/2)}
@@ -1019,7 +1019,7 @@ function lineNow(t){if(!HOR)return'<p class="empty">A carregar o horário…</p>
   const open=OPEN_LN===r.from,sub=(x,j)=>{const ww=x.m-t,m2=Math.max(1,Math.ceil(ww-1/60)),t2=ww>20?' t-g':ww>8?' t-a':' t-r';
    return`<div class="dep nx nx${j+1}" data-key="${esc(x.from+x.m)}" data-v="${m2}"><span class="h">${hm(x.m)}</span><span class="d"></span><span class="s${t2}" aria-label="${m2} min">${m2<100?ledSvg(m2+"'"):''}</span></div>`};
   return`<div class="dep ln${open?' open':''}" role="button" tabindex="0" aria-expanded="${open}" data-ln="${esc(r.from)}" data-key="${esc(r.from+r.m)}" data-v="${w<=0?'A':mm}"><span class="h">${hm(r.m)}</span><span class="d"><span class="code" style="background:${CC[r.c]}"></span>${esc(r.from)} → ${esc(r.dest)}<span class="chev" aria-hidden="true">▾</span></span><span class="s${tc}${w<=0?' now':''}" aria-label="${w<=0?'A partir agora':mm+' min'}">${mm<100?ledSvg(w<=0?'AGORA':mm+"'"):''}</span></div>`
-   +(open?(r.more.length?r.more.map(sub).join(''):'<p class="nxempty">Não há mais comboios hoje para este destino.</p>')+cpTrain(r.n,`Atraso ao vivo do comboio das ${hm(r.m)}`):'')}).join('')
+   +(open?(r.more.length?r.more.map(sub).join(''):'<p class="nxempty">Não há mais comboios hoje para este destino.</p>')+cpTrain(r.n,`Ver se o comboio das ${hm(r.m)} vem atrasado · CP`):'')}).join('')
   }
 // troca o conteúdo da lista com animação: comboios novos entram por baixo, os que partem saem para cima, os minutos "piscam" ao mudar
 let LKEYS=null,OPEN_LN=null;
@@ -1035,7 +1035,7 @@ function setList(h){const el=$('list');if(el.innerHTML===h)return;
 // páginas "Próximos comboios" da CP (atrasos e supressões ao vivo), por estação
 const CPID={sin:'61101',pos:'61093',alg:'61069',mer:'61051',rio:'61044',mel:'62042',cac:'61002',mas:'60137',mab:'60111',que:'60103',ama:'60087',reb:'60095',dam:'60038',ben:'60046',cmp:'60004',ros:'59006',str:'66076',ent:'66050',roa:'66035',ori:'31039'};
 const cpTrain=(n,txt)=>n?`<a class="cplive cptr" href="https://www.cp.pt/pt/pesquisa-comboio-detalhe/${encodeURIComponent(n)}" target="_blank" rel="noopener"><span class="cpdot" aria-hidden="true"></span>${txt} <span aria-hidden="true">↗</span></a>`:'';
-const cpLive=k=>CPID[k]?`<a class="cplive" href="https://www.cp.pt/pt/pesquisa-estacao-detalhe/94-${CPID[k]}" target="_blank" rel="noopener"><span class="cpdot" aria-hidden="true"></span>Atrasos e supressões ao vivo em ${esc(sn(k))} <span aria-hidden="true">↗</span></a>`:'';
+const cpLive=k=>CPID[k]?`<a class="cplive" href="https://www.cp.pt/pt/pesquisa-estacao-detalhe/94-${CPID[k]}" target="_blank" rel="noopener"><span class="cpdot" aria-hidden="true"></span>Ver atrasos e supressões em ${esc(sn(k))} · CP <span aria-hidden="true">↗</span></a>`:'';
 function renderList(){document.body.classList.toggle('nosel',!sel);
  if(!sel){HERO_N=null;setList(lineNow(curT()));return}
  const t=curT(),rows=(DATA()?liveDeps(t):simDeps(t)).sort((a,b)=>a.wait-b.wait);
