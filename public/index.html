@@ -1034,7 +1034,7 @@ function setList(h){const el=$('list');if(el.innerHTML===h)return;
  LKEYS=now}
 // páginas "Próximos comboios" da CP (atrasos e supressões ao vivo), por estação
 const CPID={sin:'61101',pos:'61093',alg:'61069',mer:'61051',rio:'61044',mel:'62042',cac:'61002',mas:'60137',mab:'60111',que:'60103',ama:'60087',reb:'60095',dam:'60038',ben:'60046',cmp:'60004',ros:'59006',str:'66076',ent:'66050',roa:'66035',ori:'31039'};
-const cpTrain=(n,txt)=>n?`<a class="cplive cptr" href="https://www.cp.pt/pt/pesquisa-comboio-detalhe/${encodeURIComponent(n)}" target="_blank" rel="noopener"><span class="cpdot" aria-hidden="true"></span>${txt} <span aria-hidden="true">↗</span></a>`:'';
+const cpTrain=(n,txt)=>n?`<a class="cplive cptr" href="https://www.cp.pt/pt/pesquisa-comboio-detalhe/${encodeURIComponent(n)}#:~:text=Esta%20viagem%20tem" target="_blank" rel="noopener"><span class="cpdot" aria-hidden="true"></span>${txt} <span aria-hidden="true">↗</span></a>`:'';
 const cpLive=k=>CPID[k]?`<a class="cplive" href="https://www.cp.pt/pt/pesquisa-estacao-detalhe/94-${CPID[k]}" target="_blank" rel="noopener"><span class="cpdot" aria-hidden="true"></span>Ver atrasos e supressões em ${esc(sn(k))} · CP <span aria-hidden="true">↗</span></a>`:'';
 function renderList(){document.body.classList.toggle('nosel',!sel);
  if(!sel){HERO_N=null;setList(lineNow(curT()));return}
