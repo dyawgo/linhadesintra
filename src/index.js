@@ -194,6 +194,12 @@ async function route(request, env, ctx) {
   // www → domínio principal (um só endereço para o Google)
   if (url.hostname === 'www.linhadesintra.pt') return Response.redirect('https://linhadesintra.pt' + url.pathname + url.search, 301);
   if (url.hostname === 'imnotfrom.linhadesintra.pt') return Response.redirect('https://linhadesintra.pt/visit-sintra/', 301);
+  // Loja: shop.linhadesintra.pt serve a pasta public/shop/; o caminho /shop/ no domínio principal vai para lá
+  if (url.hostname === 'shop.linhadesintra.pt') {
+    const u = new URL(request.url); u.hostname = 'linhadesintra.pt'; u.pathname = '/shop' + (url.pathname === '/' ? '/' : url.pathname);
+    return env.ASSETS.fetch(new Request(u, request));
+  }
+  if (url.pathname === '/shop' || url.pathname.startsWith('/shop/')) return Response.redirect('https://shop.linhadesintra.pt' + url.pathname.replace(/^\/shop/, '') .replace(/^$/, '/') + url.search, 301);
   if (url.pathname === '/api/snapshot') {
     // cache na edge (30 s) para que pedidos repetidos não gastem leituras do KV
     const cache = caches.default, ck = new Request('https://linhadesintra.pt/api/snapshot');
