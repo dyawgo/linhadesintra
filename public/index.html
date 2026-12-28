@@ -165,7 +165,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .locate{background:none;border:0;padding:0;color:var(--ink);font:500 14px "Source Sans 3",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .near{font-size:14px;color:var(--ink)}
 .last{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--late);margin-left:6px}
-.lastwarn{border-left:3px solid var(--late);padding:8px 12px;margin:0 0 10px;font-size:14px;font-weight:500}
+.lastwarn{border-left:3px solid var(--late);padding:8px 12px;margin:0 0 10px;font-size:14px;font-weight:500}.cplive{display:flex;align-items:center;gap:8px;margin:14px 0 2px;padding:12px 2px;border-top:1px solid var(--hair);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}.cplive span:last-child{margin-left:auto;color:var(--mute)}.cpdot{width:8px;height:8px;border-radius:50%;background:#e0352b;flex:none;animation:cpp 1.6s ease-in-out infinite}@keyframes cpp{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.cpdot{animation:none}}
 @media(max-width:600px){.dep{grid-template-columns:auto minmax(0,1fr)}.dep .s{grid-column:2;text-align:left}.status li{font-size:13px}.dep .d{font-size:15px}}
 .st-cp{color:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.beta a{color:inherit}body:not(.live) .live-only{display:none}
 .dep.sup .h{text-decoration:line-through;color:var(--mute)}
@@ -692,7 +692,7 @@ function renderSheet(){const k=shK;if(!k)return;
  const isDe=k===sel,isPara=k===dst;
  $('shB').innerHTML=`<button type="button" class="act${isDe?' on':''}" data-a="${isDe?'unde':'de'}">${isDe?ICO_X:ICO_DE}<span>${isDe?'Tirar partida':'Partir daqui'}</span></button>`
   +`<button type="button" class="act${isPara?' on':''}" data-a="${isPara?'unpara':'para'}"${isDe?' disabled':''}>${isPara?ICO_X:ICO_PARA}<span>${isPara?'Tirar destino':'Ir para aqui'}</span></button>`;
- const sd=$('shDeps');sd.hidden=false;sd.innerHTML=stationDeps(k,curT())}
+ const sd=$('shDeps');sd.hidden=false;sd.innerHTML=stationDeps(k,curT())+cpLive(k)}
 const RANK={sin:0,pos:1,alg:2,mer:3,rio:4,mel:4,cac:5,mas:6,mab:7,que:8,ama:9,reb:10,dam:11,ben:12,cmp:13,ros:14,str:13,ent:14,roa:15,ori:16};
 function onMap(n){return TRS.some(it=>it&&it.x&&it.x.tr&&String(it.x.tr.n)===n)}
 function stationDeps(k,t){if(!HOR)return'';const d0=new Date(),y=new Date(d0),tm=new Date(d0);y.setDate(y.getDate()-1);tm.setDate(tm.getDate()+1);
@@ -712,7 +712,7 @@ $('shDeps').addEventListener('click',e=>{const r=e.target.closest('.dep[data-n]'
  c.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){c.style.transition='none';c.style.transform=`translateY(${dy}px)`}},{passive:true});
  c.addEventListener('touchend',()=>{if(y0==null)return;y0=null;c.style.transition='transform .18s ease-out';if(dy>90){c.style.transform='translateY(100%)';setTimeout(()=>{closeSheet();c.style.transform='';c.style.transition=''},170)}else c.style.transform=''})})();
 $('shI').addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(!b)return;shI=shI===b.dataset.si?'':b.dataset.si;renderSheet()});
-setInterval(()=>{if(!$('sheet').hidden)$('shDeps').innerHTML=stationDeps(shK,curT())},20000);
+setInterval(()=>{if(!$('sheet').hidden)$('shDeps').innerHTML=stationDeps(shK,curT())+cpLive(shK)},20000);
 function closeSheet(){$('sheet').hidden=true;document.documentElement.style.overflow='';shI='';clearTimeout(arrTimer);arrFor='';const g=$('stn').querySelector(`[data-k="${shK}"]`);if(g)g.focus({preventScroll:true})}
 $('shB').hidden=false;
 $('shB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,k=shK;closeSheet();
@@ -1032,6 +1032,9 @@ function setList(h){const el=$('list');if(el.innerHTML===h)return;
   if(!o){if(!first)x.classList.add('in')}else if(o.v!==x.dataset.v)x.classList.add('upd');if(HOV_N&&x.dataset.n===HOV_N)x.classList.add('hov')});
  if(!first&&!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const k in old)if(!now[k]){const o=old[k],g=o.n.cloneNode(true);g.classList.remove('in','upd');g.classList.add('out');g.style.cssText+=`;position:absolute;left:${o.r.left-er.left}px;top:${o.r.top-er.top}px;width:${o.r.width}px;pointer-events:none`;el.appendChild(g);setTimeout(()=>g.remove(),600)}
  LKEYS=now}
+// páginas "Próximos comboios" da CP (atrasos e supressões ao vivo), por estação
+const CPID={sin:'61101',pos:'61093',alg:'61069',mer:'61051',rio:'61044',mel:'62042',cac:'61002',mas:'60137',mab:'60111',que:'60103',ama:'60087',reb:'60095',dam:'60038',ben:'60046',cmp:'60004',ros:'59006',str:'66076',ent:'66050',roa:'66035',ori:'31039'};
+const cpLive=k=>CPID[k]?`<a class="cplive" href="https://www.cp.pt/pt/pesquisa-estacao-detalhe/94-${CPID[k]}" target="_blank" rel="noopener"><span class="cpdot" aria-hidden="true"></span>Atrasos e supressões ao vivo em ${esc(sn(k))} <span aria-hidden="true">↗</span></a>`:'';
 function renderList(){document.body.classList.toggle('nosel',!sel);
  if(!sel){HERO_N=null;setList(lineNow(curT()));return}
  const t=curT(),rows=(DATA()?liveDeps(t):simDeps(t)).sort((a,b)=>a.wait-b.wait);
@@ -1050,7 +1053,7 @@ function renderList(){document.body.classList.toggle('nosel',!sel);
  const row=(r,i)=>{const m=mn(r);return`<div class="dep${r.sup?' sup':''}" data-key="${key(r)}" data-n="${esc(String(r.n||''))}" data-v="${r.wait<=0?'A':m}" style="opacity:${OP[Math.min(i,OP.length-1)]}">${pg(r)}<span class="h">${hm(r.sched)}</span><span class="d"><span class="code" style="background:${CC[r.code]}" title="${esc(LN[r.code])}"></span>${esc(r.dest)}${isLast(r)?'<span class="last">Último</span>':''}${sub(r)?`<small>${sub(r)}</small>`:''}</span><span class="s${tone(r)}${r.wait<=0?' now':''}" aria-label="${r.wait<=0?'A partir agora':m+' min'}">${m<100?ledSvg(r.wait<=0?'AGORA':m+"'"):''}</span></div>`};
   HERO_N=show.length&&DATA()?show[0].n:null;
  setList(warn.map(r=>`<p class="lastwarn">Último comboio para ${esc(r.dest)} às ${hm(r.sched)}</p>`).join('')
-  +(show.length?hero(show[0])+(show.length>1?'<div class="dephd" aria-hidden="true"><span>Hora</span><span>Destino</span><span>Faltam</span></div>':'')+show.slice(1).map(row).join('')+(rows.length>6?`<button class="more" id="more" aria-expanded="${showAll}" aria-label="${showAll?'Esconder':'Mostrar mais'} horários">${showAll?'▲':'▼'}</button>`:''):`<p class="empty">${!sel?'Escolhe a estação de onde partes.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`));
+  +(show.length?hero(show[0])+(show.length>1?'<div class="dephd" aria-hidden="true"><span>Hora</span><span>Destino</span><span>Faltam</span></div>':'')+show.slice(1).map(row).join('')+(rows.length>6?`<button class="more" id="more" aria-expanded="${showAll}" aria-label="${showAll?'Esconder':'Mostrar mais'} horários">${showAll?'▲':'▼'}</button>`:''):`<p class="empty">${!sel?'Escolhe a estação de onde partes.':dst?'Sem comboios diretos para este destino. Pode ser preciso trocar em Agualva-Cacém ou Benfica.':'Sem mais comboios nesta estação.'}</p>`)+cpLive(sel));
  const mb=$('more');if(mb)mb.onclick=()=>{showAll=!showAll;renderList()};
 }
 (()=>{const Q=['sin','cac','mas','ama','ben','ros','ori'];$('dpq').innerHTML=Q.map(k=>`<button type="button" data-k="${k}">${esc(ST[k][0])}</button>`).join('');
