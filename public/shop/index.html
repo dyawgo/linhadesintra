@@ -77,19 +77,19 @@ function ledSvg(txt){const P=6,R=2.7;let x=0,c='';
 document.querySelectorAll('[data-led]').forEach(e=>e.innerHTML=ledSvg(e.dataset.led));
 const N=96,hint=document.getElementById('hint');
 function Spin(cv,dir,fps,poster){
- const cx=cv.getContext('2d'),im=new Array(N);let cur=0,auto=null,loading=false,touched=false;
+ const cx=cv.getContext('2d'),im=new Array(N);let cur=0,auto=null,loading=false,touched=false,stop=false;
  const p=new Image();p.onload=()=>{if(!im[0]||!im[0].complete)cx.drawImage(p,0,0,cv.width,cv.height)};p.src=poster;
  function draw(i){i=((Math.round(i)%N)+N)%N;let k=i;while(k>0&&!(im[k]&&im[k].complete&&im[k].naturalWidth))k--;if(im[k]&&im[k].complete&&im[k].naturalWidth){cx.drawImage(im[k],0,0,cv.width,cv.height)}cur=i}
  function load(){if(loading)return;loading=true;let n=0;const nx=k=>{if(k>=N)return;const m=new Image();m.decoding='async';m.onload=m.onerror=()=>{if(k===Math.round(cur))draw(cur);nx(k+1)};m.src=`spin/${dir}/${String(k).padStart(2,'0')}.webp`;im[k]=m};nx(0);nx(48)}
  function ready(k){return im[k]&&im[k].complete}
- function play(){if(auto||touched)return;load();let t0=null,f0=0;const step=t=>{if(touched){auto=null;return}
+ function play(force){if(auto||(touched&&!force))return;load();const st=cur;let t0=null,f0=0;const step=t=>{if(stop){auto=null;return}
    if(t0===null)t0=t;const want=Math.min(N,(t-t0)/1000*fps);let f=Math.floor(want);
-   if(f<N&&!ready(f)){t0=t-f0/fps*1000;auto=requestAnimationFrame(step);return}
-   f0=f;if(f>=N){draw(0);auto=null;return}draw(f);auto=requestAnimationFrame(step)};auto=requestAnimationFrame(step)}
+   if(f<N&&!ready(((st+f)%N+N)%N)){t0=t-f0/fps*1000;auto=requestAnimationFrame(step);return}
+   f0=f;if(f>=N){draw(st);auto=null;return}draw(st+f);auto=requestAnimationFrame(step)};stop=false;auto=requestAnimationFrame(step)}
  let sx=0,si=0,drag=false;
- cv.addEventListener('pointerdown',e=>{touched=true;hint.classList.add('gone');if(auto){cancelAnimationFrame(auto);auto=null}load();drag=true;sx=e.clientX;si=cur;cv.setPointerCapture(e.pointerId)});
- cv.addEventListener('pointermove',e=>{if(!drag)return;draw(si+(e.clientX-sx)/cv.clientWidth*N*.9)});
- const up=()=>{drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ let mv=0;cv.addEventListener('pointerdown',e=>{touched=true;hint.classList.add('gone');if(auto){cancelAnimationFrame(auto);auto=null}stop=true;load();drag=true;mv=0;sx=e.clientX;si=cur;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;mv=Math.max(mv,Math.abs(e.clientX-sx));draw(si+(e.clientX-sx)/cv.clientWidth*N*.9)});
+ const up=()=>{drag=false};cv.addEventListener('pointerup',()=>{const tap=drag&&mv<6;drag=false;if(tap)play(true)});cv.addEventListener('pointercancel',up);
  return{play,load,shown:false}}
 const sp=[Spin(document.getElementById('v0'),'tshirt',20,'tshirt.jpg'),Spin(document.getElementById('v1'),'modelo',14,'modelo.jpg')];
 const cvs=[...document.querySelectorAll('.media canvas')],ds=[...document.querySelectorAll('.dots button')];
