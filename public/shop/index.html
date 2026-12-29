@@ -22,10 +22,11 @@ header{border-bottom:1px solid var(--hair)}header a{display:flex;align-items:cen
 h1.vh,.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .item{border-top:1px solid var(--hair);padding:0 0 30px}
 .media{position:relative;aspect-ratio:3/4;background:#d9d6d1;overflow:hidden}
-.slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.slides::-webkit-scrollbar{display:none}
-.slides video{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block;scroll-snap-align:start}
+.media canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;touch-action:pan-y;cursor:grab;transition:opacity .35s;-webkit-user-select:none;user-select:none}
+.media canvas:active{cursor:grabbing}.media canvas.off{opacity:0;pointer-events:none}
+.hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:700 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:rgba(15,15,16,.85);color:#f2f2f0;padding:6px 10px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .4s}.hint.gone{opacity:0}
 .tag{position:absolute;left:14px;top:14px;font:700 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:rgba(15,15,16,.85);color:#f2f2f0;padding:6px 9px;border-radius:999px}
-.dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:8px}.dots button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:rgba(15,15,16,.35);cursor:pointer}.dots button.on{background:#0f0f10}
+.dots{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:8px}.dots button{width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:rgba(15,15,16,.35)}.dots button.on::after{background:#0f0f10}
 .info{padding:18px 20px 0}.row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
 .name h2{font-size:20px;font-weight:800;line-height:1.15}.name small{display:block;margin-top:5px;font:700 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .price svg{height:26px;color:var(--ink);display:block;margin-left:auto}.price{text-align:right}.price small{display:block;margin-top:4px;font:700 9.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -48,7 +49,8 @@ footer{padding:26px 20px 40px;border-top:1px solid var(--hair);color:var(--mute)
 <h1 class="vh">Loja Linha de Sintra</h1>
 <div class="kick"><span class="t" data-led="LOJA"></span><small>Envio incluído · Portugal</small></div>
 <section class="item" aria-labelledby="p1">
-<div class="media"><div class="slides" id="sl"><video src="tshirt_3x4.mp4" poster="tshirt.jpg" autoplay muted loop playsinline aria-label="A t-shirt a rodar, frente e costas"></video><video src="modelo_3x4.mp4" poster="modelo.jpg" muted loop playsinline preload="metadata" aria-label="A t-shirt vestida"></video></div>
+<div class="media"><canvas id="v0" width="540" height="720" role="img" aria-label="A t-shirt, frente e costas. Arrasta para a rodar."></canvas><canvas id="v1" class="off" width="560" height="746" role="img" aria-label="A t-shirt vestida. Arrasta para rodar."></canvas>
+<span class="hint" id="hint">↔ Arrasta para rodar</span>
 <div class="dots"><button class="on" aria-label="Ver a t-shirt"></button><button aria-label="Ver a t-shirt vestida"></button></div></div>
 <div class="info"><div class="row"><div class="name"><h2 id="p1">Eu sou Linha de Sintra</h2><small>T-shirt · Preto desbotado</small></div><div class="price"><span data-led="49"></span><span class="vh">49 euros</span><small>EUR · envio incluído</small></div></div>
 <div class="sizes" role="group" aria-label="Tamanho"><button>XS</button><button>S</button><button class="on">M</button><button>L</button></div>
@@ -73,10 +75,27 @@ function ledSvg(txt){const P=6,R=2.7;let x=0,c='';
  for(const ch of txt){const g=F[ch]||F[' '];for(let cx=0;cx<g[0].length;cx++)for(let r=0;r<7;r++){if(g[r][cx]!=='1')continue;c+=`<circle cx="${(x+cx)*P+P/2}" cy="${r*P+P/2}" r="${R}"/>`}x+=g[0].length+1}
  return`<svg viewBox="0 0 ${(x-1)*P} ${7*P}" fill="currentColor" aria-hidden="true">${c}</svg>`}
 document.querySelectorAll('[data-led]').forEach(e=>e.innerHTML=ledSvg(e.dataset.led));
-const sl=document.getElementById('sl'),vs=[...sl.querySelectorAll('video')],ds=[...document.querySelectorAll('.dots button')];
-function cur(){return Math.round(sl.scrollLeft/sl.clientWidth)}
-function upd(){const i=cur();ds.forEach((d,k)=>d.classList.toggle('on',k===i));vs.forEach((v,k)=>{if(k===i)v.play().catch(()=>{});else v.pause()})}
-let tm;sl.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(upd,80)});
-ds.forEach((d,k)=>d.onclick=()=>sl.scrollTo({left:k*sl.clientWidth,behavior:'smooth'}));
+const N=96,hint=document.getElementById('hint');
+function Spin(cv,dir,fps,poster){
+ const cx=cv.getContext('2d'),im=new Array(N);let cur=0,auto=null,loading=false,touched=false;
+ const p=new Image();p.onload=()=>{if(!im[0]||!im[0].complete)cx.drawImage(p,0,0,cv.width,cv.height)};p.src=poster;
+ function draw(i){i=((Math.round(i)%N)+N)%N;let k=i;while(k>0&&!(im[k]&&im[k].complete&&im[k].naturalWidth))k--;if(im[k]&&im[k].complete&&im[k].naturalWidth){cx.drawImage(im[k],0,0,cv.width,cv.height)}cur=i}
+ function load(){if(loading)return;loading=true;let n=0;const nx=k=>{if(k>=N)return;const m=new Image();m.decoding='async';m.onload=m.onerror=()=>{if(k===Math.round(cur))draw(cur);nx(k+1)};m.src=`spin/${dir}/${String(k).padStart(2,'0')}.webp`;im[k]=m};nx(0);nx(48)}
+ function ready(k){return im[k]&&im[k].complete}
+ function play(){if(auto||touched)return;load();let t0=null,f0=0;const step=t=>{if(touched){auto=null;return}
+   if(t0===null)t0=t;const want=Math.min(N,(t-t0)/1000*fps);let f=Math.floor(want);
+   if(f<N&&!ready(f)){t0=t-f0/fps*1000;auto=requestAnimationFrame(step);return}
+   f0=f;if(f>=N){draw(0);auto=null;return}draw(f);auto=requestAnimationFrame(step)};auto=requestAnimationFrame(step)}
+ let sx=0,si=0,drag=false;
+ cv.addEventListener('pointerdown',e=>{touched=true;hint.classList.add('gone');if(auto){cancelAnimationFrame(auto);auto=null}load();drag=true;sx=e.clientX;si=cur;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;draw(si+(e.clientX-sx)/cv.clientWidth*N*.9)});
+ const up=()=>{drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ return{play,load,shown:false}}
+const sp=[Spin(document.getElementById('v0'),'tshirt',20,'tshirt.jpg'),Spin(document.getElementById('v1'),'modelo',14,'modelo.jpg')];
+const cvs=[...document.querySelectorAll('.media canvas')],ds=[...document.querySelectorAll('.dots button')];
+function show(k){cvs.forEach((c,i)=>c.classList.toggle('off',i!==k));ds.forEach((d,i)=>d.classList.toggle('on',i===k));if(!sp[k].shown){sp[k].shown=true;sp[k].play()}}
+ds.forEach((d,k)=>d.onclick=()=>show(k));
+sp[0].shown=true;sp[0].play();
+addEventListener('load',()=>setTimeout(()=>sp[1].load(),1500));
 document.querySelectorAll('.sizes button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sizes button').forEach(x=>x.classList.toggle('on',x===b))});
 </script></body></html>
