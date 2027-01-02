@@ -75,7 +75,7 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
   <button class="clock" id="clock" type="button" aria-live="off" title="Mudar entre 24 h e AM/PM"><svg id="led" aria-hidden="true"></svg><span class="vh" id="clocktxt">--:--</span></button>
   <button class="burger" id="burger" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </header>
-<div class="beta tick" role="note"><span class="vh" id="betatxt">Horário oficial da CP. Para atrasos e supressões, toca em Atraso?.</span> <a class="vh" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Confirma no site da CP</a><a class="tkw" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="tkr" id="tkr"></span></a></div>
+<div class="beta tick" role="note"><span class="vh" id="betatxt">Horário oficial da CP. Para atrasos e supressões, toca em Atraso.</span> <a class="vh" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Confirma no site da CP</a><a class="tkw" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="tkr" id="tkr"></span></a></div>
 <div id="avisos"></div>
 
 <style>
@@ -876,7 +876,7 @@ function buildSched(h){const now=new Date(),today=isoD(now),y=new Date(now);y.se
  (h.days[isoD(tm)]||[]).forEach(i=>{if(Math.min(...h.trips[i][3].map(x=>x[1]))<240)add(i,1440)});
  return trains.length?{trains,updated:Date.now(),day:today}:null}
 async function loadSched(){try{const r=await fetch('/horario.json',{cache:'no-cache'});if(!r.ok)return;HOR=await r.json();SCHED=buildSched(HOR);
- if(SCHED){renderInfo();setTicker('HORÁRIO OFICIAL DA CP · ATRASOS E SUPRESSÕES: TOCA EM ATRASO?');drawTrains(curT());renderList()}}catch(e){}}
+ if(SCHED){renderInfo();setTicker('HORÁRIO OFICIAL DA CP · ATRASOS E SUPRESSÕES: TOCA EM ATRASO');drawTrains(curT());renderList()}}catch(e){}}
 setInterval(()=>{if(HOR&&(!SCHED||SCHED.day!==isoD(new Date()))){SCHED=buildSched(HOR)}},60000);
 loadSched();
 
