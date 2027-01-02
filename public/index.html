@@ -75,7 +75,7 @@ button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid #
   <button class="clock" id="clock" type="button" aria-live="off" title="Mudar entre 24 h e AM/PM"><svg id="led" aria-hidden="true"></svg><span class="vh" id="clocktxt">--:--</span></button>
   <button class="burger" id="burger" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </header>
-<div class="beta tick" role="note"><span class="vh" id="betatxt">Versão de teste. Horário oficial da CP. Ainda não mostramos atrasos nem supressões.</span> <a class="vh" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Confirma no site da CP</a><a class="tkw" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="tkr" id="tkr"></span></a></div>
+<div class="beta tick" role="note"><span class="vh" id="betatxt">Horário oficial da CP. Para atrasos e supressões, toca em Atraso? Vê aqui.</span> <a class="vh" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener">Confirma no site da CP</a><a class="tkw" href="https://www.cp.pt/pt/pesquisa-estacao" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="tkr" id="tkr"></span></a></div>
 <div id="avisos"></div>
 
 <style>
@@ -400,7 +400,7 @@ body{padding-bottom:96px}
  </div>
  <div class="mv" id="mvEst" hidden><button type="button" class="back" data-v="mvMain">‹ Menu</button><h2>Estações</h2><ul class="est"><li><a href="/estacao/sintra" data-k="sin">Sintra<span aria-hidden="true">›</span></a></li><li><a href="/estacao/portela-de-sintra" data-k="pos">Portela de Sintra<span aria-hidden="true">›</span></a></li><li><a href="/estacao/algueirao-mem-martins" data-k="alg">Algueirão-Mem Martins<span aria-hidden="true">›</span></a></li><li><a href="/estacao/merces" data-k="mer">Mercês<span aria-hidden="true">›</span></a></li><li><a href="/estacao/rio-de-mouro" data-k="rio">Rio de Mouro<span aria-hidden="true">›</span></a></li><li><a href="/estacao/agualva-cacem" data-k="cac">Agualva-Cacém<span aria-hidden="true">›</span></a></li><li><a href="/estacao/mira-sintra-melecas" data-k="mel">Mira Sintra-Meleças<span aria-hidden="true">›</span></a></li><li><a href="/estacao/massama-barcarena" data-k="mas">Massamá-Barcarena<span aria-hidden="true">›</span></a></li><li><a href="/estacao/monte-abraao" data-k="mab">Monte Abraão<span aria-hidden="true">›</span></a></li><li><a href="/estacao/queluz-belas" data-k="que">Queluz-Belas<span aria-hidden="true">›</span></a></li><li><a href="/estacao/amadora" data-k="ama">Amadora<span aria-hidden="true">›</span></a></li><li><a href="/estacao/reboleira" data-k="reb">Reboleira<span aria-hidden="true">›</span></a></li><li><a href="/estacao/santa-cruz-damaia" data-k="dam">Santa Cruz-Damaia<span aria-hidden="true">›</span></a></li><li><a href="/estacao/benfica" data-k="ben">Benfica<span aria-hidden="true">›</span></a></li><li><a href="/estacao/campolide" data-k="cmp">Campolide<span aria-hidden="true">›</span></a></li><li><a href="/estacao/rossio" data-k="ros">Rossio<span aria-hidden="true">›</span></a></li><li><a href="/estacao/sete-rios" data-k="str">Sete Rios<span aria-hidden="true">›</span></a></li><li><a href="/estacao/entrecampos" data-k="ent">Entrecampos<span aria-hidden="true">›</span></a></li><li><a href="/estacao/roma-areeiro" data-k="roa">Roma-Areeiro<span aria-hidden="true">›</span></a></li><li><a href="/estacao/oriente" data-k="ori">Oriente<span aria-hidden="true">›</span></a></li></ul></div>
  <div class="mv" id="mvApo" hidden><button type="button" class="back" data-v="mvMain">‹ Menu</button><h2>Apoiar</h2><p>Este site é grátis e não tem anúncios. Se te dá jeito no dia a dia, um donativo ajuda a mantê-lo e a melhorá-lo.</p><div class="kofiw"><iframe id="kofiF" title="Fazer um donativo pelo Ko-fi" data-src="https://ko-fi.com/linhadesintra/?hidefeed=true&amp;widget=true&amp;embed=true" loading="lazy"></iframe></div><p class="kofialt">Não abre? <a href="https://ko-fi.com/linhadesintra" target="_blank" rel="noopener">Doar no site do Ko-fi</a></p></div>
- <div class="mv" id="mvSob" hidden><button type="button" class="back" data-v="mvMain">‹ Menu</button><h2>Sobre</h2><p>O Linha de Sintra mostra os próximos comboios em cada estação da linha, de Sintra ao Rossio e ao Oriente, e de Meleças ao Rossio.</p><p>Os horários vêm do horário oficial da CP e são atualizados todos os dias. Ainda não mostramos atrasos nem supressões.</p><p>Estacionamento, acessibilidade e elevadores: OpenStreetMap. Autocarros ao vivo: Carris Metropolitana.</p></div>
+ <div class="mv" id="mvSob" hidden><button type="button" class="back" data-v="mvMain">‹ Menu</button><h2>Sobre</h2><p>O Linha de Sintra mostra os próximos comboios em cada estação da linha, de Sintra ao Rossio e ao Oriente, e de Meleças ao Rossio.</p><p>Os horários vêm do horário oficial da CP e são atualizados todos os dias. Para atrasos e supressões, cada comboio tem um link direto para a página dele no site da CP.</p><p>Estacionamento, acessibilidade e elevadores: OpenStreetMap. Autocarros ao vivo: Carris Metropolitana.</p></div>
 </div></div>
 <div class="sheet" id="sheet" hidden><div class="sheetbg" id="sheetBg"></div><div class="sheetc" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab" aria-hidden="true"></div><div class="shhd"><h2 id="shT"></h2><button class="x" id="shX" type="button" aria-label="Fechar">✕</button></div><div id="shCp"></div><div class="shbtns" id="shB"></div><div class="shdeps" id="shDeps" hidden></div><div class="shi" id="shI" role="group" aria-label="Na estação"></div><div class="stpanel shd" id="shD" hidden></div></div></div>
 <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pkT" hidden>
@@ -841,15 +841,23 @@ function ledLine(txt){const P=6,R=2.7;let x=0,c='';const dot=(cx,r)=>c+=`<circle
  return`<svg viewBox="0 0 ${(x-1)*P} ${11*P}" fill="currentColor" aria-hidden="true">${c}</svg>`}
 // avisos (ex.: greve) entram no próprio ticker, a vermelho, e o ticker passa a levar ao aviso
 let TKMSG='',TKAV=null;
-function setTicker(msg){const t=$('tkr');if(!t)return;if(msg)TKMSG=msg;const m='VERSÃO DE TESTE · '+TKMSG+' · CONFIRMA NO SITE DA CP OU NA ESTAÇÃO';
+// frases do dia, tiradas do horário: menos comboios (fim de semana/feriado), último comboio nas 4 h antes, primeiro de amanhã depois do último
+function tkDyn(){try{if(!HOR)return''}catch(e){return''}let t=nowLocal();const d0=new Date();if(t<SVC){t+=1440;d0.setDate(d0.getDate()-1)}
+ const tm=new Date(d0);tm.setDate(tm.getDate()+1),out=[],cnt=HOR.days[isoD(d0)]||[],mx=Math.max(...Object.values(HOR.days).map(x=>x.length));
+ if(cnt.length&&cnt.length<mx*.8)out.push('HOJE HÁ MENOS COMBOIOS: HORÁRIO DE FIM DE SEMANA E FERIADOS');
+ const R=[['LS','ros','sin','SINTRA','NO ROSSIO'],['LO','ori','sin','SINTRA','NO ORIENTE'],['LM','ros','mel','MELEÇAS','NO ROSSIO'],['LS','sin','ros','ROSSIO','EM SINTRA'],['LO','sin','ori','ORIENTE','EM SINTRA']];
+ let allGone=true;for(const[c,a,b,to,at]of R){const d=svcDay(d0,c,a,b);if(!d.length)continue;const z=d[d.length-1];if(z>=t)allGone=false;if(z>=t&&z-t<=240)out.push(`ÚLTIMO PARA ${to} HOJE: ${hm(z)} ${at}`)}
+ if(allGone){const f1=svcDay(tm,'LS','sin','ros'),f2=svcDay(tm,'LS','ros','sin');if(f1.length&&f2.length)out.push(`PRIMEIRO PARA LISBOA: ${hm(f1[0])} EM SINTRA · PRIMEIRO PARA SINTRA: ${hm(f2[0])} NO ROSSIO`)}
+ return out.join(' · ')}
+function setTicker(msg){const t=$('tkr');if(!t)return;if(msg)TKMSG=msg;const dy=tkDyn(),m=(dy?dy+' · ':'')+TKMSG;
  const av=TKAV?TKAV.texto.toUpperCase()+(TKAV.link?' · SAIBA MAIS':''):'';
  $('betatxt').textContent=(TKAV?TKAV.texto+'. ':'')+m.charAt(0)+m.slice(1).toLowerCase();
- TKSV=`<span class="tku">${av?`<span class="tkav">${ledLine(av)}</span>`:''}${ledLine(m)}</span>`;
+ const nsv=`<span class="tku">${av?`<span class="tkav">${ledLine(av)}</span>`:''}${ledLine(m)}</span>`;if(nsv===TKSV)return;TKSV=nsv;
  const w=document.querySelector('.tkw');if(w)w.href=TKAV&&TKAV.link?TKAV.link:'https://www.cp.pt/pt/pesquisa-estacao';fillTicker()}
 let TKSV='';function fillTicker(){const t=$('tkr');if(!t||!TKSV)return;t.innerHTML=TKSV;const cw=t.firstChild.getBoundingClientRect().width||900;
  t.innerHTML=TKSV.repeat(Math.ceil(innerWidth/cw)+1);t.style.setProperty('--cw',cw+'px');t.style.setProperty('--d',(cw/60)+'s')}
 addEventListener('resize',()=>{clearTimeout(fillTicker.t);fillTicker.t=setTimeout(fillTicker,200)});
-setTicker('HORÁRIOS APROXIMADOS · AINDA NÃO MOSTRAMOS ATRASOS');
+setTicker('A CARREGAR O HORÁRIO DA CP');setInterval(()=>setTicker(),60000);
 
 let ledLast='';
 let clk12=false;try{clk12=localStorage.getItem('lds-12h')==='1'}catch(e){}
@@ -868,7 +876,7 @@ function buildSched(h){const now=new Date(),today=isoD(now),y=new Date(now);y.se
  (h.days[isoD(tm)]||[]).forEach(i=>{if(Math.min(...h.trips[i][3].map(x=>x[1]))<240)add(i,1440)});
  return trains.length?{trains,updated:Date.now(),day:today}:null}
 async function loadSched(){try{const r=await fetch('/horario.json',{cache:'no-cache'});if(!r.ok)return;HOR=await r.json();SCHED=buildSched(HOR);
- if(SCHED){renderInfo();setTicker('HORÁRIO OFICIAL DA CP · AINDA NÃO MOSTRAMOS ATRASOS NEM SUPRESSÕES');drawTrains(curT());renderList()}}catch(e){}}
+ if(SCHED){renderInfo();setTicker('HORÁRIO OFICIAL DA CP · ATRASOS E SUPRESSÕES: TOCA EM ATRASO? VÊ AQUI');drawTrains(curT());renderList()}}catch(e){}}
 setInterval(()=>{if(HOR&&(!SCHED||SCHED.day!==isoD(new Date()))){SCHED=buildSched(HOR)}},60000);
 loadSched();
 
